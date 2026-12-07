@@ -34,8 +34,8 @@
 #define EN_NSTYLE 3                    /* the old styles (before 1.0.27): a stored piece's is turned into sounds
                                         * and a kit (en_style_sounds); they were kits 0..4 */
 #define EN_NSOUND 16                   /* the sounds each of pad, drone and acid can play */
-#define EN_NKEYS 3                     /* the sounds in use: the keys', the hook's, the bass's (of EN_NSOUND places) */
-#define EN_NHOOK 2
+#define EN_NKEYS 5                     /* the sounds in use: the keys', the hook's, the bass's (of EN_NSOUND places) */
+#define EN_NHOOK 4
 #define EN_NBASS 3
 #define EN_NSAMPLER 4                  /* the samplers the mix can go through (the last: none) */
 #define EN_NKIT 8                      /* the sounds each drum (kick, snare + clap, hats, perc) can play */
@@ -102,6 +102,13 @@ enum {
                                                            * and is slowed back down by (0: none, the keys played live) */
     P_AC_PAT, P_HK_PAT, P_CH_PAT,                         /* a pattern chosen by hand: the bass line (1..8), the hook's lick
                                                            * (1..12), the chops (1..4); 0: the algorithm's */
+    P_PROG,                                               /* the loop's chords: one of PROGS (1..14); 0: the algorithm's */
+    P_CH_REV, P_CH_OCT, P_CH_TREM,                        /* the chops: how often one is backwards, an octave up; the tremolo */
+    P_HK_ANS,                                             /* the hook answered by the other instrument (0: no) */
+    P_AUTOFX,                                             /* the DJ's own punch-ins at a block's end (0: none) */
+    P_AC_SUB,                                             /* the sine under the bass */
+    P_DB_PUNCH, P_KK_SUB, P_SN_CLAP, P_HAT_FILL,          /* the drums' mix: the group's squeeze, the kick's sub, the clap
+                                                           * on the snare, the hats' open strokes and doubles */
     P_NPARAMS
 };
 #define P_LANE_LVL(l) (P_LANE + 3 * (l))

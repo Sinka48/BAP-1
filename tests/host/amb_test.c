@@ -173,7 +173,15 @@ int main(void)
     printf("  20 s playing: peak %.3f, rms %.4f, bars %u\n", (double)peak,
            (double)sqrtf(sum2 / (20.0f * 44100.0f * 2.0f)), en_bars / 16u);
     CHECK(en_bars / 16u >= 5u, "the grid ran (%u sixteenths)", en_bars);
-    CHECK(en_pad_level > 0.1f, "the keys' chop sounded (%f)", (double)en_pad_level);
+    {   /* (a chop may be cut at any one moment: its loudest over the next bar) */
+        float top = 0.0f;
+        int q;
+        for (q = 0; q < 28; q++) {
+            run(0.1f);
+            top = en_pad_level > top ? en_pad_level : top;
+        }
+        CHECK(top > 0.1f, "the keys' chop sounded (%f)", (double)top);
+    }
 
     /* the chord drifts: with Drift at its shortest, a few changes in two minutes */
     {
@@ -299,17 +307,18 @@ int main(void)
         en_set(P_MOTION, 0);                     /* no arrangement: the hook is in all the time */
         for (v = 0; v < 3; v++) {
             for (k = 0; k < EN_NSOUND; k++) {
-                float hook = 0.0f;
+                float hook = 0.0f, keys = 0.0f;
                 int q;
                 en_set(SP[v], k);
                 peak = 0.0f;
                 for (q = 0; q < (v == 1 ? 60 : 30); q++) {   /* (the hook: two bars and more, for a note of its lick) */
                     run(0.1f);
                     hook = en_bass_level > hook ? en_bass_level : hook;
+                    keys = en_pad_level > keys ? en_pad_level : keys;
                 }
                 CHECK(!bad && peak < 0.9f && peak > 0.05f, "voice %d sound %d: peak %f", v, k, (double)peak);
                 if (v == 0)
-                    CHECK(en_pad_level > 0.0f || k == 6, "pad sound %d silent", k);
+                    CHECK(keys > 0.0f, "pad sound %d silent", k);
                 if (v == 1)
                     CHECK(hook > 0.0f, "hook sound %d silent", k);
             }

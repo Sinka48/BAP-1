@@ -66,7 +66,11 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     [P_LOFI] = {"Sampler", 0, EN_NSAMPLER - 1, 0},      [P_GLUE] = {"Glue", 0, 100, 45},       [P_WOBBLE] = {"Wobble", 0, 100, 30},
     [P_LOOSE] = {"Loose", 0, 100, 25},      [P_STABS] = {"Stabs", 0, 100, 0},
     [P_SLOW] = {"Slowed", 0, 7, 4},       [P_CUTS] = {"Cuts", 0, 100, 50},
-    [P_AC_PAT] = {"Pattern", 0, 8, 0},      [P_HK_PAT] = {"Lick", 0, 12, 0},       [P_CH_PAT] = {"Chops", 0, 4, 0},
+    [P_AC_PAT] = {"Pattern", 0, 16, 0},     [P_HK_PAT] = {"Lick", 0, 12, 0},       [P_CH_PAT] = {"Chops", 0, 8, 0},
+    [P_PROG] = {"Loop", 0, 14, 0},          [P_CH_REV] = {"Reverse", 0, 100, 15},  [P_CH_OCT] = {"Octave", 0, 100, 12},
+    [P_CH_TREM] = {"Tremolo", 0, 100, 50},  [P_HK_ANS] = {"Answer", 0, 1, 1},      [P_AUTOFX] = {"Auto FX", 0, 100, 40},
+    [P_AC_SUB] = {"Sub", 0, 100, 50},       [P_DB_PUNCH] = {"Punch", 0, 100, 60},  [P_KK_SUB] = {"Kick sub", 0, 100, 60},
+    [P_SN_CLAP] = {"Clap", 0, 100, 60},     [P_HAT_FILL] = {"Hat fills", 0, 100, 60},
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 int en_par_global(int p) { return p == P_TUNE || p == P_MIDI || p == P_THEME; }
@@ -157,9 +161,9 @@ static const char *const TRIG_NAME[6] = {"Chord", "1 bar", "2 bars", "4 bars", "
 static const char *const THEME_NAME[EN_NTHEME] = {"Synth", "Acid", "Ice", "Ember", "Phosphor"};
 /* the voice bank: what each voice can play (the sounds themselves: PAD_SOUND, DRONE_SOUND, ACID_SOUND, and
  * the kits: the old styles' drums) */
-const char *const EN_PAD_SOUND[EN_NSOUND] = {"E-Piano", "Piano", "Guitar", "E-Piano", "E-Piano", "E-Piano", "E-Piano", "E-Piano",
+const char *const EN_PAD_SOUND[EN_NSOUND] = {"E-Piano", "Piano", "Guitar", "Strings", "Marimba", "E-Piano", "E-Piano", "E-Piano",
                                              "E-Piano", "E-Piano", "E-Piano", "E-Piano", "E-Piano", "E-Piano", "E-Piano", "E-Piano"};
-const char *const EN_DRONE_SOUND[EN_NSOUND] = {"Horn", "Flute", "Horn", "Horn", "Horn", "Horn", "Horn", "Horn",
+const char *const EN_DRONE_SOUND[EN_NSOUND] = {"Horn", "Flute", "Trombone", "Pizz", "Horn", "Horn", "Horn", "Horn",
                                                "Horn", "Horn", "Horn", "Horn", "Horn", "Horn", "Horn", "Horn"};
 const char *const EN_ACID_SOUND[EN_NSOUND] = {"Upright", "Filtered", "Sine", "Upright", "Upright", "Upright", "Upright", "Upright",
                                               "Upright", "Upright", "Upright", "Upright", "Upright", "Upright", "Upright", "Upright"};
@@ -231,7 +235,8 @@ void en_param_text(int i, int v, char *b)
     case P_DL_DEST: s = DRONE_DEST_NAME[v & 3]; break;
     case P_LOFI: s = SAMPLER_NAME[(unsigned)v < EN_NSAMPLER ? v : 0]; break;
     case P_SLOW: if (!v) s = "Off"; break;
-    case P_AC_PAT: case P_HK_PAT: case P_CH_PAT: if (!v) s = "Auto"; break;
+    case P_AC_PAT: case P_HK_PAT: case P_CH_PAT: case P_PROG: if (!v) s = "Auto"; break;
+    case P_HK_ANS: s = v ? "On" : "Off"; break;
     case P_STYLE: s = STYLE_NAME[(unsigned)v < EN_NSTYLE ? v : 0]; break;
     case P_DE_TRIG: s = TRIG_NAME[(unsigned)v < 6u ? v : 0]; break;
     case P_AC_WAVE: s = EN_ACID_SOUND[(unsigned)v < EN_NSOUND ? v : 0]; break;
@@ -700,7 +705,8 @@ static const struct { uint8_t osc, stabs; float fc, g; uint8_t ins; } PAD_SOUND[
     KEYS_EP,                                    /* E-Piano: a Wurlitzer's chords, the chop a beat is built on */
     {PO_SMP, 1, 3.0f, 1.9f, INS_PIANO},         /* Piano: an upright */
     {PO_SMP, 1, 2.8f, 2.0f, INS_GUITAR},        /* Guitar: an electric's chords */
-    KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP,
+    {PO_SMP, 1, 3.2f, 1.9f, INS_STRINGS},       /* Strings: a cello section, a bar of a soundtrack */
+    {PO_SMP, 1, 3.4f, 1.8f, INS_MARIMBA},       /* Marimba: wood, short */ KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP,
     KEYS_EP,                                    /* (the places past EN_NKEYS are not used) */
 };
 enum { DO_SAWS, DO_REESE, DO_PULSE, DO_FM, DO_ORGAN, DO_SINE, DO_SQUARE, DO_HOOVER, DO_FIFTHS, DO_METAL, DO_SYNC, DO_FLUTE,
@@ -710,7 +716,8 @@ typedef struct { uint8_t osc; float saw, sub, drive, cut, g; uint8_t ins; } dron
 static const drone_snd_t DRONE_SOUND[EN_NSOUND] = {
     HOOK_HORN,                                  /* Horn: a trumpet's short notes: a horn line off a record */
     {DO_SMP, 1.0f, 0.0f, 0.9f, 1.0f, 1.5f, INS_FLUTE},   /* Flute: one note of one, played slower for the rest (and breathier for it) */
-    HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN,
+    {DO_SMP, 1.0f, 0.0f, 1.3f, 1.0f, 1.4f, INS_TROMBONE},   /* Trombone: short, low, brassy */
+    {DO_SMP, 1.0f, 0.0f, 0.9f, 1.0f, 1.6f, INS_PIZZ},       /* Pizz: a violin plucked */ HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN,
     HOOK_HORN, HOOK_HORN, HOOK_HORN,            /* (the places past EN_NHOOK are not used) */
 };
 /* the acid's: the oscillator, its drive and level */
@@ -1177,6 +1184,8 @@ static void prog_roll(int home)                 /* a new loop (home: the first o
     int k, id = home ? 0 : irand(NPROG);
     if (!home && id == prog_id)
         id = (id + 1 + irand(NPROG - 1)) % NPROG;
+    if (par[P_PROG] > 0)                        /* LOOP 1..14: that one */
+        id = (par[P_PROG] - 1) % NPROG;
     prog_id = (uint8_t)id;
     prog_n = (uint8_t)PROGS[id][0];
     for (k = 0; k < 4; k++)
@@ -1187,8 +1196,8 @@ static void prog_roll(int home)                 /* a new loop (home: the first o
     prog_i = 0;
     prog_bar = 0;
     chop_mask = CHOPS[home ? 0 : irand(NCHOP)];
-    chop_pat[0] = (uint8_t)(home ? 0 : irand(4));
-    chop_pat[1] = (uint8_t)(home || frand() < 0.6f ? chop_pat[0] : irand(4));
+    chop_pat[0] = (uint8_t)(home ? 0 : irand(8));
+    chop_pat[1] = (uint8_t)(home || frand() < 0.6f ? chop_pat[0] : irand(8));
     rec_dirty = 1;                              /* the record: this loop's */
 }
 
@@ -1514,7 +1523,7 @@ static void drum_fire(int d, float vel)
                 v->ph = 0.0f;
                 v->inc = f * 2.4f * (1.0f / EN_SR);
                 v->inc_end = f * (1.0f / EN_SR);
-                v->kn = vel * m->sub;
+                v->kn = vel * m->sub * (float)par[P_KK_SUB] * (1.0f / 60.0f);
                 if (lane_g[L_KICK] > 0.0f)
                     duck_env = 1.0f;
             }
@@ -1754,7 +1763,10 @@ static void rec_begin(void)
             for (i = 0; i < 4; i++)
                 rec_add(b + 2 + i + (i == 3), i, to[i], 0.7f);
             break;
-        default:                                /* struck and left to ring */
+        default:                                /* struck, and again softly on the beat */
+            for (i = 0; i < 4; i++)
+                if (i != top)
+                    rec_add(b + 4, i, to[i], 0.55f);
             rec_add(b + 6, top, to[top], 0.6f);
             break;
         }
@@ -1809,21 +1821,33 @@ static void rec_work(uint32_t n)                /* each chunk: a little more of 
  * half's are of the first chord, the second's of the second: the bass is under either. */
 #define CC -1
 #define XX -2
-static const int8_t CHOP_PAT[EN_NSTYLE][4][16] = {
+static const int8_t CHOP_PAT[EN_NSTYLE][8][16] = {
     {{0, CC, XX, 0, CC, XX, 2, CC, 4, CC, XX, 4, CC, XX, 6, XX},        /* Chop */
      {0, CC, CC, XX, 1, CC, XX, 0, 4, CC, CC, XX, 5, CC, XX, XX},
      {2, CC, XX, XX, 0, CC, 0, CC, 6, CC, XX, XX, 4, CC, CC, XX},
-     {0, XX, 0, XX, 0, CC, CC, XX, 4, XX, 4, XX, 5, CC, CC, XX}},
+     {0, XX, 0, XX, 0, CC, CC, XX, 4, XX, 4, XX, 5, CC, CC, XX},
+     {0, XX, XX, 0, CC, XX, 1, CC, 4, XX, XX, 4, CC, XX, 5, XX},
+     {0, CC, 1, CC, XX, XX, 0, CC, 4, CC, 5, CC, XX, XX, 4, XX},
+     {XX, XX, 0, CC, 2, CC, XX, 0, 4, CC, XX, XX, 6, CC, XX, XX},
+     {0, CC, XX, 3, CC, XX, 0, XX, 4, CC, XX, 7, CC, XX, 4, XX}},
     {{0, CC, CC, CC, CC, CC, CC, CC, 4, CC, CC, CC, CC, CC, CC, CC},    /* Soul: the loop, as it is */
      {0, CC, CC, CC, CC, CC, CC, CC, 4, CC, CC, CC, CC, CC, 4, CC},
      {0, CC, CC, CC, CC, CC, 0, CC, 4, CC, CC, CC, CC, CC, CC, CC},
-     {0, CC, CC, CC, CC, CC, CC, XX, 4, CC, CC, CC, CC, CC, XX, XX}},
+     {0, CC, CC, CC, CC, CC, CC, XX, 4, CC, CC, CC, CC, CC, XX, XX},
+     {0, CC, CC, CC, 2, CC, CC, CC, 4, CC, CC, CC, 6, CC, CC, CC},
+     {0, CC, CC, CC, CC, CC, CC, CC, 4, CC, CC, CC, 4, CC, CC, CC},
+     {0, CC, CC, 0, CC, CC, CC, CC, 4, CC, CC, CC, CC, CC, CC, XX},
+     {0, CC, CC, CC, CC, CC, XX, XX, 4, CC, CC, CC, CC, CC, CC, CC}},
     {{0, CC, CC, CC, CC, CC, XX, XX, 4, CC, CC, CC, CC, XX, XX, XX},    /* Loose: holes in it */
      {0, CC, CC, CC, CC, CC, CC, 3, 4, CC, CC, CC, CC, CC, XX, XX},
      {XX, XX, 0, CC, CC, CC, CC, CC, 4, CC, CC, CC, CC, CC, CC, XX},
-     {0, CC, CC, CC, XX, XX, 1, CC, 4, CC, CC, CC, CC, CC, CC, CC}},
+     {0, CC, CC, CC, XX, XX, 1, CC, 4, CC, CC, CC, CC, CC, CC, CC},
+     {0, CC, CC, CC, XX, XX, XX, XX, 4, CC, CC, CC, XX, XX, XX, XX},
+     {XX, 0, CC, CC, CC, CC, CC, CC, XX, 4, CC, CC, CC, CC, XX, XX},
+     {0, CC, CC, CC, CC, CC, CC, CC, XX, XX, 5, CC, CC, CC, CC, XX},
+     {0, CC, CC, XX, XX, 1, CC, CC, 4, CC, CC, XX, XX, XX, XX, XX}},
 };
-typedef struct { float pos, g, gt; } chv_t;
+typedef struct { float pos, g, gt, rate; } chv_t;
 static chv_t chv[2];                            /* two voices: the one struck, the one before it fading under */
 static uint8_t ch_cur;
 static int8_t chop_next;                        /* the slice a waiting chop is to strike */
@@ -1834,7 +1858,13 @@ static void chop_fire(int k, float vel)
     chv[ch_cur].gt = 0.0f;
     ch_cur ^= 1u;
     v = &chv[ch_cur];
-    v->pos = (float)(rec_len * (uint32_t)(k & 7) >> 3);
+    v->rate = k & 16 ? 2.0f : 1.0f;             /* bit 4: an octave up, twice as fast */
+    if (k & 8) {                                /* bit 3: backwards, from the slice's end */
+        v->pos = (float)(rec_len * (uint32_t)((k & 7) + 1) >> 3) - 3.0f;
+        v->rate = -v->rate;
+    } else {
+        v->pos = (float)(rec_len * (uint32_t)(k & 7) >> 3);
+    }
     v->g = 0.0f;
     v->gt = vel;
 }
@@ -1958,7 +1988,7 @@ static void hook_step(void)                     /* a sixteenth of the hook */
         bass.env *= 0.35f;                       /* its envelope again: the stab */
         bass.env_up = 1;
         bass.note = (float)n;
-        smp_strike(&bass.smp, DRONE_SOUND[((unsigned)par[P_DR_INST] < EN_NSOUND ? par[P_DR_INST] : 0) ^ (hk_alt && EN_NHOOK == 2)].ins, (float)n);
+        smp_strike(&bass.smp, DRONE_SOUND[((unsigned)par[P_DR_INST] < EN_NSOUND ? par[P_DR_INST] : 0) ^ (hk_alt && par[P_HK_ANS])].ins, (float)n);
         hk_g = 1.0f;
         hk_left = (uint8_t)(hk_dur[st] ? hk_dur[st] : 1);
         if (bass.midi_note)
@@ -2100,9 +2130,29 @@ static void scr_fire(int steps)                 /* a scratch, so many sixteenths
     scr.half = scr.left / 2;
 }
 
+static uint32_t fx_auto;
+static uint8_t fx_plan;                         /* this bar: 1 the stutter, 2 the tape stop */
 static void cuts_step(int st, int groove)       /* each sixteenth: is there room for one? */
 {
     const float c = fm_minf((float)par[P_CUTS] * 0.02f, 1.0f);
+    if (st == 0) {                              /* AUTO FX: the last bar of four gets a stutter (an eighth looped, then
+                                                 * a sixteenth); the bar before the hook, sometimes, the tape run down */
+        const float a = (float)par[P_AUTOFX] * 0.01f;
+        fx_auto = 0;
+        fx_plan = 0;
+        if (groove && motion > 0.0f && !arr_intro && !arr_drop && a > 0.0f) {
+            if (arr_pre && frand() < 0.35f * a)
+                fx_plan = 2;
+            else if ((arr_mid || arr_pre) && frand() < 0.8f * a)
+                fx_plan = 1;
+        }
+    } else if (fx_plan == 1 && st == 11) {
+        fx_auto = 1u << FX_RPT8;
+    } else if (fx_plan == 1 && st == 13) {
+        fx_auto = 1u << FX_RPT16;
+    } else if (fx_plan == 2 && st == 12) {
+        fx_auto = 1u << FX_STOP;
+    }
     if (!groove || c <= 0.0f || motion <= 0.0f || arr_intro)
         return;
     if (st == 0 && ((arr_enter && frand() < 0.5f * c) || (arr_back && frand() < 0.4f * c)))
@@ -2235,7 +2285,12 @@ static void tick(void)
         if (groove && !turn && !dq && !arr_intro && !fill_hold) {   /* what every beat of the kind has: an open hat on
                                                  * the last "and" of every second bar, the hats doubled into every
                                                  * fourth, a clap stacked on the backbeat (the kit's) */
-            if (l == L_OHAT && st == 14 && !(bars & 1u)) {
+            const float clap = par[P_SN_CLAP] <= 60 ? KSMP[KS - KITS].lay * (float)par[P_SN_CLAP] * (1.0f / 60.0f)   /* CLAP: the kit's
+                                                 * own, down to none; past 60, on every kit */
+                                                    : fm_maxf(KSMP[KS - KITS].lay, (float)(par[P_SN_CLAP] - 60) * 0.02f);
+            if (par[P_HAT_FILL] < 60 && (l == L_HAT || l == L_OHAT) && frand() >= (float)par[P_HAT_FILL] * (1.0f / 60.0f)) {
+                /* HAT FILLS under 60: fewer of them */
+            } else if (l == L_OHAT && st == 14 && !(bars & 1u)) {
                 hit = 1;
                 vel = 0.62f;
             } else if (l == L_HAT && st == 14 && !(bars & 1u)) {
@@ -2243,9 +2298,9 @@ static void tick(void)
             } else if (l == L_HAT && !hit && !(bars & 3u) && (st == 9 || st == 11)) {
                 hit = 1;
                 vel = 0.36f;
-            } else if (l == L_CLAP && !hit && (st & 7) == 4 && (en_pats[pat_now][L_SNARE] >> st & 1u) && KSMP[KS - KITS].lay > 0.0f) {
+            } else if (l == L_CLAP && !hit && (st & 7) == 4 && (en_pats[pat_now][L_SNARE] >> st & 1u) && clap > 0.0f) {
                 hit = 1;
-                vel = 0.75f * KSMP[KS - KITS].lay;
+                vel = 0.75f * clap;
             }
         }
         if (hit && (l == L_HAT || l == L_OHAT))
@@ -2288,9 +2343,11 @@ static void tick(void)
         chord_to(prog[1]);                      /* the record's second chord: beat three */
     if (rec_on() && en_playing) {               /* the chops off the record: the style's pattern; with Evolve, now and
                                                  * then one more, another slice, a stutter */
-        int c = CHOP_PAT[style < EN_NSTYLE ? style : 0][(par[P_CH_PAT] > 0 ? par[P_CH_PAT] - 1 : chop_pat[(bars - 1u) & 1u]) & 3u][st];
+        int c = CHOP_PAT[style < EN_NSTYLE ? style : 0][(par[P_CH_PAT] > 0 ? par[P_CH_PAT] - 1 : chop_pat[(bars - 1u) & 1u]) & 7u][st];
         if (c == CC && (st == 6 || st == 14) && frand() < 0.1f * evolve)
             c = st & 8;
+        if (c != XX && (st == 6 || st == 14) && frand() < (float)par[P_CH_REV] * 0.008f)
+            c = ((st & 8) >> 1 | 3) | 8;        /* the half's last slice backwards, into the next */
         if (c == XX) {
             chop_cut();
         } else if (c >= 0) {
@@ -2298,6 +2355,8 @@ static void tick(void)
             const int32_t w = sw + (int32_t)(lz * (style == ST_LOOSE ? 1.1f + 0.6f * frand() : 0.3f));
             if (style == ST_CHOP && (st & 7) && frand() < 0.2f * evolve)
                 c = (c & 4) | irand(4);
+            if ((st & 7) && frand() < (float)par[P_CH_OCT] * 0.004f)
+                c |= 16;                        /* an octave up */
             chop_next = (int8_t)c;
             stab_rpt = (uint8_t)(!(st & 1) && frand() < 0.02f + 0.1f * evolve);   /* a stutter: again a 32nd on */
             if (w > 0) {
@@ -2655,6 +2714,7 @@ static void apply(int p, int v)
         if (nsteps)
             hk_grow();
         break;
+    case P_PROG: change_pending = 1; break;      /* the loop chosen: from the next bar */
     case P_DRIVE: drive_k = 1.0f + 0.04f * (float)v; break;
     case P_SWING: swing = (float)v * 0.005f; break;   /* the off sixteenths up to half a step late */
     case P_PATTERN:                              /* waits for the bar (now, while stopped) */
@@ -2769,6 +2829,7 @@ static void notes_off(void)
         en_midi_out(0xB0 | (uint32_t)i, 123, 0);
     en_midi_out(0xB9, 123, 0);
     chop_cut();                                 /* the record's slices, a scratch */
+    fx_auto = 0;
     scr.left = 0;
 }
 
@@ -3124,7 +3185,7 @@ static inline void rb_write(float l, float r)
 
 static void fx_control(uint32_t n)              /* once a chunk: what the held effects ask for */
 {
-    uint32_t m = fx_req, solo = m >> FX_SOLO0 & 63u;
+    uint32_t m = fx_req | fx_auto, solo = m >> FX_SOLO0 & 63u;
     float dt = (float)n * (1.0f / EN_SR);
     int t, want = -1;
     fx_on = m;
@@ -3611,28 +3672,31 @@ static void render_fx(uint32_t n)
 }
 
 #ifndef CH_G
-#define CH_G 1.7f
+#define CH_G 2.0f
 #endif
 static void render_chop(uint32_t n)             /* the record's slices: read slowed, the lows off (the bass has them);
                                                  * the right side a little behind the left and the two swaying against
                                                  * each other (an electric piano's tremolo): wide, and not still */
 {
-    static float hp[2], l1[2], l2[2], open = 1.0f, tph;
+    static float hp[2], l1[2], l2[2], open = 1.0f, tph, ch_meter;
     const float g = pad_vol * 0.5f * pad_lvl * (1.0f + 0.9f * fm_maxf(brk, 0.0f)) * CH_G,
                 inc = rec_inc * (1.0f + 0.0578f * wow_st), end = (float)rec_len - 2.0f, lag = 620.0f * rec_inc;   /* ~14 ms */
     float fc, c, tl, tr;
     uint32_t j;
     int k;
     if (!rec_have() || (chv[0].g < 1e-4f && chv[1].g < 1e-4f && chv[0].gt <= 0.0f && chv[1].gt <= 0.0f && fm_fabsf(l2[0]) < 1e-5f &&
-                        fm_fabsf(l2[1]) < 1e-5f))
+                        fm_fabsf(l2[1]) < 1e-5f)) {
+        ch_meter = fm_maxf(ch_meter - (float)n * (1.0f / (0.8f * EN_SR)), 0.0f);
+        en_pad_level = fm_maxf(en_pad_level, ch_meter);
         return;
+    }
     open += (intro_open - open) * 0.02f;
     fc = fm_clampf(700.0f * PAD_SOUND[pad_snd()].fc * fm_exp2f(bright * 0.03f + 0.6f * arcm + 1.5f * pad_filt) * open * open, 180.0f, 9000.0f);
     c = 1.0f - fm_expf(-FM_TWO_PI * fc * (1.0f / EN_SR));
     tph += (float)n * (5.3f / EN_SR);
     if (tph >= 1.0f)
         tph -= 1.0f;
-    tl = 1.0f + 0.13f * sine(tph);
+    tl = 1.0f + 0.0026f * (float)par[P_CH_TREM] * sine(tph);
     tr = 2.0f - tl;
     for (j = 0; j < n; j++) {
         float xl = 0.0f, xr = 0.0f, y;
@@ -3651,8 +3715,8 @@ static void render_chop(uint32_t n)             /* the record's slices: read slo
                         xr += (e + (DRS_MU[rec_buf[q + 1u]] - e) * (pr - (float)q)) * v->g;
                     }
                 }
-                v->pos += inc;
-                if (v->pos >= end)              /* the record's end */
+                v->pos += inc * v->rate;
+                if (v->pos >= end || (v->rate < 0.0f && v->pos < 1.0f))   /* the record's end (backwards: its start) */
                     v->g = v->gt = 0.0f;
             }
         }
@@ -3674,7 +3738,8 @@ static void render_chop(uint32_t n)             /* the record's slices: read slo
         l1[k] = fm_flush(l1[k]);
         l2[k] = fm_flush(l2[k]);
     }
-    en_pad_level = fm_maxf(en_pad_level, fm_maxf(chv[0].g, chv[1].g));
+    ch_meter = fm_maxf(fm_maxf(chv[0].g, chv[1].g), ch_meter - (float)n * (1.0f / (0.8f * EN_SR)));   /* the screen's level: held a moment */
+    en_pad_level = fm_maxf(en_pad_level, ch_meter);
 }
 
 static void render_bass(uint32_t n)
@@ -3959,7 +4024,7 @@ static void render_acid(uint32_t n)
             break;
         case AO_SMP:                            /* the upright's note */
             acid.smp.inc = inc * acid.sk;
-            x = smp_read(&acid.smp) * 2.4f + 0.5f * sine(ph);   /* and a sine under it: the low end a record's bass lacks */
+            x = smp_read(&acid.smp) * 2.4f + 0.01f * (float)par[P_AC_SUB] * sine(ph);   /* and a sine under it: the low end a record's bass lacks */
             break;
         case AO_FILT:                           /* the keys' note at the bass's pitch: a third of its speed and less */
             acid.smp.inc = inc * acid.sk;
@@ -4436,7 +4501,8 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         static float hl, hr, env;
         static uint32_t hc;
         const uint32_t hold = 2u + (uint32_t)(KK->crush * 4.0f);
-        const float c = KK->crush, q = 24.0f;
+        const float c = KK->crush, q = 24.0f, pu = (float)par[P_DB_PUNCH] * (1.0f / 60.0f), ratio = DB_RATIO * pu,
+                    make = 1.0f + (DB_MAKE - 1.0f) * fm_minf(pu, 1.3f);   /* PUNCH: how hard the group is squeezed */
         static float bl[BLK], br[BLK];      /* static: the audio interrupt's stack is small (and this never re-enters) */
         float e = env;
         for (j = 0; j < n; j++) {
@@ -4449,7 +4515,7 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
             const float a = fm_maxf(fm_fabsf(dl), fm_fabsf(dr));
             float gr;
             e += (a > e ? 0.004f : 0.0002f) * (a - e);
-            gr = DB_MAKE / (e > DB_THR ? 1.0f + DB_RATIO * (e * (1.0f / DB_THR) - 1.0f) : 1.0f);
+            gr = make / (e > DB_THR ? 1.0f + ratio * (e * (1.0f / DB_THR) - 1.0f) : 1.0f);
             dl = fm_tanhf(dl * gr * DB_DRV) * (1.0f / DB_DRV);
             dr = fm_tanhf(dr * gr * DB_DRV) * (1.0f / DB_DRV);
             if (c > 0.0f) {                     /* breakcore: crushed too (held and stepped) */

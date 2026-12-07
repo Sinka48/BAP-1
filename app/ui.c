@@ -37,23 +37,28 @@
 #include "fastmath.h"
 
 /* --------------------------------------------------------------- pages --- */
-enum { V_TEMPO, V_PAD, V_CHORDS, V_DRONE, V_DRENV, V_ACID, V_ACLINE, V_DRUMS, V_KIT, V_DDRIFT, V_SPACE, V_GLOBAL,
+enum { V_TEMPO, V_PAD, V_CHORDS, V_SAMPLE, V_DRONE, V_DRENV, V_DJ, V_ACID, V_ACLINE, V_ACTONE, V_DRUMS, V_KIT, V_DDRIFT, V_DMIX,
+       V_SPACE, V_GLOBAL,
        V_DUST, NDIAL, V_SEQ = NDIAL, NVIEWS };
-static const char *const VIEW_NAME[NVIEWS] = {"Tempo", "Keys", "Chords", "Hook", "Hook env", "Bass", "Bass line", "Drums",
-                                              "Kit", "Drum drift", "Space", "Global", "Dust", "Sequencer"};
+static const char *const VIEW_NAME[NVIEWS] = {"Tempo", "Keys", "Chords", "Sample", "Hook", "Hook env", "DJ", "Bass", "Bass line",
+                                              "Bass tone", "Drums", "Kit", "Drum drift", "Drum mix", "Space", "Global", "Dust", "Sequencer"};
 /* the knobs of each page: a parameter, or one of these (the sequencer's: the lane's) */
 enum { K_LVL = 200, K_TUNE, K_DEC, K_NONE };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_TEMPO, P_STYLE, P_EVOLVE, P_MOTION},        /* (Drift is on Chords) */
     {P_PAD, P_PADTONE, P_BRIGHT, P_SLOW},          /* the keys: the chops' level, sound, brightness; the record slowed */
-    {P_CHORD, P_VOICING, P_DRIFT, P_CH_PAT},       /* the harmony, and the chops' pattern (Root is on Global) */
+    {P_CHORD, P_VOICING, P_DRIFT, P_PROG},         /* the harmony: the chords' kind, and which loop of them */
+    {P_CH_PAT, P_CH_REV, P_CH_OCT, P_CH_TREM},     /* the sample: the chops' pattern, backwards, an octave up; the tremolo */
     {P_BASS, P_DR_INST, P_STABS, P_DR_CUT},        /* the hook's line, and the horn stabs */
-    {P_HK_PAT, P_DE_DEC, P_DE_AMT, P_CUTS},        /* the hook's envelope; the DJ's cuts */
+    {P_HK_PAT, P_DE_DEC, P_DE_AMT, P_HK_ANS},      /* the hook's lick, its envelope, the other instrument's answer */
+    {P_CUTS, P_AUTOFX, P_DE_ATK, P_DR_RES},        /* the DJ: cuts and punch-ins (and the hook's attack and resonance) */
     {P_ACID, P_AC_WAVE, P_AC_CUT, P_AC_DEC},
     {P_AC_DENS, P_AC_LEN, P_AC_RANGE, P_AC_PAT},
+    {P_AC_SUB, P_AC_SLIDE, P_AC_ACC, P_AC_MUT},
     {P_PULSE, P_DRIVE, P_SWING, P_PATTERN},
     {P_KIT_KICK, P_KIT_SNARE, P_KIT_HAT, P_KIT_PERC},
     {P_DD_CHANGE, P_DD_EVERY, P_DD_POOL, P_DD_MUTATE},
+    {P_DB_PUNCH, P_KK_SUB, P_SN_CLAP, P_HAT_FILL},
     {P_ECHO, P_ETIME, P_REVERB, P_SIZE},
     {P_ROOT, P_THEME, P_TUNE, P_MIDI},
     {P_LOFI, P_GLUE, P_WOBBLE, P_LOOSE},           /* the sampler, the tape, the record's wow, the hands */
@@ -62,14 +67,18 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
 static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Tempo", "Style", "Evolve", "Motion"},
     {"Level", "Sound", "Bright", "Slowed"},
-    {"Chord", "Voicing", "Drift", "Chops"},
+    {"Chord", "Voicing", "Drift", "Loop"},
+    {"Chops", "Reverse", "Octave", "Tremolo"},
     {"Level", "Sound", "Stabs", "Cutoff"},
-    {"Lick", "Decay", "Amount", "Cuts"},
+    {"Lick", "Decay", "Amount", "Answer"},
+    {"Cuts", "Auto FX", "Attack", "Reso"},
     {"Level", "Sound", "Cutoff", "Decay"},
     {"Density", "Length", "Range", "Pattern"},
+    {"Sub", "Slide", "Accent", "Mutate"},
     {"Level", "Drive", "Swing", "Pattern"},
     {"Kick", "Snare", "Hats", "Perc"},
     {"Change", "Every", "Pool", "Mutate"},
+    {"Punch", "Kick sub", "Clap", "Hat fills"},
     {"Echo", "Echo time", "Reverb", "Size"},
     {"Root", "Theme", "Tune", "MIDI out"},
     {"Sampler", "Glue", "Wobble", "Loose"},
@@ -79,7 +88,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
 static const struct {
     uint8_t btn, first, n;
 } GROUP[] = {
-    {B_HOME, V_TEMPO, 1}, {B_ENV, V_PAD, 2}, {B_LFO, V_DRONE, 2}, {B_ARP, V_ACID, 2}, {B_SEQ, V_DRUMS, 3}, {B_GLO, V_GLOBAL, 2},
+    {B_HOME, V_TEMPO, 1}, {B_ENV, V_PAD, 3}, {B_LFO, V_DRONE, 3}, {B_ARP, V_ACID, 3}, {B_SEQ, V_DRUMS, 4}, {B_GLO, V_GLOBAL, 2},
 };
 #define NGROUP (int)(sizeof GROUP / sizeof GROUP[0])
 
@@ -483,11 +492,11 @@ static void set_view(int v)
 
 static int voice_of(int v)                      /* the voice page v belongs to (EN_V_*), or -1 */
 {
-    if (v >= V_PAD && v <= V_CHORDS)
+    if (v >= V_PAD && v <= V_SAMPLE)
         return EN_V_PAD;
-    if (v >= V_DRONE && v <= V_DRENV)
+    if (v >= V_DRONE && v <= V_DJ)
         return EN_V_DRONE;
-    if (v >= V_ACID && v <= V_ACLINE)
+    if (v >= V_ACID && v <= V_ACTONE)
         return EN_V_ACID;
     return -1;
 }
@@ -525,11 +534,11 @@ static void shift_sound(int d)                  /* SEL + ALGORITHM: the voice's 
 
 static int oct_par(int v)                       /* what OCT moves on page v */
 {
-    if (v >= V_PAD && v <= V_CHORDS)
+    if (v >= V_PAD && v <= V_SAMPLE)
         return P_PAD_OCT;
-    if (v >= V_DRONE && v <= V_DRENV)
+    if (v >= V_DRONE && v <= V_DJ)
         return P_BASSOCT;
-    if (v >= V_ACID && v <= V_ACLINE)
+    if (v >= V_ACID && v <= V_ACTONE)
         return P_AC_OCT;
     return P_OCT;
 }
@@ -1462,9 +1471,9 @@ static int help_lines(int b, const char *l[HELP_LINES])
 #define L(t) (l[n++] = (t))
     switch (b) {
     case B_HOME: L("TEMPO"); L("TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
-    case B_ENV: L("KEYS;"); L("AGAIN: THE CHORDS"); L("SEL + ENV ON A VOICE'S"); L("PAGE: PLAY IT BY HAND"); break;
-    case B_ARP: L("THE BASS;"); L("AGAIN: ITS LINE"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
-    case B_LFO: L("THE HOOK AND THE STABS;"); L("AGAIN: ITS ENVELOPE"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
+    case B_ENV: L("KEYS; AGAIN: CHORDS,"); L("THEN THE SAMPLE"); L("SEL + ENV ON A VOICE'S"); L("PAGE: PLAY IT BY HAND"); break;
+    case B_ARP: L("THE BASS; AGAIN: ITS"); L("LINE, THEN ITS TONE"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
+    case B_LFO: L("THE HOOK; AGAIN: ITS"); L("ENVELOPE, THEN THE DJ"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
     case B_GLO: {                                /* and the audio's load, for testing on the device */
         static char cpu[24];
         uint32_t c = plat_cpu_pct(), x = plat_xruns(), j = 4;
@@ -1482,7 +1491,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
         break;
     }
     case B_EDIT: L("THE NEXT CHORD,"); L("ON THE NEXT BAR"); break;
-    case B_SEQ: L("DRUMS; AGAIN: THE KIT,"); L("THEN DRUM DRIFT"); L("HOLD: THE SEQUENCER"); break;
+    case B_SEQ: L("DRUMS; AGAIN: KIT,"); L("DRIFT, THE DRUM MIX"); L("HOLD: THE SEQUENCER"); break;
     case B_REC: L("FREEZE: THE CHORD HOLDS"); L("AND THE REVERB RINGS ON"); L("AGAIN: THAW"); break;
     case B_OCTDN: L("AN OCTAVE DOWN: THIS"); L("PAGE'S VOICE, OR THE SONG"); L("SEQUENCER: THE DRUM ABOVE"); break;
     case B_OCTUP: L("AN OCTAVE UP: THIS"); L("PAGE'S VOICE, OR THE SONG"); L("SEQUENCER: THE DRUM BELOW"); break;

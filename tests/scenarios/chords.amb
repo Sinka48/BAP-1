@@ -36,9 +36,9 @@ turn K2 1
 expect par93 1
 wait 200
 expect chordiv 0x429
-# the chops' pattern (Root is on Global)
+# the loop of chords
 turn K4 2
-expect par107 2
+expect par108 2
 expect edited 1
 # by hand from here too (a pad page)
 press SEL
