@@ -1,93 +1,94 @@
 #!/usr/bin/env python3
 """The pieces' factory drum patterns, as grids: writes app/dsp/pats.h (included by amb.c).
 Each piece has six patterns of six lanes (kick, snare, clap, closed hat, open hat, perc), 16 steps:
-x a hit, . a rest. Roughly: 1 an intro, 2-4 the groove building, 5 a variation, 6 a tool (thin or
-broken), so turning Pattern from 1 to 6 is an arrangement."""
+x a hit, . a rest. Roughly: 1 an intro, 2-4 the groove building, 5 a variation, 6 a tool (no kick),
+so turning Pattern from 1 to 6 is an arrangement. A piece starts on its second. The snare's backbeats are steps 5
+and 13 (x on ....x.......x...); a snare written anywhere else is played as a ghost, quietly."""
 import os
 
 LANES = ("K", "S", "C", "H", "O", "P")
 _ = "................"
 
 PIECES = [
-  ("01", "hypnotic four on the floor (Hypnos)", [
-    ("the floor", "x...x...x...x...", _, "....x.......x...", "..x...x...x...x.", _, _),
-    ("driving", "x...x...x...x...", _, "....x.......x...", "xx.xxx.xxx.xxx.x", "..x...x...x...x.", ".......x.......x"),
-    ("rolling", "x...x...x...x.x.", "....x.......x...", _, ".x.x.x.x.x.x.x.x", "......x.......x.", "...x.......x...."),
-    ("acid house", "x...x...x...x...", _, "....x.......x...", "xxxxxxxxxxxxxxxx", "..x.......x.....", "...x...x..x...x."),
-    ("broken", "x..x..x...x.x...", "....x.......x...", _, "..x...x...x...x.", "...............x", ".........x......"),
-    ("hypnotic", "x...x...x...x...", _, _, "..x...x...x...x.", _, "...x..x....x..x."),
+  ("01", "dusty: the plain boom bap, eighths on the hat (Dusty)", [
+    ("count in", "x.........x.....", _, _, "x.x.x.x.x.x.x.x.", _, _),
+    ("the beat", "x......x..x.....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, _),
+    ("ghosts", "x......x..x.....", "....x..x.x..x...", _, "x.x.x.x.x.x.x.x.", "..............x.", _),
+    ("double kick", "x.x.......xx....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, "......x.......x."),
+    ("pickup", "x......x..x....x", "....x.......x...", "............x...", "x.x.x.xxx.x.x.x.", _, _),
+    ("no kick", _, "....x.......x...", _, "x.x.x.x.x.x.x.x.", "..............x.", "..x.......x....."),
   ]),
-  ("02", "deep and dubby, rims and shakers (Undertow)", [
-    ("pulse", "x...x...x...x...", _, _, _, _, "...x.......x...."),
-    ("shaker", "x...x...x...x...", _, _, "..x...x...x...x.", _, "...x..x....x...."),
-    ("rim", "x...x...x...x...", ".......x......x.", _, "..x.x.x...x.x.x.", _, "...x..x....x..x."),
-    ("deep", "x...x...x...x...", _, "....x.......x...", "x.xxx.xxx.xxx.xx", "..x.......x.....", "...x..x....x..x."),
-    ("skip", "x...x...x..x..x.", ".......x........", _, "..x...x...x...x.", "..............x.", "...x.....x..x..."),
-    ("no kick", _, ".......x......x.", _, "..x...x...x...x.", "..x.......x.....", "...x..x....x..x."),
+  ("02", "corner: hard and plain, the kick answering itself (Corner)", [
+    ("stomp", "x.......x.......", _, _, "x.x.x.x.x.x.x.x.", _, _),
+    ("knock", "x..x......x.....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, _),
+    ("answer", "x..x....x.x.....", "....x.......x...", "....x.......x...", "x.x.x.x.x.x.x.x.", _, _),
+    ("shove", "x..x...x..x..x..", "....x.......x...", _, "x.x.x.x.x.x.x.x.", "......x.........", _),
+    ("stutter", "x.xx......x.....", "....x.......x..x", _, "x.x.x.x.x.x.x.x.", _, "......x......x.."),
+    ("hats and snare", _, "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, _),
   ]),
-  ("03", "pounding, rumble and claps (Monolith)", [
-    ("hammer", "x...x...x...x...", _, _, "..x...x...x...x.", _, _),
-    ("rumble", "x..xx..xx..xx..x", _, "....x.......x...", "..x...x...x...x.", _, _),
-    ("pressure", "x..xx..xx..xx..x", _, "....x.......x...", "xxxxxxxxxxxxxxxx", "..x...x...x...x.", _),
-    ("industrial", "x..xx..xx..xx..x", "....x.......x..x", "....x.......x...", "xxxxxxxxxxxxxxxx", "..x...x...x...x.", "x..x..x..x..x..."),
-    ("stomp", "x...x...x.x.x...", "....x.......x...", "....x.......x.x.", "x.x.x.x.x.x.x.x.", "..x.......x.....", ".....x.........x"),
-    ("tunnel", "x...............", _, "....x.......x...", "xxxxxxxxxxxxxxxx", "..x...x...x...x.", "x..x..x..x..x..."),
+  ("03", "stoop: bouncing, a conga, the hats skipping (Stoop)", [
+    ("walk", "x.........x.....", _, _, "x.x.x.x.x.x.x.x.", _, "...x..x......x.."),
+    ("bounce", "x.....x...x.....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, "...x.........x.."),
+    ("skip", "x.....x...x..x..", "....x.......x...", _, "x.xxx.x.x.xxx.x.", _, "...x..x......x.."),
+    ("swing it", "x..x..x...x.....", "....x..x....x...", _, "x.xxx.x.x.xxx.x.", "..............x.", "...x.........x.."),
+    ("turn", "x.....x..xx.....", "....x.......x.x.", _, "x.x.x.x.x.x.x.x.", _, "...x..x........."),
+    ("congas", _, _, _, "x.x.x.x.x.x.x.x.", _, "...x..x..x...x.."),
   ]),
-  ("04", "trance: offbeat opens, claps, a roll (Ascension)", [
-    ("lift", "x...x...x...x...", _, _, _, "..x...x...x...x.", _),
-    ("anthem", "x...x...x...x...", _, "....x.......x...", _, "..x...x...x...x.", _),
-    ("gallop", "x...x...x...x...", _, "....x.......x...", "x.xxx.xxx.xxx.xx", "..x...x...x...x.", _),
-    ("peak", "x...x...x...x...", "...............x", "....x.......x...", "xxxxxxxxxxxxxxxx", "..x...x...x...x.", "...x...x...x...x"),
-    ("roll", "x...x...x...x...", "x.x.x.x.xxxxxxxx", "....x.......x...", "x.x.x.x.x.x.x.x.", "..x...x...x...x.", _),
-    ("air", _, _, "....x.......x...", "x.x.x.x.x.x.x.x.", "..x...x...x...x.", _),
+  ("04", "smoke: slow and heavy, half the hats (Smoke)", [
+    ("haze", "x...............", _, _, "x...x...x...x...", _, _),
+    ("heavy", "x.........x.....", "....x.......x...", _, "x...x...x...x...", _, _),
+    ("drag", "x......x..x.....", "....x.......x...", _, "x...x.x.x...x.x.", _, "..............x."),
+    ("lurch", "x......xx.x.....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, "......x........."),
+    ("fall", "x..x......x...x.", "....x.......x...", "............x...", "x...x.x.x...x.x.", "..........x.....", _),
+    ("embers", _, "....x.......x...", _, "x...x...x...x...", _, "..x.......x....."),
   ]),
-  ("05", "acid electro, cowbells and breaks (Night Drive)", [
-    ("cruise", "x...x...x...x...", _, "....x.......x...", "..x...x...x...x.", _, _),
-    ("cowbell", "x...x...x...x...", _, "....x.......x...", "x.x.x.x.x.x.x.x.", _, "..x..x....x..x.."),
-    ("electro", "x.....x...x.....", "....x.......x...", _, "xxxxxxxxxxxxxxxx", _, "..x..x....x..x.."),
-    ("303 house", "x...x...x...x...", _, "....x.......x...", "xxxxxxxxxxxxxxxx", "..x.......x.....", "..x..x.x..x..x.x"),
-    ("break", "x.....x.x.......", "....x.......x..x", _, "x.xxx.xxx.xxx.xx", "...........x....", "......x.......x."),
-    ("night", "x...x...x...x...", _, _, "..x...x...x...x.", _, "x..x..x..x..x..."),
+  ("05", "uptown: quicker, claps on the snare, an open hat (Uptown)", [
+    ("steps", "x.......x.......", _, "....x.......x...", "x.x.x.x.x.x.x.x.", _, _),
+    ("uptown", "x.x.......x.....", "....x.......x...", "....x.......x...", "x.x.x.x.x.x.x.x.", "......x.........", _),
+    ("busy", "x.x....x..x.....", "....x.......x...", "....x.......x...", "x.x.x.x.x.x.x.x.", "......x.......x.", _),
+    ("funk", "x.x...x...xx....", "....x..x....x...", "....x.......x...", "x.xxx.x.x.xxx.x.", "......x.........", "..x...........x."),
+    ("break it", "x..x..x...x..x..", "....x.......x..x", _, "x.x.x.x.x.x.x.x.", "..............x.", _),
+    ("claps", _, _, "....x.......x...", "x.x.x.x.x.x.x.x.", "......x.........", _),
   ]),
-  ("06", "dub techno: sparse, swung, a rim on the and (Dub Chamber)", [
-    ("chamber", "x...x...x...x...", _, _, "..x...x...x...x.", _, _),
-    ("rim", "x...x...x...x...", "..........x.....", _, "..x...x...x...x.", _, "......x.......x."),
-    ("smoke", "x...x...x...x...", "..........x.....", _, "x.xxx.xxx.xxx.xx", "..x.......x.....", "......x.......x."),
-    ("tape", "x...x...x...x...", "....x.....x.....", "............x...", "x.xxx.xxx.xxx.xx", "..x...x...x...x.", "......x..x....x."),
-    ("drift", "x......x..x.....", "....x...........", _, "..x...x...x...x.", "..............x.", "......x.......x."),
-    ("echo", "x...............", "..........x.....", _, "..x...x...x...x.", _, "......x.......x."),
+  ("06", "basement: lazy, soft, the kick late in the bar (Basement)", [
+    ("dust", "x...............", _, _, "..x...x...x...x.", _, _),
+    ("lazy", "x.........xx....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, _),
+    ("lean", "x......x...x....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, "..............x."),
+    ("nod", "x..x.......x....", "....x....x..x...", _, "x.x.x.xxx.x.x.x.", _, "......x........."),
+    ("slump", "x.........xx.x..", "....x.......x...", _, "x.x.x.x.x.x.x.x.", "..............x.", _),
+    ("brushes", _, "....x..x.x..x...", _, "x.x.x.x.x.x.x.x.", _, _),
   ]),
-  ("07", "minimal, glitchy, threes against fours (Glass Tunnel)", [
-    ("glass", "x...x...x...x...", _, _, "..x...x...x...x.", _, "x..x..x..x..x..."),
-    ("shards", "x...x...x...x...", _, "....x.......x...", "..x...x...x...x.", _, "x..x..x..x..x..x"),
-    ("click", "x...x...x...x...", ".x......x.x.....", "....x.......x...", "xx.x.xx.xx.x.xx.", _, "x..x..x..x..x..x"),
-    ("prism", "x...x...x...x...", ".x......x.x.....", "....x.......x...", "xxxxxxxxxxxxxxxx", "..x.....x.......", "x..x..x..x..x..x"),
-    ("stutter", "x.x...x...x..x..", "......x........x", _, "..x.x.x...x.x.x.", _, "x....x....x....x"),
-    ("hollow", "x.......x.......", _, _, "xx.x.xx.xx.x.xx.", _, "x..x..x..x..x..x"),
+  ("07", "rooftop: open, a woodblock, the kick on the and (Rooftop)", [
+    ("morning", "x.........x.....", _, _, "x.x.x.x.x.x.x.x.", _, "....x.......x..."),
+    ("rooftop", "x.....x...x.....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, "..x.......x....."),
+    ("sun", "x.....x...x...x.", "....x.......x...", _, "x.x.x.x.x.x.x.x.", "......x.........", "..x.......x....."),
+    ("stride", "x..x..x...x.....", "....x.......x...", "............x...", "x.x.x.xxx.x.x.x.", "..............x.", "..x......x......"),
+    ("hop", "x.x...x....x....", "....x.......x..x", _, "x.x.x.x.x.x.x.x.", _, "..x.......x....."),
+    ("blocks", _, _, _, "x.x.x.x.x.x.x.x.", _, "..x..x....x..x.."),
   ]),
-  ("08", "rolling, tom-like percussion swells (Tidal)", [
-    ("low tide", "x...x...x...x...", _, _, "..x...x...x...x.", _, "..........x....."),
-    ("current", "x...x...x...x...", _, "....x.......x...", "..x...x...x...x.", _, "..x.....x.x....."),
-    ("swell", "x...x...x...x...", _, "....x.......x...", "x.xxx.xxx.xxx.xx", "......x.......x.", "..x..x..x.x..x.."),
-    ("high tide", "x...x...x...x..x", "............x...", "....x.......x...", "xxxxxxxxxxxxxxxx", "..x...x...x...x.", "x.x..x..x.x..x.x"),
-    ("undertow", "x..x....x..x....", "....x.......x...", _, "..x...x...x...x.", "...............x", "..x..x..x.x..x.."),
-    ("ebb", _, _, "....x.......x...", "..x...x...x...x.", _, "x.x..x..x.x..x.x"),
+  ("08", "subway: a long boom, few kicks, room for the sub (Subway)", [
+    ("tunnel", "x...............", _, _, "x.x.x.x.x.x.x.x.", _, _),
+    ("boom", "x.........x.....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, _),
+    ("rumble", "x.......x.x.....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, "..............x."),
+    ("express", "x......x..x.....", "....x.......x...", "....x.......x...", "x.xxx.x.x.x.x.x.", "..............x.", _),
+    ("brakes", "x.........x..x..", "....x.......x.x.", _, "x.x.x.x.x.x.x.x.", _, "......x........."),
+    ("platform", _, "....x.......x...", _, "x...x...x...x...", _, _),
   ]),
-  ("09", "warehouse: hard, rides and rumble", [
-    ("doors", "x...x...x...x...", _, _, _, "..x...x...x...x.", _),
-    ("floor", "x...x...x...x...", _, "....x.......x...", "x.x.x.x.x.x.x.x.", "..x...x...x...x.", _),
-    ("ride", "x..xx..xx..xx..x", _, "....x.......x...", "xxxxxxxxxxxxxxxx", "..x...x...x...x.", _),
-    ("strobe", "x..xx..xx..xx..x", "....x.......x...", "....x.......x...", "xxxxxxxxxxxxxxxx", "..x...x...x...x.", "x.x.x.x.x.x.x.x."),
-    ("lurch", "x...x..x..x.x...", "....x.......x...", _, "xxxxxxxxxxxxxxxx", "..x.......x.....", "...x.......x...."),
-    ("rattle", _, "x.xxx.xxx.xxx.xx", _, "xxxxxxxxxxxxxxxx", "..x...x...x...x.", "x..x..x..x..x..."),
+  ("09", "cipher: a break, chopped and rolled (Cipher)", [
+    ("circle", "x.........x.....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, _),
+    ("the break", "x.x.......xx....", "....x..x.x..x...", _, "x.x.x.x.x.x.x.x.", _, _),
+    ("chopped", "x.x...x...xx....", "....x..x.x..x..x", _, "x.x.x.x.x.x.x.x.", "......x.........", _),
+    ("flipped", "x..x..x..x..x...", "....x.......x...", _, "x.xxx.xxx.x.x.x.", "..............x.", ".......x........"),
+    ("battle", "x.x....x..x..x..", "....x..x....x.x.", "....x.......x...", "x.x.x.x.x.x.x.x.", _, _),
+    ("snare only", _, "....x..x.x..x...", _, "x.x.x.x.x.x.x.x.", _, _),
   ]),
-  ("10", "deep field: half time, breaks, space", [
-    ("field", "x.........x.....", _, _, "..x...x...x...x.", _, _),
-    ("half", "x.........x.....", "........x.......", _, "..x...x...x...x.", _, "......x.......x."),
-    ("break", "x.........xx....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", "..............x.", ".......x........"),
-    ("lift", "x...x...x...x...", "....x.......x...", _, "x.xxx.xxx.xxx.xx", "..x...x...x...x.", "......x.......x."),
-    ("skitter", "x......x..x.....", "....x.......x..x", _, "xx.xx.xxx.xx.x.x", _, "...x........x..."),
-    ("space", _, _, _, "..x...x...x...x.", "..............x.", "x..x..x..x..x..."),
+  ("10", "late night: slow, a rim for a snare, barely there (Late Night)", [
+    ("lamp", "x...............", _, _, "..x...x...x...x.", _, _),
+    ("rim", "x.........x.....", "....x.......x...", _, "..x...x...x...x.", _, _),
+    ("slow", "x......x..x.....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, _),
+    ("pulse", "x......x..x.....", "....x.....x.x...", _, "x.x.x.x.x.x.x.x.", "..............x.", "......x........."),
+    ("sway", "x..x......x.....", "....x.......x...", _, "x.x.x.xxx.x.x.x.", _, "..............x."),
+    ("last train", _, "....x.......x...", _, "..x...x...x...x.", _, _),
   ]),
 ]
 

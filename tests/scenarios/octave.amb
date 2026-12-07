@@ -33,7 +33,7 @@ shot pad_up.png
 tap LFO
 tap OCT-
 tap OCT-
-expect par23 -2
+expect par23 -1
 # the Acid pages: the acid's
 tap ARP
 tap ARP
@@ -64,5 +64,5 @@ reboot
 wait 300
 expect par82 1
 expect par83 2
-expect par23 -2
+expect par23 -1
 expect par45 3

@@ -7,13 +7,14 @@ tap SEQ
 tap SEQ
 wait 200
 expect view 15
+spin K1 -2
 spin K1 1
 spin K2 -1
 spin K4 2
 wait 300
 shot drumdrift.png
-# Next, every 4 bars, Morph: in 30 s (128 BPM: 1.9 s a bar) four changes or so, each with its mutation
-wait 30000
+# Next, every 4 bars, Morph: in 45 s (90 BPM: 2.7 s a bar) four changes or so, each with its mutation
+wait 45000
 expect dd_changes >2
 expect dd_mutations >2
 # the knob follows the pattern drift chose

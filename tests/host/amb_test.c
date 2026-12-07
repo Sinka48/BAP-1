@@ -154,7 +154,7 @@ int main(void)
         en_param_text(P_PATTERN, 0, t);
         CHECK(!strcmp(t, "1"), "pattern: %s", t);
         en_param_text(P_NZ_COLOR, 1, t);
-        CHECK(!strcmp(t, "Pink"), "noise colour: %s", t);
+        CHECK(!strcmp(t, "Tape"), "noise colour: %s", t);
         en_param_text(P_DL_RATE, 6, t);
         CHECK(!strcmp(t, "16 bars"), "lfo rate: %s", t);
         en_param_text(P_PE_ATK, 0, t);
@@ -163,6 +163,7 @@ int main(void)
 
     /* the render: silent at rest, sound when growing, never NaN, bounded */
     en_init();
+    en_set(P_PADTONE, 6);                        /* a sound that breathes (the first six are chopped: no swell) */
     run(1.0f);
     CHECK(peak == 0.0f, "silent before play (%f)", (double)peak);
     en_play(1);
@@ -222,7 +223,7 @@ int main(void)
      * bar, turning through several on the way playing none of them */
     {
         uint16_t before;
-        int k, seen_mid = 0;
+        int k, seen_mid = 0, first;
         en_set(P_AC_MUT, 100);
         en_set(P_AC_DENS, 60);
         run(0.5f);
@@ -231,13 +232,14 @@ int main(void)
         CHECK(en_acid_gate != before, "the acid line mutated");
         while (en_drum_pos != 5)                 /* mid-bar */
             run(0.006f);
+        first = en_pat_now;                      /* a piece starts on its second pattern */
         for (k = 1; k <= 4; k++)                 /* through 2, 3, 4 to 5 */
             en_set(P_PATTERN, k);
         run(0.01f);
         CHECK(en_pat_now != 4 && en_pat_next == 4, "the new pattern waits (now %d, next %d)", en_pat_now, en_pat_next);
         for (k = 0; k < 400 && en_pat_now != 4; k++) {
             run(0.006f);
-            if (en_pat_now != 0 && en_pat_now != 4)
+            if (en_pat_now != first && en_pat_now != 4)
                 seen_mid = 1;
         }
         CHECK(en_pat_now == 4 && en_drum_pos <= 1, "the new pattern on the bar (now %d, step %d)", en_pat_now, en_drum_pos);
@@ -319,9 +321,9 @@ int main(void)
             int16_t pp[P_NPARAMS];
             for (k = 0; k < P_NPARAMS; k++)
                 pp[k] = en_param_info(k)->def;
-            pp[P_STYLE] = 1;                    /* house: the stabbing pad, the house kit, the warm drone */
+            pp[P_STYLE] = 1;                    /* an old piece's style 1: the Rhodes chopped, kit 2, the warm drone */
             en_style_sounds(pp);
-            CHECK(pp[P_STYLE] == 0 && pp[P_KIT_KICK] == 1 && pp[P_KIT_PERC] == 1 && pp[P_PADTONE] == 6 && pp[P_DR_INST] == 1,
+            CHECK(pp[P_STYLE] == 0 && pp[P_KIT_KICK] == 1 && pp[P_KIT_PERC] == 1 && pp[P_PADTONE] == 0 && pp[P_DR_INST] == 1,
                   "style to sounds: %d %d %d %d", pp[P_STYLE], pp[P_KIT_KICK], pp[P_PADTONE], pp[P_DR_INST]);
         }
     }
@@ -422,6 +424,7 @@ int main(void)
             if (k < 3) {                         /* the acid alone: cutoff low, high; an octave up twice */
                 en_set(P_NOISE, 0);
                 en_set(P_AC_DENS, 100);
+                en_set(P_AC_WAVE, 8);            /* the saw: overtones for the filter to take or leave */
                 en_set(P_AC_ENV, 0);
                 en_set(P_AC_CUT, k == 1 ? 100 : 20);
                 en_set(P_AC_OCT, k == 2 ? 2 : 0);
