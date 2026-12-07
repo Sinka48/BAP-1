@@ -37,28 +37,22 @@
 #include "fastmath.h"
 
 /* --------------------------------------------------------------- pages --- */
-enum { V_TEMPO, V_PAD, V_PADENV, V_PADLFO, V_CHORDS, V_NOISE, V_DRONE, V_DRENV, V_DRLFO, V_ACID, V_ACENV, V_ACLINE,
-       V_DRUMS, V_LINKS, V_KIT, V_DDRIFT, V_SPACE, V_GLOBAL, V_DUST, NDIAL, V_SEQ = NDIAL, NVIEWS };
-static const char *const VIEW_NAME[NVIEWS] = {"Tempo", "Keys", "Keys env", "Keys LFO", "Chords", "Vinyl", "Hook", "Hook env",
-                                              "Hook LFO", "Bass", "Bass env", "Bass line", "Drums", "Links", "Kit", "Drum drift", "Space", "Global",
-                                              "Dust", "Sequencer"};
+enum { V_TEMPO, V_PAD, V_CHORDS, V_NOISE, V_DRONE, V_DRENV, V_ACID, V_ACLINE, V_DRUMS, V_KIT, V_DDRIFT, V_SPACE, V_GLOBAL,
+       V_DUST, NDIAL, V_SEQ = NDIAL, NVIEWS };
+static const char *const VIEW_NAME[NVIEWS] = {"Tempo", "Keys", "Chords", "Vinyl", "Hook", "Hook env", "Bass", "Bass line", "Drums",
+                                              "Kit", "Drum drift", "Space", "Global", "Dust", "Sequencer"};
 /* the knobs of each page: a parameter, or one of these (the sequencer's: the lane's) */
 enum { K_LVL = 200, K_TUNE, K_DEC, K_NONE };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_TEMPO, P_EVOLVE, P_MOTION, P_DRIFT},
-    {P_PAD, P_BRIGHT, P_PADTONE, P_DETUNE},
-    {P_PE_ATK, P_PE_HOLD, P_PE_REL, P_PE_REST},
-    {P_PL_RATE, P_PL_DEPTH, P_PL_SHAPE, P_PL_DEST},
+    {P_PAD, P_PADTONE, P_BRIGHT, P_PE_REL},        /* the keys: a chop's level, sound, brightness and ring */
     {P_CHORD, P_VOICING, P_DRIFT, P_ROOT},         /* the harmony together (Drift is also on Tempo, Root on Global) */
-    {P_NOISE, P_NZ_COLOR, P_NZ_TONE, P_NZ_PUMP},
-    {P_BASS, P_DR_INST, P_DR_CUT, P_DR_RES},
-    {P_DE_TRIG, P_DE_ATK, P_DE_DEC, P_DE_AMT},
-    {P_DL_RATE, P_DL_DEPTH, P_DL_SHAPE, P_DL_DEST},
-    {P_ACID, P_AC_CUT, P_AC_RES, P_AC_ENV},
-    {P_AC_DEC, P_AC_ACC, P_AC_SLIDE, P_AC_WAVE},
+    {P_NOISE, P_NZ_COLOR, P_NZ_PUMP, P_NZ_TONE},   /* the record's surface: its crackle, its hiss */
+    {P_BASS, P_DR_INST, P_STABS, P_DR_CUT},        /* the hook's line, and the horn stabs */
+    {P_DE_ATK, P_DE_DEC, P_DE_AMT, P_DR_RES},
+    {P_ACID, P_AC_WAVE, P_AC_CUT, P_AC_DEC},
     {P_AC_DENS, P_AC_LEN, P_AC_RANGE, P_AC_MUT},
     {P_PULSE, P_DRIVE, P_SWING, P_PATTERN},
-    {P_LK_KICK, P_LK_SNARE, P_LK_HAT, P_LK_PERC},
     {P_KIT_KICK, P_KIT_SNARE, P_KIT_HAT, P_KIT_PERC},
     {P_DD_CHANGE, P_DD_EVERY, P_DD_POOL, P_DD_MUTATE},
     {P_ECHO, P_ETIME, P_REVERB, P_SIZE},
@@ -68,31 +62,26 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
 };
 static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Tempo", "Evolve", "Motion", "Drift"},
-    {"Level", "Bright", "Sound", "Detune"},
-    {"Attack", "Hold", "Release", "Rest"},
-    {"Rate", "Depth", "Shape", "Target"},
+    {"Level", "Sound", "Bright", "Release"},
     {"Chord", "Voicing", "Drift", "Root"},
-    {"Level", "Colour", "Tone", "Pump"},
-    {"Level", "Sound", "Cutoff", "Reso"},
-    {"Trigger", "Attack", "Decay", "Amount"},
-    {"Rate", "Depth", "Shape", "Target"},
-    {"Level", "Cutoff", "Reso", "Env mod"},
-    {"Decay", "Accent", "Slide", "Sound"},
+    {"Level", "Crackle", "Hiss", "Tone"},
+    {"Level", "Sound", "Stabs", "Cutoff"},
+    {"Attack", "Decay", "Amount", "Reso"},
+    {"Level", "Sound", "Cutoff", "Decay"},
     {"Density", "Length", "Range", "Mutate"},
     {"Level", "Drive", "Swing", "Pattern"},
-    {"K>Hook", "S>Keys", "H>Bass", "P>Clock"},
     {"Kick", "Snare", "Hats", "Perc"},
     {"Change", "Every", "Pool", "Mutate"},
     {"Echo", "Echo time", "Reverb", "Size"},
     {"Root", "Theme", "Tune", "MIDI out"},
-    {"Lo-fi", "Glue", "Wobble", "Loose"},
+    {"Sampler", "Glue", "Wobble", "Loose"},
     {"Level", "Tune", "Decay", "Pattern"},
 };
 /* the buttons that lead to pages: each to a group, pressed again the next page in it */
 static const struct {
     uint8_t btn, first, n;
 } GROUP[] = {
-    {B_HOME, V_TEMPO, 1}, {B_ENV, V_PAD, 4}, {B_LFO, V_DRONE, 3}, {B_ARP, V_ACID, 3}, {B_SEQ, V_DRUMS, 4}, {B_GLO, V_GLOBAL, 2},
+    {B_HOME, V_TEMPO, 1}, {B_ENV, V_PAD, 3}, {B_LFO, V_DRONE, 2}, {B_ARP, V_ACID, 2}, {B_SEQ, V_DRUMS, 3}, {B_GLO, V_GLOBAL, 2},
 };
 #define NGROUP (int)(sizeof GROUP / sizeof GROUP[0])
 
@@ -498,7 +487,7 @@ static int voice_of(int v)                      /* the voice page v belongs to (
 {
     if (v >= V_PAD && v <= V_CHORDS)
         return EN_V_PAD;
-    if (v >= V_DRONE && v <= V_DRLFO)
+    if (v >= V_DRONE && v <= V_DRENV)
         return EN_V_DRONE;
     if (v >= V_ACID && v <= V_ACLINE)
         return EN_V_ACID;
@@ -507,7 +496,7 @@ static int voice_of(int v)                      /* the voice page v belongs to (
 static const int SOUND_PAR[3] = {P_PADTONE, P_DR_INST, P_AC_WAVE};
 static const int HAND_PAR[3] = {P_PAD_MAN, P_DR_MAN, P_AC_MAN};   /* off the algorithm: played by hand */
 static int by_hand(int vc) { return vc >= 0 && proj.par[HAND_PAR[vc]] != 0; }
-static int kit_view(int v) { return v == V_DRUMS || v == V_LINKS || v == V_KIT || v == V_SEQ; }
+static int kit_view(int v) { return v == V_DRUMS || v == V_KIT || v == V_SEQ; }
 
 static void shift_sound(int d)                  /* SEL + ALGORITHM: the voice's next sound, or the whole kit's */
 {
@@ -516,7 +505,10 @@ static void shift_sound(int d)                  /* SEL + ALGORITHM: the voice's 
     if (vc >= 0) {
         static const char *const WHO[3] = {"KEYS", "HOOK", "BASS"};
         int p = SOUND_PAR[vc];
-        knob_set(p, (proj.par[p] + d + EN_NSOUND) % EN_NSOUND);
+        {
+            const int ns = en_param_info(p)->hi + 1;   /* as many sounds as the voice has */
+            knob_set(p, (proj.par[p] + d + ns) % ns);
+        }
         en_param_text(p, proj.par[p], b);
         caps(a, b, sizeof a);
         say(WHO[vc], a);
@@ -537,7 +529,7 @@ static int oct_par(int v)                       /* what OCT moves on page v */
 {
     if (v >= V_PAD && v <= V_CHORDS)
         return P_PAD_OCT;
-    if (v >= V_DRONE && v <= V_DRLFO)
+    if (v >= V_DRONE && v <= V_DRENV)
         return P_BASSOCT;
     if (v >= V_ACID && v <= V_ACLINE)
         return P_AC_OCT;
@@ -888,12 +880,6 @@ static void input(void)
                     say(WHO[vc], proj.par[HAND_PAR[vc]] ? "BY HAND: PLAY THE KEYS" : "BACK WITH THE MUSIC");
                 }
                 ui.btn_used |= m | 1u << B_SEL;
-            }
-            if (i == B_SEQ && (btn >> B_SEL & 1u)) {   /* shift: the links on and off */
-                knob_set(P_LINKS, !proj.par[P_LINKS]);
-                say("LINKS", proj.par[P_LINKS] ? "ON" : "OFF");
-                ui.btn_used |= m | 1u << B_SEL;
-                ui.seq_held = 1;               /* no sequencer for this hold */
             }
             if (i == B_SEL)
                 ui.shift_hint = 0;
@@ -1478,9 +1464,9 @@ static int help_lines(int b, const char *l[HELP_LINES])
 #define L(t) (l[n++] = (t))
     switch (b) {
     case B_HOME: L("TEMPO"); L("TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
-    case B_ENV: L("KEYS; AGAIN: ENV, LFO,"); L("THEN THE CHORDS"); L("SEL + ENV ON A VOICE'S"); L("PAGE: PLAY IT BY HAND"); break;
-    case B_ARP: L("THE BASS; AGAIN: ITS"); L("ENVELOPE, THEN THE LINE"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
-    case B_LFO: L("THE HOOK; AGAIN: ITS"); L("ENVELOPE, THEN ITS LFO"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
+    case B_ENV: L("KEYS; AGAIN: THE CHORDS,"); L("THEN THE VINYL"); L("SEL + ENV ON A VOICE'S"); L("PAGE: PLAY IT BY HAND"); break;
+    case B_ARP: L("THE BASS;"); L("AGAIN: ITS LINE"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
+    case B_LFO: L("THE HOOK AND THE STABS;"); L("AGAIN: ITS ENVELOPE"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
     case B_GLO: {                                /* and the audio's load, for testing on the device */
         static char cpu[24];
         uint32_t c = plat_cpu_pct(), x = plat_xruns(), j = 4;
@@ -1491,14 +1477,14 @@ static int help_lines(int b, const char *l[HELP_LINES])
         cpu[j++] = '%', cpu[j++] = ' ', cpu[j++] = ' ', cpu[j++] = 'X', cpu[j++] = 'R', cpu[j++] = 'U', cpu[j++] = 'N', cpu[j++] = 'S',
         cpu[j++] = ' ';
         itoa_u(x > 9999u ? 9999u : x, cpu + j);
-        L("GLOBAL");
+        L("GLOBAL; AGAIN: DUST");
         L("ROOT, THEME, TUNE, MIDI OUT");
         L("+ SEL: REMOTE (BROWSER)");
         L(cpu);
         break;
     }
     case B_EDIT: L("THE NEXT CHORD,"); L("ON THE NEXT BAR"); break;
-    case B_SEQ: L("DRUMS; AGAIN: LINKS, KIT,"); L("THEN DRUM DRIFT"); L("HOLD: THE SEQUENCER"); break;
+    case B_SEQ: L("DRUMS; AGAIN: THE KIT,"); L("THEN DRUM DRIFT"); L("HOLD: THE SEQUENCER"); break;
     case B_REC: L("FREEZE: THE CHORD HOLDS"); L("AND THE REVERB RINGS ON"); L("AGAIN: THAW"); break;
     case B_OCTDN: L("AN OCTAVE DOWN: THIS"); L("PAGE'S VOICE, OR THE SONG"); L("SEQUENCER: THE DRUM ABOVE"); break;
     case B_OCTUP: L("AN OCTAVE UP: THIS"); L("PAGE'S VOICE, OR THE SONG"); L("SEQUENCER: THE DRUM BELOW"); break;
@@ -1693,10 +1679,6 @@ static void draw_knobs(void)
             xs = cv_text(4, -1, &FONT_XS, u, K_DIM);
             if (by_hand(vc))                     /* the voice off the algorithm: said beside its sound */
                 xs = cv_text(xs + 5, -1, &FONT_XS, "BY HAND", K_ACC);
-            else if (proj.par[P_LINKS])          /* the links on: said beside it */
-                xs = cv_text(xs + 5, -1, &FONT_XS, "+LINK", K_ACC);
-            else if (ui.view == V_LINKS)
-                xs = cv_text(xs + 5, -1, &FONT_XS, "LINKS OFF", K_DIM);
             {   /* the octave OCT moves here, if it isn't home: "OCT+1" (the song's, off a voice: "SONG-2") */
                 int op = oct_par(ui.view), ov = proj.par[op];
                 if (ov) {

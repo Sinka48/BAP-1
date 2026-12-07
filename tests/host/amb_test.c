@@ -153,8 +153,8 @@ int main(void)
         CHECK(!strcmp(t, "+1"), "acid oct: %s", t);
         en_param_text(P_PATTERN, 0, t);
         CHECK(!strcmp(t, "1"), "pattern: %s", t);
-        en_param_text(P_NZ_COLOR, 1, t);
-        CHECK(!strcmp(t, "Tape"), "noise colour: %s", t);
+        en_param_text(P_LOFI, 0, t);
+        CHECK(!strcmp(t, "SP-1200"), "sampler: %s", t);
         en_param_text(P_DL_RATE, 6, t);
         CHECK(!strcmp(t, "16 bars"), "lfo rate: %s", t);
         en_param_text(P_PE_ATK, 0, t);
@@ -163,7 +163,6 @@ int main(void)
 
     /* the render: silent at rest, sound when growing, never NaN, bounded */
     en_init();
-    en_set(P_PADTONE, 6);                        /* a sound that breathes (the first six are chopped: no swell) */
     run(1.0f);
     CHECK(peak == 0.0f, "silent before play (%f)", (double)peak);
     en_play(1);
@@ -174,7 +173,7 @@ int main(void)
     printf("  20 s playing: peak %.3f, rms %.4f, bars %u\n", (double)peak,
            (double)sqrtf(sum2 / (20.0f * 44100.0f * 2.0f)), en_bars / 16u);
     CHECK(en_bars / 16u >= 5u, "the grid ran (%u sixteenths)", en_bars);
-    CHECK(en_pad_level > 0.5f, "the pad swelled (%f)", (double)en_pad_level);
+    CHECK(en_pad_level > 0.1f, "the keys' chop sounded (%f)", (double)en_pad_level);
 
     /* the chord drifts: with Drift at its shortest, a few changes in two minutes */
     {
@@ -274,7 +273,7 @@ int main(void)
         en_regrow();
         run(3.0f);
         for (k = 0; k < EN_NPAD; k++)
-            if (en_pad_amp[k] > 0.02f && en_pad_note[k] != en_chord[k]) {
+            if (en_pad_amp[k] > 0.02f && (en_pad_note[k] - en_chord[k]) % 12 != 0) {   /* (a chop may sit an octave off: an inversion) */
                 printf("  voice %d sings %d, the chord has %d (amp %.2f)\n", k, en_pad_note[k], en_chord[k],
                        (double)en_pad_amp[k]);
                 stale++;
@@ -335,7 +334,7 @@ int main(void)
                 pp[k] = en_param_info(k)->def;
             pp[P_STYLE] = 1;                    /* an old piece's style 1: the Rhodes chopped, kit 2, the warm drone */
             en_style_sounds(pp);
-            CHECK(pp[P_STYLE] == 0 && pp[P_KIT_KICK] == 1 && pp[P_KIT_PERC] == 1 && pp[P_PADTONE] == 0 && pp[P_DR_INST] == 13,
+            CHECK(pp[P_STYLE] == 0 && pp[P_KIT_KICK] == 1 && pp[P_KIT_PERC] == 1 && pp[P_PADTONE] == 0 && pp[P_DR_INST] == 1,
                   "style to sounds: %d %d %d %d", pp[P_STYLE], pp[P_KIT_KICK], pp[P_PADTONE], pp[P_DR_INST]);
         }
     }
@@ -354,8 +353,15 @@ int main(void)
         run(1.5f);
         CHECK(en_bass_level < 0.05f, "drone by hand, let go: level %f", (double)en_bass_level);
         en_set(P_DR_MAN, 0);
-        run(3.0f);
-        CHECK(en_bass_level > 0.5f, "drone back on the algorithm: level %f", (double)en_bass_level);
+        {   /* back on the algorithm: the hook's next phrase is heard (within its two bars and a bit) */
+            float top = 0.0f;
+            int q;
+            for (q = 0; q < 70; q++) {
+                run(0.1f);
+                top = en_bass_level > top ? en_bass_level : top;
+            }
+            CHECK(top > 0.5f, "hook back on the algorithm: level %f", (double)top);
+        }
         en_set(P_PAD_MAN, 1);
         run(1.0f);
         CHECK(en_pad_level < 0.02f, "pad off the algorithm still sounds: %f", (double)en_pad_level);
@@ -429,7 +435,8 @@ int main(void)
             double e = 1e-9, d = 0.0;
             en_init();
             en_set(P_MOTION, 0);                 /* no intro: the bass from the first bar */
-            en_set(P_LOFI, 0);                   /* and nothing between it and the ear */
+            en_set(P_LOFI, EN_NSAMPLER - 1);     /* and nothing between it and the ear: no sampler */
+            en_set(P_STABS, 0);
             en_set(P_GLUE, 0);
             en_set(P_PAD, 0);
             en_set(P_BASS, 0);
@@ -439,15 +446,17 @@ int main(void)
             if (k < 3) {                         /* the acid alone: cutoff low, high; an octave up twice */
                 en_set(P_NOISE, 0);
                 en_set(P_AC_DENS, 100);
-                en_set(P_AC_WAVE, 8);            /* the saw: overtones for the filter to take or leave */
+                en_set(P_PADTONE, 3);            /* Filtered, of the strings: a saw's overtones for the filter to take or leave */
+                en_set(P_AC_WAVE, 0);
                 en_set(P_AC_ENV, 0);
                 en_set(P_AC_CUT, k == 1 ? 100 : 20);
                 en_set(P_AC_OCT, k == 2 ? 2 : 0);
-            } else {                             /* the noise alone: brown, white */
+            } else {                             /* the vinyl alone: its hiss and rumble, then its crackle */
                 en_set(P_ACID, 0);
                 en_set(P_NOISE, 80);
                 en_set(P_NZ_TONE, 100);
-                en_set(P_NZ_COLOR, k == 3 ? 2 : 0);
+                en_set(P_NZ_COLOR, k == 3 ? 0 : 100);
+                en_set(P_NZ_PUMP, k == 3 ? 100 : 0);
             }
             en_play(1);
             for (b2 = 0; b2 < 10 * 44100 / 256; b2++) {
@@ -465,7 +474,7 @@ int main(void)
         }
         CHECK(hf[1] > 3.0f * hf[0], "acid cutoff 100 not brighter: %.4f vs %.4f", (double)hf[1], (double)hf[0]);
         CHECK(zc[2] > 1.5f * zc[0], "acid oct +2 not higher: %.0f vs %.0f", (double)zc[2], (double)zc[0]);
-        CHECK(zc[4] > 3.0f * zc[3], "white noise not brighter than brown: %.0f vs %.0f", (double)zc[4], (double)zc[3]);
+        CHECK(hf[4] > 1.2f * hf[3], "the crackle not brighter than the hiss and rumble: %.4f vs %.4f", (double)hf[4], (double)hf[3]);
         en_init();
         en_play(1);
     }

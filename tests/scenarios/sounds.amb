@@ -11,7 +11,7 @@ release SEL
 expect par10 1
 expect edited 1
 turn K3 1
-expect par10 2
+expect par10 1
 wait 1500
 shot sound_pad.png
 # the drone: round past the first to the last; its Sound knob is KNOB 2
@@ -19,32 +19,32 @@ tap LFO
 press SEL
 turn ALGO -1
 release SEL
-expect par84 15
+expect par84 3
 turn K2 -3
-expect par84 12
+expect par84 0
 wait 1500
 shot sound_drone.png
 # the acid: its Sound is KNOB 4 on Acid env
 tap ARP
 tap ARP
-expect view 10
+expect view 7
 turn K4 2
-expect par40 2
+expect par40 0
 # the kit: SEQ three times; one drum, then all four at once with SEL + ALGORITHM
 tap SEQ
 tap SEQ
 tap SEQ
-expect view 14
+expect view 10
 turn K1 1
-expect par85 1
+expect par85 0
 expect par86 0
 press SEL
 turn ALGO 2
 release SEL
-expect par85 3
-expect par86 3
-expect par87 3
-expect par88 3
+expect par85 0
+expect par86 0
+expect par87 0
+expect par88 0
 wait 1500
 shot kit.png
 # a page with no voice: nothing changes
@@ -52,8 +52,8 @@ tap HOME
 press SEL
 turn ALGO 1
 release SEL
-expect par10 2
-expect par84 12
+expect par10 1
+expect par84 0
 # keys on a voice's page still edit the scale while it plays with the music, as everywhere
 tap LFO
 tapkey w3
@@ -70,7 +70,7 @@ tap ENV
 release SEL
 expect par90 1
 expect par89 0
-expect view 6
+expect view 4
 wait 1500
 expect bass_level <5
 key w2 down

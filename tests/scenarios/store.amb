@@ -17,7 +17,7 @@ expect par52 70
 expect edited 1
 # Global: SAVE while playing stores it at once: the music hushes, the store is written, the music comes back
 tap GLO
-expect view 17
+expect view 12
 shot global_edited.png
 expect sec 0
 tap SAVE
@@ -52,7 +52,7 @@ reboot
 wait 300
 expect piece 0
 expect saved 1
-expect par0 50
+expect par0 54
 expect lane0 0x0485
 expect par52 70
 expect theme 2
@@ -90,7 +90,7 @@ wait 700
 shot global_hold.png
 wait 1000
 release SAVE
-expect par0 60
+expect par0 64
 expect lane0 0x0481
 expect par52 80
 expect saved 0x80
@@ -102,7 +102,7 @@ expect playing 1
 reboot
 wait 300
 expect saved 0x80
-expect par0 60
+expect par0 64
 # SAVE elsewhere is still the breakdown
 tap HOME
 tap SAVE

@@ -1,12 +1,11 @@
-# Drum drift (SEQ four times): the patterns change by themselves, a fill the bar before, and mutate.
+# Drum drift (SEQ three times): the patterns change by themselves, a fill the bar before, and mutate.
 wait 1500
 expect playing 1
 tap SEQ
 tap SEQ
 tap SEQ
-tap SEQ
 wait 200
-expect view 15
+expect view 10
 spin K1 -2
 spin K1 1
 spin K2 -1

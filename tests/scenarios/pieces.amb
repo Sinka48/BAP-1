@@ -6,7 +6,7 @@ expect lane0 0x0481
 # 01's pad down (the Pad page: ENV): an edit, marked
 tap ENV
 spin K1 -10
-expect par0 50
+expect par0 54
 expect edited 1
 shot edited.png
 # the next piece: 02, its recipe (124 BPM, D Dorian, the drone up, its second pattern) and its patterns
@@ -33,7 +33,7 @@ expect pad_level >5
 # back to 01: as it was left
 turn PRESET -2
 expect piece 0
-expect par0 50
+expect par0 54
 # a pattern edited in 01 stays 01's: 02's is untouched
 press SEQ
 wait 500
@@ -51,12 +51,12 @@ expect piece 9
 expect par5 80
 turn PRESET 1
 expect piece 0
-expect par0 50
+expect par0 54
 expect lane0 0x0485
 # none of it stored: power off and on, all as it was made
 reboot
 wait 300
 expect piece 0
-expect par0 60
+expect par0 64
 expect lane0 0x0481
 expect edited 0
