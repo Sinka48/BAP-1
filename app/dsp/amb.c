@@ -66,6 +66,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     [P_LOFI] = {"Sampler", 0, EN_NSAMPLER - 1, 0},      [P_GLUE] = {"Glue", 0, 100, 45},       [P_WOBBLE] = {"Wobble", 0, 100, 30},
     [P_LOOSE] = {"Loose", 0, 100, 25},      [P_STABS] = {"Stabs", 0, 100, 0},
     [P_SLOW] = {"Slowed", 0, 7, 4},       [P_CUTS] = {"Cuts", 0, 100, 50},
+    [P_AC_PAT] = {"Pattern", 0, 8, 0},      [P_HK_PAT] = {"Lick", 0, 12, 0},       [P_CH_PAT] = {"Chops", 0, 4, 0},
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
 int en_par_global(int p) { return p == P_TUNE || p == P_MIDI || p == P_THEME; }
@@ -230,6 +231,7 @@ void en_param_text(int i, int v, char *b)
     case P_DL_DEST: s = DRONE_DEST_NAME[v & 3]; break;
     case P_LOFI: s = SAMPLER_NAME[(unsigned)v < EN_NSAMPLER ? v : 0]; break;
     case P_SLOW: if (!v) s = "Off"; break;
+    case P_AC_PAT: case P_HK_PAT: case P_CH_PAT: if (!v) s = "Auto"; break;
     case P_STYLE: s = STYLE_NAME[(unsigned)v < EN_NSTYLE ? v : 0]; break;
     case P_DE_TRIG: s = TRIG_NAME[(unsigned)v < 6u ? v : 0]; break;
     case P_AC_WAVE: s = EN_ACID_SOUND[(unsigned)v < EN_NSOUND ? v : 0]; break;
@@ -1280,11 +1282,16 @@ static void ac_publish(void)
     en_acid_len = (uint8_t)par[P_AC_LEN];
 }
 
-static void ac_regrow(void)
+static void ac_regrow(void)                     /* (PATTERN 1..8: that line, the same each time for a kick and a density) */
 {
     int st;
+    const uint32_t keep = rng;
+    if (par[P_AC_PAT] > 0)
+        rng = 0x9E3779B9u * (uint32_t)par[P_AC_PAT] + 0x2545F491u;
     for (st = 0; st < EN_NSTEP; st++)
         ac_roll(st);
+    if (par[P_AC_PAT] > 0)
+        rng = keep;
     ac_publish();
 }
 
@@ -1292,6 +1299,8 @@ static void ac_mutate(void)                     /* the loop's end: Mutate re-rol
 {
     float m = (float)par[P_AC_MUT] * 0.0025f + 0.05f * evolve;
     int st;
+    if (par[P_AC_PAT] > 0)                      /* a line chosen by hand stays as it is */
+        return;
     for (st = 0; st < par[P_AC_LEN]; st++)
         if (frand() < m)
             ac_roll(st);
@@ -1901,6 +1910,8 @@ static void hk_grow(void)                       /* another lick (and other place
     int k, id = irand(NLICK);
     if (id == hk_lick)
         id = (id + 1 + irand(NLICK - 1)) % NLICK;
+    if (par[P_HK_PAT] > 0)                      /* LICK 1..12: that one */
+        id = (par[P_HK_PAT] - 1) % NLICK;
     hk_lick = (uint8_t)id;
     hk_gate = 0;
     for (k = 0; k < HK_N; k++)
@@ -2125,10 +2136,14 @@ static void tick(void)
             const uint16_t moved = (uint16_t)(en_pats[pat_now][L_KICK] ^ en_pats[pat_next][L_KICK]);
             int k;
             pat_now = pat_next;
-            for (k = 1; k < EN_NSTEP; k++)
-                if (moved >> k & 1u)
-                    ac_roll(k);
-            ac_publish();
+            if (par[P_AC_PAT] > 0) {
+                ac_regrow();
+            } else {
+                for (k = 1; k < EN_NSTEP; k++)
+                    if (moved >> k & 1u)
+                        ac_roll(k);
+                ac_publish();
+            }
         }
         if (tb && bars % (uint32_t)tb == 0u)
             bass.env_up = 1;                    /* the hook's envelope: also every 1 .. 8 bars */
@@ -2250,7 +2265,7 @@ static void tick(void)
         chord_to(prog[1]);                      /* the record's second chord: beat three */
     if (rec_on() && en_playing) {               /* the chops off the record: the style's pattern; with Evolve, now and
                                                  * then one more, another slice, a stutter */
-        int c = CHOP_PAT[style < EN_NSTYLE ? style : 0][chop_pat[(bars - 1u) & 1u] & 3u][st];
+        int c = CHOP_PAT[style < EN_NSTYLE ? style : 0][(par[P_CH_PAT] > 0 ? par[P_CH_PAT] - 1 : chop_pat[(bars - 1u) & 1u]) & 3u][st];
         if (c == CC && (st == 6 || st == 14) && frand() < 0.1f * evolve)
             c = st & 8;
         if (c == XX) {
@@ -2278,7 +2293,7 @@ static void tick(void)
         }
     } else if (pad_stabs() && !par[P_PAD_MAN] && en_playing) {   /* the keys' chop: its rhythm, and now and then one more
                                                  * with Evolve; some another inversion, some stuttered, as slices of a record */
-        if ((chop_mask >> st & 1u) || ((st == 6 || st == 14) && frand() < 0.12f * evolve)) {
+        if (((par[P_CH_PAT] > 0 ? CHOPS[par[P_CH_PAT] - 1] : chop_mask) >> st & 1u) || ((st == 6 || st == 14) && frand() < 0.12f * evolve)) {
             const float sv = st == 0 ? 1.0f : (st & 1) ? 0.66f : 0.8f;
             const int32_t w = sw + (int32_t)(lz * (1.1f + 0.6f * frand()));
             const int inv = st != 0 && frand() < (style == ST_CHOP ? 0.12f : 0.35f);
@@ -2607,9 +2622,13 @@ static void apply(int p, int v)
             ac_pos = 0;
         en_acid_len = (uint8_t)v;
         break;
-    case P_AC_DENS: case P_AC_RANGE:             /* heard at once: the line made again */
+    case P_AC_DENS: case P_AC_RANGE: case P_AC_PAT:   /* heard at once: the line made again */
         if (nsteps)
             ac_regrow();
+        break;
+    case P_HK_PAT:
+        if (nsteps)
+            hk_grow();
         break;
     case P_DRIVE: drive_k = 1.0f + 0.04f * (float)v; break;
     case P_SWING: swing = (float)v * 0.005f; break;   /* the off sixteenths up to half a step late */

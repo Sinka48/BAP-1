@@ -46,11 +46,11 @@ enum { K_LVL = 200, K_TUNE, K_DEC, K_NONE };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_TEMPO, P_STYLE, P_EVOLVE, P_MOTION},        /* (Drift is on Chords) */
     {P_PAD, P_PADTONE, P_BRIGHT, P_SLOW},          /* the keys: the chops' level, sound, brightness; the record slowed */
-    {P_CHORD, P_VOICING, P_DRIFT, P_ROOT},         /* the harmony together (Drift is also on Tempo, Root on Global) */
+    {P_CHORD, P_VOICING, P_DRIFT, P_CH_PAT},       /* the harmony, and the chops' pattern (Root is on Global) */
     {P_BASS, P_DR_INST, P_STABS, P_DR_CUT},        /* the hook's line, and the horn stabs */
-    {P_DE_ATK, P_DE_DEC, P_DE_AMT, P_CUTS},        /* the hook's envelope; the DJ's cuts */
+    {P_HK_PAT, P_DE_DEC, P_DE_AMT, P_CUTS},        /* the hook's envelope; the DJ's cuts */
     {P_ACID, P_AC_WAVE, P_AC_CUT, P_AC_DEC},
-    {P_AC_DENS, P_AC_LEN, P_AC_RANGE, P_AC_MUT},
+    {P_AC_DENS, P_AC_LEN, P_AC_RANGE, P_AC_PAT},
     {P_PULSE, P_DRIVE, P_SWING, P_PATTERN},
     {P_KIT_KICK, P_KIT_SNARE, P_KIT_HAT, P_KIT_PERC},
     {P_DD_CHANGE, P_DD_EVERY, P_DD_POOL, P_DD_MUTATE},
@@ -62,11 +62,11 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
 static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Tempo", "Style", "Evolve", "Motion"},
     {"Level", "Sound", "Bright", "Slowed"},
-    {"Chord", "Voicing", "Drift", "Root"},
+    {"Chord", "Voicing", "Drift", "Chops"},
     {"Level", "Sound", "Stabs", "Cutoff"},
-    {"Attack", "Decay", "Amount", "Cuts"},
+    {"Lick", "Decay", "Amount", "Cuts"},
     {"Level", "Sound", "Cutoff", "Decay"},
-    {"Density", "Length", "Range", "Mutate"},
+    {"Density", "Length", "Range", "Pattern"},
     {"Level", "Drive", "Swing", "Pattern"},
     {"Kick", "Snare", "Hats", "Perc"},
     {"Change", "Every", "Pool", "Mutate"},

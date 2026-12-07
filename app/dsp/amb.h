@@ -100,6 +100,8 @@ enum {
     P_CUTS,                                               /* the DJ: scratches in the gaps, a hit, a swell (0: none) */
     P_SLOW,                                               /* the record: semitones it was pitched up to be sampled,
                                                            * and is slowed back down by (0: none, the keys played live) */
+    P_AC_PAT, P_HK_PAT, P_CH_PAT,                         /* a pattern chosen by hand: the bass line (1..8), the hook's lick
+                                                           * (1..12), the chops (1..4); 0: the algorithm's */
     P_NPARAMS
 };
 #define P_LANE_LVL(l) (P_LANE + 3 * (l))
