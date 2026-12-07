@@ -468,6 +468,36 @@ int main(void)
         en_play(1);
     }
 
+    /* the record: with Resample on the keys are chops off it (heard, and two chords a bar: the root moves at the
+     * half bar); off, the keys are played live as before */
+    {
+        int k, q, roots = 0, last = -1;
+        for (k = 0; k < 2; k++) {
+            float top = 0.0f;
+            for (i = 0; i < P_NPARAMS; i++)
+                en_set(i, en_param_info(i)->def);
+            en_set(P_SLOW, k ? 0 : 4);
+            en_set(P_MOTION, 0);
+            en_init();
+            en_play(1);
+            peak = 0.0f;
+            bad = 0;
+            for (q = 0; q < 64; q++) {              /* ~6 bars at 90, an eighth at a time */
+                run(60.0f / 90.0f / 2.0f);
+                top = en_pad_level > top ? en_pad_level : top;
+                if (!k && en_chord_root != last) {
+                    last = en_chord_root;
+                    roots++;
+                }
+            }
+            CHECK(top > 0.2f, "keys with Resample %s: level %f", k ? "off" : "on", (double)top);
+            CHECK(!bad && peak < 1.0f, "Resample %s: peak %f, %d bad", k ? "off" : "on", (double)peak, bad);
+        }
+        CHECK(roots >= 8, "the record's two chords a bar: %d changes in six bars", roots);
+        en_init();
+        en_play(1);
+    }
+
     /* stop: the tails die away */
     for (i = 0; i < P_NPARAMS; i++)
         en_set(i, en_param_info(i)->def);

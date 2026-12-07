@@ -8,7 +8,7 @@ wait 200
 expect view 9
 spin K1 -2
 spin K1 1
-spin K2 -1
+spin K2 -2
 spin K4 2
 wait 300
 shot drumdrift.png

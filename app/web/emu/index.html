@@ -187,13 +187,13 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
       <div>
         <h3>Keys <span>ENV, ENV</span></h3>
         <dl>
-          <dt>Keys</dt><dd>Chords chopped as off a record, played from real instruments' notes: Level, Sound (E-Piano: a Wurlitzer; Piano: an upright; Guitar), Bright, Release (how long each chop rings).</dd><dt>Chords (ENV again)</dt><dd>Chord (Auto, Triads, 7ths, 9ths, Sus, Dub, Fourths), Voicing (close or open), Drift and Root (as on Tempo and Global).</dd>
+          <dt>Keys</dt><dd>The beat's sample. The loop's two chords (and sometimes a few notes of the hook's instrument) are played once from real instruments' notes into the FM-1's memory, a bar long, pitched up and fast, at 8 bits; then slowed back down and struck in eight slices, as a phrase off an LP in a sampler: darker, grainier, longer in the attack. Style (on Tempo) says how the slices fall: Soul lets the loop run, Chop re-orders them and cuts them short, Loose leaves holes. Level, Sound (E-Piano: a Wurlitzer; Piano: an upright; Guitar), Bright, and Slowed: how many semitones the record was pitched up to be sampled, 1 to 7 (more: darker and grainier); Off plays the chords live, as before.</dd><dt>Chords (ENV again)</dt><dd>Chord (Auto, Triads, 7ths, 9ths, Sus, Dub, Fourths), Voicing (close or open), Drift and Root (as on Tempo and Global).</dd>
         </dl>
       </div>
       <div>
         <h3>Hook <span>LFO, LFO</span></h3>
         <dl>
-          <dt>Hook</dt><dd>A written lick of two bars in the key's pentatonic that comes round and round, as lifted off a record: Level, Sound (Horn: a trumpet; Flute), then Stabs (the level of the horn hits: three trumpets on the chord, once or twice in two bars; 0 for none) and Cutoff. OCT− / OCT+ its octave. EDIT, or Drift's time, often brings another lick.</dd><dt>Hook env (LFO again)</dt><dd>Each note opens the filter: Attack, Decay, Amount, and Reso.</dd>
+          <dt>Hook</dt><dd>A written lick of two bars in the key's pentatonic that comes round and round, as lifted off a record: Level, Sound (Horn: a trumpet; Flute), then Stabs (the level of the horn hits: three trumpets on the chord, once or twice in two bars; 0 for none) and Cutoff. OCT− / OCT+ its octave. EDIT, or Drift's time, often brings another lick.</dd><dt>Hook env (LFO again)</dt><dd>Each note opens the filter: Attack, Decay, Amount. The fourth knob is Cuts, the DJ: scratches where the beat drops out and on a bar's last beat, an orchestra hit on the one when the hook comes in or the beat comes back, a cymbal backwards into the hook and, rarely, a siren. It sets how loud and how often; 0 for none. (They follow the arrangement: with Motion at 0 there are none.)</dd>
         </dl>
       </div>
       <div>
@@ -211,7 +211,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
       <div>
         <h3>Kit <span>SEQ, SEQ</span></h3>
         <dl>
-          <dt>Kick, Snare, Hats, Perc</dt><dd>Each drum's kit: Dusty, Knock, Jazz, Crunch, Break, Rim, Boom or 808. All but the 808 are real drums, sampled (a 24-inch kick, a snare struck four ways, hi-hats, a tom; the claps are always made), pitched down and driven as a break in a sampler would be; the 808 is the machine, synthesized. The Break kick also chops the drums live. SEL + ALGORITHM here: all four at once.</dd>
+          <dt>Kick, Snare, Hats, Perc</dt><dd>Each drum's kit: Dusty, Knock, Jazz, Crunch, Break, Rim, Boom or 808. All but the 808 are real drums, sampled (a 24-inch kick, a snare struck four ways, hi-hats, a tom; the claps are always made), pitched down and driven as a break in a sampler would be, a sine under the kick and, in Knock, Crunch, Break and Boom, a clap stacked on the backbeat's snare; the whole kit is compressed as a group; the 808 is the machine, synthesized. The Break kick also chops the drums live. SEL + ALGORITHM here: all four at once.</dd>
         </dl>
       </div>
       <div>
@@ -290,7 +290,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
       The idea of running FM-1 firmware in the browser comes from <a href="https://www.groove-os.com/">Groove OS</a>'s emulator.</p>
   </div>
 </section>
-<footer class="foot"><span>BAP-1 is a fork of <a href="https://github.com/RustyPawz/fm1-HYP1">HYP-1</a> by RedtailWorks (GPL-3.0-only), itself a fork of AMB-1 by Charles Vestal, on fm1-base and felucca-bsp. Samples: Wurlitzer EP200 from E-Pianos by Greg Sullivan (CC BY 3.0); piano, trumpet and flute from VSCO 2 Community Edition by Versilian Studios (CC0); drums, guitar and upright bass by Karoryfer Samples (CC0).</span></footer>
+<footer class="foot"><span>BAP-1 is a fork of <a href="https://github.com/RustyPawz/fm1-HYP1">HYP-1</a> by RedtailWorks (GPL-3.0-only), itself a fork of AMB-1 by Charles Vestal, on fm1-base and felucca-bsp. Samples: Wurlitzer EP200 from E-Pianos by Greg Sullivan (CC BY 3.0); piano, trumpet, flute and the orchestra hit from VSCO 2 Community Edition by Versilian Studios (CC0); drums, cymbal, guitar and upright bass by Karoryfer Samples (CC0).</span></footer>
 </main>
 
 <script>

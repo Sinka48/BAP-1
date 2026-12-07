@@ -97,6 +97,9 @@ enum {
                                                            * compressor's glue; the keys' wow and flutter; loose
                                                            * hands (the kick early, the snare late, the hats uneven) */
     P_STABS,                                              /* the horn stabs' level (0: none) */
+    P_CUTS,                                               /* the DJ: scratches in the gaps, a hit, a swell (0: none) */
+    P_SLOW,                                               /* the record: semitones it was pitched up to be sampled,
+                                                           * and is slowed back down by (0: none, the keys played live) */
     P_NPARAMS
 };
 #define P_LANE_LVL(l) (P_LANE + 3 * (l))

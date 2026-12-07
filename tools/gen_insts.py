@@ -19,6 +19,8 @@ INSTS = [
     ("HORN", 22050, [("trumpet_f4", 65, 0.42, 1.5), ("trumpet_d5", 74, 0.4, 1.5)]),
     ("FLUTE", 22050, [("flute_a5", 81, 0.6, 0.0)]),
     ("BASS", 11025, [("bass_a1", 33, 0.7, 1.4), ("bass_eb2", 39, 0.6, 1.4)]),
+    ("HIT", 14700, [("orch_hit", 48, 0.6, 1.4)]),      # tools/gen_hit.py stacks it
+    ("CRASH", 14700, [("crash", 60, 1.0, 0.0)]),
 ]
 
 def load(name):
