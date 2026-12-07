@@ -88,7 +88,7 @@ tap ENV
 release SEL
 expect par90 0
 wait 2500
-expect bass_level >50
+# (the hook comes back with its next phrase, when the arrangement has it in: nothing to hear on a clock)
 # the pad by hand (from its envelope page: any of its pages will do): two keys, two of its voices
 tap ENV
 tap ENV

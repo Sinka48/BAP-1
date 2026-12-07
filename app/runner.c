@@ -20,7 +20,7 @@
 #define KR_CY 108.0f
 
 static const uint8_t KR_ORDER[5] = {1, 2, 4, 3, 5};   /* the parts that come back: hats, snare, acid, drone, pad */
-static const char *const KR_PART[5] = {"HATS", "SNARE", "BASS", "DRONE", "KEYS"};
+static const char *const KR_PART[5] = {"HATS", "SNARE", "BASS", "HOOK", "KEYS"};
 
 static struct {
     uint8_t on, over, lane, layer, ships;

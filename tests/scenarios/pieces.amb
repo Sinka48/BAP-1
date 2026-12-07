@@ -13,7 +13,7 @@ shot edited.png
 turn PRESET 1
 expect piece 1
 expect par5 86
-expect par2 0
+expect par2 50
 expect par71 2
 expect par48 1
 expect pool 0x05AD

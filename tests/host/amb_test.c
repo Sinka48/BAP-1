@@ -232,7 +232,13 @@ int main(void)
         CHECK(en_acid_gate != before, "the acid line mutated");
         while (en_drum_pos != 5)                 /* mid-bar */
             run(0.006f);
-        first = en_pat_now;                      /* a piece starts on its second pattern */
+        en_set(P_DD_CHANGE, 0);                  /* (drum drift off: the patterns stay where they are put) */
+        en_set(P_PATTERN, 0);
+        for (k = 0; k < 800 && en_pat_now != 0; k++)
+            run(0.006f);
+        while (en_drum_pos != 5)
+            run(0.006f);
+        first = en_pat_now;
         for (k = 1; k <= 4; k++)                 /* through 2, 3, 4 to 5 */
             en_set(P_PATTERN, k);
         run(0.01f);
@@ -291,16 +297,22 @@ int main(void)
     {
         int k, v;
         static const int SP[3] = {P_PADTONE, P_DR_INST, P_AC_WAVE};
+        en_set(P_MOTION, 0);                     /* no arrangement: the hook is in all the time */
         for (v = 0; v < 3; v++) {
             for (k = 0; k < EN_NSOUND; k++) {
+                float hook = 0.0f;
+                int q;
                 en_set(SP[v], k);
                 peak = 0.0f;
-                run(3.0f);
+                for (q = 0; q < (v == 1 ? 60 : 30); q++) {   /* (the hook: two bars and more, for a note of its lick) */
+                    run(0.1f);
+                    hook = en_bass_level > hook ? en_bass_level : hook;
+                }
                 CHECK(!bad && peak < 0.9f && peak > 0.05f, "voice %d sound %d: peak %f", v, k, (double)peak);
                 if (v == 0)
                     CHECK(en_pad_level > 0.0f || k == 6, "pad sound %d silent", k);
                 if (v == 1)
-                    CHECK(en_bass_level > 0.0f, "drone sound %d silent", k);
+                    CHECK(hook > 0.0f, "hook sound %d silent", k);
             }
             en_set(SP[v], en_param_info(SP[v])->def);
         }
@@ -323,7 +335,7 @@ int main(void)
                 pp[k] = en_param_info(k)->def;
             pp[P_STYLE] = 1;                    /* an old piece's style 1: the Rhodes chopped, kit 2, the warm drone */
             en_style_sounds(pp);
-            CHECK(pp[P_STYLE] == 0 && pp[P_KIT_KICK] == 1 && pp[P_KIT_PERC] == 1 && pp[P_PADTONE] == 0 && pp[P_DR_INST] == 1,
+            CHECK(pp[P_STYLE] == 0 && pp[P_KIT_KICK] == 1 && pp[P_KIT_PERC] == 1 && pp[P_PADTONE] == 0 && pp[P_DR_INST] == 13,
                   "style to sounds: %d %d %d %d", pp[P_STYLE], pp[P_KIT_KICK], pp[P_PADTONE], pp[P_DR_INST]);
         }
     }
@@ -416,6 +428,9 @@ int main(void)
             float prev = 0.0f;
             double e = 1e-9, d = 0.0;
             en_init();
+            en_set(P_MOTION, 0);                 /* no intro: the bass from the first bar */
+            en_set(P_LOFI, 0);                   /* and nothing between it and the ear */
+            en_set(P_GLUE, 0);
             en_set(P_PAD, 0);
             en_set(P_BASS, 0);
             en_set(P_PULSE, 0);

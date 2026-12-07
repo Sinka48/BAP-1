@@ -1,5 +1,5 @@
 # SAVE drives the sections (the drums are sequenced, so nothing else does): a tap, a breakdown on the next bar, held
-# as long as it is left; a tap, the build (four bars) and the drop; held, the drop at once; two taps
+# as long as it is left; a tap, the way back (two bars of hats, a turnaround) and the drop; held, the drop at once; two taps
 # before the bar, nothing. (90 BPM: a bar is 2667 ms.)
 wav sections.wav
 wait 300

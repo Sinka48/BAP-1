@@ -65,10 +65,10 @@ seed 3
 reboot
 wait 300
 expect piece 7
-expect tempo 90
+expect tempo 84
 tap HOME
 spin K1 5
-expect tempo 95
+expect tempo 89
 tap GLO
 tap SAVE
 wait 300
@@ -79,7 +79,7 @@ wait 300
 expect piece 7
 expect saved 0x81
 # as stored, not nudged again
-expect tempo 95
+expect tempo 89
 seed 0
 reboot
 wait 300

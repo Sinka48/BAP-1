@@ -83,10 +83,15 @@ enum {
                                                            * silent but for the keys (en_note) */
     P_CHORD, P_VOICING,                                   /* the pad's chords: their kind (EN_CH_*), close or
                                                            * open (drop 2) */
-    P_DD_CHANGE, P_DD_EVERY, P_DD_POOL, P_DD_MUTATE,      /* drum drift: the patterns change by themselves (Off,
+    P_DD_CHANGE, P_DD_EVERY, P_DD_POOL, P_DD_MUTATE,
+#define P_DUST_FIRST P_LOFI      /* drum drift: the patterns change by themselves (Off,
                                                            * Next, Random), when (with the chord, or every 4-64
                                                            * bars), from patterns 1..pool, a fill the bar before;
                                                            * and mutate (Off, Shift, Morph): hits move, come, go */
+    P_LOFI, P_GLUE, P_WOBBLE, P_LOOSE,                    /* dust: an old sampler's converters on the whole mix (fewer
+                                                           * bits, a lower rate, its filter); tape saturation and a
+                                                           * compressor's glue; the keys' wow and flutter; loose
+                                                           * hands (the kick early, the snare late, the hats uneven) */
     P_NPARAMS
 };
 #define P_LANE_LVL(l) (P_LANE + 3 * (l))
@@ -131,7 +136,8 @@ enum {
     FX_REV, FX_STOP,                                          /* reverse; tape stop */
     FX_MUTE0, FX_MUTE1, FX_MUTE2, FX_MUTE3, FX_MUTE4, FX_MUTE5,
     FX_LP, FX_HP,                                             /* the filters closing in */
-    FX_GATE16, FX_GATE8,                                      /* a trance gate on the synths */
+    FX_SCRATCH, FX_CUT,                                       /* a scratch (the last beat, back and forth); the
+                                                               * fader's cuts on the synths, each sixteenth */
     FX_THROW, FX_CRUSH, FX_FILL,                              /* an echo throw; a bit crusher; a drum fill */
     FX_SOLO0, FX_SOLO1, FX_SOLO2, FX_SOLO3, FX_SOLO4, FX_SOLO5,
     EN_NFX
