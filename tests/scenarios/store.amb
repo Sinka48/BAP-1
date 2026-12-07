@@ -17,7 +17,7 @@ expect par52 70
 expect edited 1
 # Global: SAVE while playing stores it at once: the music hushes, the store is written, the music comes back
 tap GLO
-expect view 12
+expect view 11
 shot global_edited.png
 expect sec 0
 tap SAVE
@@ -52,23 +52,23 @@ reboot
 wait 300
 expect piece 0
 expect saved 1
-expect par0 54
+expect par0 60
 expect lane0 0x0485
 expect par52 70
 expect theme 2
 turn PRESET 1
-expect par71 2
-expect par5 86
+expect par71 7
+expect par5 94
 turn PRESET -1
 # a stored piece is not nudged at power-on: seed 3 lands on 08; store it, then come back to it
 seed 3
 reboot
 wait 300
 expect piece 7
-expect tempo 84
+expect tempo 87
 tap HOME
 spin K1 5
-expect tempo 89
+expect tempo 92
 tap GLO
 tap SAVE
 wait 300
@@ -79,7 +79,7 @@ wait 300
 expect piece 7
 expect saved 0x81
 # as stored, not nudged again
-expect tempo 89
+expect tempo 92
 seed 0
 reboot
 wait 300
@@ -90,7 +90,7 @@ wait 700
 shot global_hold.png
 wait 1000
 release SAVE
-expect par0 64
+expect par0 70
 expect lane0 0x0481
 expect par52 80
 expect saved 0x80
@@ -102,7 +102,7 @@ expect playing 1
 reboot
 wait 300
 expect saved 0x80
-expect par0 64
+expect par0 70
 # SAVE elsewhere is still the breakdown
 tap HOME
 tap SAVE

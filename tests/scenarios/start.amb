@@ -5,12 +5,12 @@ expect tempo 90
 seed 2
 reboot
 wait 300
-# piece 09 (Cipher, 96 BPM), nudged, with its own drum patterns (its second, "the break")
+# piece 09 (Subway, 87 BPM), nudged, with its own drum patterns (its second, "boom")
 expect piece 8
-expect tempo >92
-expect tempo <100
+expect tempo >83
+expect tempo <91
 expect par48 1
-expect lane0 0x0C05
+expect lane0 0x0401
 expect lane3 0x5555
 expect lane4 0x0000
 expect edited 0

@@ -19,7 +19,7 @@ tap LFO
 press SEL
 turn ALGO -1
 release SEL
-expect par84 3
+expect par84 1
 turn K2 -3
 expect par84 0
 wait 1500
@@ -27,14 +27,14 @@ shot sound_drone.png
 # the acid: its Sound is KNOB 4 on Acid env
 tap ARP
 tap ARP
-expect view 7
+expect view 6
 turn K4 2
 expect par40 0
 # the kit: SEQ three times; one drum, then all four at once with SEL + ALGORITHM
 tap SEQ
 tap SEQ
 tap SEQ
-expect view 10
+expect view 9
 turn K1 1
 expect par85 0
 expect par86 0
@@ -70,7 +70,7 @@ tap ENV
 release SEL
 expect par90 1
 expect par89 0
-expect view 4
+expect view 3
 wait 1500
 expect bass_level <5
 key w2 down

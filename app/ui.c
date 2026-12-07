@@ -37,17 +37,16 @@
 #include "fastmath.h"
 
 /* --------------------------------------------------------------- pages --- */
-enum { V_TEMPO, V_PAD, V_CHORDS, V_NOISE, V_DRONE, V_DRENV, V_ACID, V_ACLINE, V_DRUMS, V_KIT, V_DDRIFT, V_SPACE, V_GLOBAL,
+enum { V_TEMPO, V_PAD, V_CHORDS, V_DRONE, V_DRENV, V_ACID, V_ACLINE, V_DRUMS, V_KIT, V_DDRIFT, V_SPACE, V_GLOBAL,
        V_DUST, NDIAL, V_SEQ = NDIAL, NVIEWS };
-static const char *const VIEW_NAME[NVIEWS] = {"Tempo", "Keys", "Chords", "Vinyl", "Hook", "Hook env", "Bass", "Bass line", "Drums",
+static const char *const VIEW_NAME[NVIEWS] = {"Tempo", "Keys", "Chords", "Hook", "Hook env", "Bass", "Bass line", "Drums",
                                               "Kit", "Drum drift", "Space", "Global", "Dust", "Sequencer"};
 /* the knobs of each page: a parameter, or one of these (the sequencer's: the lane's) */
 enum { K_LVL = 200, K_TUNE, K_DEC, K_NONE };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
-    {P_TEMPO, P_EVOLVE, P_MOTION, P_DRIFT},
+    {P_TEMPO, P_STYLE, P_EVOLVE, P_MOTION},        /* (Drift is on Chords) */
     {P_PAD, P_PADTONE, P_BRIGHT, P_PE_REL},        /* the keys: a chop's level, sound, brightness and ring */
     {P_CHORD, P_VOICING, P_DRIFT, P_ROOT},         /* the harmony together (Drift is also on Tempo, Root on Global) */
-    {P_NOISE, P_NZ_COLOR, P_NZ_PUMP, P_NZ_TONE},   /* the record's surface: its crackle, its hiss */
     {P_BASS, P_DR_INST, P_STABS, P_DR_CUT},        /* the hook's line, and the horn stabs */
     {P_DE_ATK, P_DE_DEC, P_DE_AMT, P_DR_RES},
     {P_ACID, P_AC_WAVE, P_AC_CUT, P_AC_DEC},
@@ -61,10 +60,9 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {K_LVL, K_TUNE, K_DEC, P_PATTERN},
 };
 static const char *const KNOB_LABEL[NVIEWS][4] = {
-    {"Tempo", "Evolve", "Motion", "Drift"},
+    {"Tempo", "Style", "Evolve", "Motion"},
     {"Level", "Sound", "Bright", "Release"},
     {"Chord", "Voicing", "Drift", "Root"},
-    {"Level", "Crackle", "Hiss", "Tone"},
     {"Level", "Sound", "Stabs", "Cutoff"},
     {"Attack", "Decay", "Amount", "Reso"},
     {"Level", "Sound", "Cutoff", "Decay"},
@@ -81,7 +79,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
 static const struct {
     uint8_t btn, first, n;
 } GROUP[] = {
-    {B_HOME, V_TEMPO, 1}, {B_ENV, V_PAD, 3}, {B_LFO, V_DRONE, 2}, {B_ARP, V_ACID, 2}, {B_SEQ, V_DRUMS, 3}, {B_GLO, V_GLOBAL, 2},
+    {B_HOME, V_TEMPO, 1}, {B_ENV, V_PAD, 2}, {B_LFO, V_DRONE, 2}, {B_ARP, V_ACID, 2}, {B_SEQ, V_DRUMS, 3}, {B_GLO, V_GLOBAL, 2},
 };
 #define NGROUP (int)(sizeof GROUP / sizeof GROUP[0])
 
@@ -1464,7 +1462,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
 #define L(t) (l[n++] = (t))
     switch (b) {
     case B_HOME: L("TEMPO"); L("TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
-    case B_ENV: L("KEYS; AGAIN: THE CHORDS,"); L("THEN THE VINYL"); L("SEL + ENV ON A VOICE'S"); L("PAGE: PLAY IT BY HAND"); break;
+    case B_ENV: L("KEYS;"); L("AGAIN: THE CHORDS"); L("SEL + ENV ON A VOICE'S"); L("PAGE: PLAY IT BY HAND"); break;
     case B_ARP: L("THE BASS;"); L("AGAIN: ITS LINE"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
     case B_LFO: L("THE HOOK AND THE STABS;"); L("AGAIN: ITS ENVELOPE"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
     case B_GLO: {                                /* and the audio's load, for testing on the device */

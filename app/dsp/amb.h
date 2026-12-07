@@ -31,11 +31,11 @@
 #define EN_NSTEP 16
 #define EN_NPAD 4                      /* pad voices */
 #define EN_NTHEME 5                    /* the screen's colour themes (the UI's; kept with the settings) */
-#define EN_NSTYLE 5                    /* the old styles (before 1.0.27): a stored piece's is turned into sounds
+#define EN_NSTYLE 3                    /* the old styles (before 1.0.27): a stored piece's is turned into sounds
                                         * and a kit (en_style_sounds); they were kits 0..4 */
 #define EN_NSOUND 16                   /* the sounds each of pad, drone and acid can play */
-#define EN_NKEYS 6                     /* the sounds in use: the keys', the hook's, the bass's (of EN_NSOUND places) */
-#define EN_NHOOK 4
+#define EN_NKEYS 3                     /* the sounds in use: the keys', the hook's, the bass's (of EN_NSOUND places) */
+#define EN_NHOOK 2
 #define EN_NBASS 3
 #define EN_NSAMPLER 4                  /* the samplers the mix can go through (the last: none) */
 #define EN_NKIT 8                      /* the sounds each drum (kick, snare + clap, hats, perc) can play */

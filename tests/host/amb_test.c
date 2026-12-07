@@ -332,10 +332,10 @@ int main(void)
             int16_t pp[P_NPARAMS];
             for (k = 0; k < P_NPARAMS; k++)
                 pp[k] = en_param_info(k)->def;
-            pp[P_STYLE] = 1;                    /* an old piece's style 1: the Rhodes chopped, kit 2, the warm drone */
+            pp[P_STYLE] = 2;                    /* a style is a piece's feel now: HYP-1's stored ones are not turned into sounds */
             en_style_sounds(pp);
-            CHECK(pp[P_STYLE] == 0 && pp[P_KIT_KICK] == 1 && pp[P_KIT_PERC] == 1 && pp[P_PADTONE] == 0 && pp[P_DR_INST] == 1,
-                  "style to sounds: %d %d %d %d", pp[P_STYLE], pp[P_KIT_KICK], pp[P_PADTONE], pp[P_DR_INST]);
+            CHECK(pp[P_STYLE] == 2 && pp[P_KIT_KICK] == en_param_info(P_KIT_KICK)->def, "the style was touched: %d %d",
+                  pp[P_STYLE], pp[P_KIT_KICK]);
         }
     }
 
@@ -424,11 +424,11 @@ int main(void)
         CHECK(!bad, "all at min: NaN");
     }
 
-    /* the acid's cutoff and octave, and the noise's colour, are heard (zero crossings: brightness, pitch) */
+    /* the bass's cutoff and octave are heard (zero crossings: pitch; the difference's share: brightness) */
     {
-        float zc[5], hf[5];
+        float zc[4], hf[4];
         int k;
-        for (k = 0; k < 5; k++) {
+        for (k = 0; k < 4; k++) {
             int b2, j;
             long z = 0;
             float prev = 0.0f;
@@ -443,21 +443,11 @@ int main(void)
             en_set(P_PULSE, 0);
             en_set(P_ECHO, 0);
             en_set(P_REVERB, 0);
-            if (k < 3) {                         /* the acid alone: cutoff low, high; an octave up twice */
-                en_set(P_NOISE, 0);
-                en_set(P_AC_DENS, 100);
-                en_set(P_PADTONE, 3);            /* Filtered, of the strings: a saw's overtones for the filter to take or leave */
-                en_set(P_AC_WAVE, 0);
-                en_set(P_AC_ENV, 0);
-                en_set(P_AC_CUT, k == 1 ? 100 : 20);
-                en_set(P_AC_OCT, k == 2 ? 2 : 0);
-            } else {                             /* the vinyl alone: its hiss and rumble, then its crackle */
-                en_set(P_ACID, 0);
-                en_set(P_NOISE, 80);
-                en_set(P_NZ_TONE, 100);
-                en_set(P_NZ_COLOR, k == 3 ? 0 : 100);
-                en_set(P_NZ_PUMP, k == 3 ? 100 : 0);
-            }
+            en_set(P_AC_DENS, 100);              /* the bass alone: Filtered with the cutoff low, then high; the sine, then two octaves up */
+            en_set(P_AC_WAVE, k < 2 ? 1 : 2);
+            en_set(P_AC_ENV, 0);
+            en_set(P_AC_CUT, k == 1 ? 100 : 20);
+            en_set(P_AC_OCT, k == 3 ? 2 : 0);
             en_play(1);
             for (b2 = 0; b2 < 10 * 44100 / 256; b2++) {
                 en_render(buf, 256, 2048);
@@ -473,8 +463,7 @@ int main(void)
             hf[k] = (float)(d / e);
         }
         CHECK(hf[1] > 3.0f * hf[0], "acid cutoff 100 not brighter: %.4f vs %.4f", (double)hf[1], (double)hf[0]);
-        CHECK(zc[2] > 1.5f * zc[0], "acid oct +2 not higher: %.0f vs %.0f", (double)zc[2], (double)zc[0]);
-        CHECK(hf[4] > 1.2f * hf[3], "the crackle not brighter than the hiss and rumble: %.4f vs %.4f", (double)hf[4], (double)hf[3]);
+        CHECK(zc[3] > 1.5f * zc[2], "bass oct +2 not higher: %.0f vs %.0f", (double)zc[3], (double)zc[2]);
         en_init();
         en_play(1);
     }

@@ -5,7 +5,7 @@ tap SEQ
 tap SEQ
 tap SEQ
 wait 200
-expect view 10
+expect view 9
 spin K1 -2
 spin K1 1
 spin K2 -1
