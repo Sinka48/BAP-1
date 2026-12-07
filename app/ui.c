@@ -39,8 +39,8 @@
 /* --------------------------------------------------------------- pages --- */
 enum { V_TEMPO, V_PAD, V_PADENV, V_PADLFO, V_CHORDS, V_NOISE, V_DRONE, V_DRENV, V_DRLFO, V_ACID, V_ACENV, V_ACLINE,
        V_DRUMS, V_LINKS, V_KIT, V_DDRIFT, V_SPACE, V_GLOBAL, NDIAL, V_SEQ = NDIAL, NVIEWS };
-static const char *const VIEW_NAME[NVIEWS] = {"Tempo", "Pad", "Pad env", "Pad LFO", "Chords", "Noise", "Drone", "Drone env",
-                                              "Drone LFO", "Acid", "Acid env", "Acid line", "Drums", "Links", "Kit", "Drum drift", "Space", "Global",
+static const char *const VIEW_NAME[NVIEWS] = {"Tempo", "Keys", "Keys env", "Keys LFO", "Chords", "Vinyl", "Drone", "Drone env",
+                                              "Drone LFO", "Bass", "Bass env", "Bass line", "Drums", "Links", "Kit", "Drum drift", "Space", "Global",
                                               "Sequencer"};
 /* the knobs of each page: a parameter, or one of these (the sequencer's: the lane's) */
 enum { K_LVL = 200, K_TUNE, K_DEC, K_NONE };
@@ -79,7 +79,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Decay", "Accent", "Slide", "Sound"},
     {"Density", "Length", "Range", "Mutate"},
     {"Level", "Drive", "Swing", "Pattern"},
-    {"K>Drone", "S>Pad", "H>Acid", "P>Clock"},
+    {"K>Drone", "S>Keys", "H>Bass", "P>Clock"},
     {"Kick", "Snare", "Hats", "Perc"},
     {"Change", "Every", "Pool", "Mutate"},
     {"Echo", "Echo time", "Reverb", "Size"},
@@ -107,9 +107,9 @@ static const uint8_t KEY_FX[NKEYS] = {
     FX_LP, FX_SOLO5, FX_HP};                                                          /* F5 F#5 G5 */
 static const char *const FX_LABEL[EN_NFX] = {      /* M: mute, S: solo (the menu's title says so) */
     "RPT 1/2", "RPT 1/4", "RPT 1/6", "RPT 1/8", "RPT1/16", "RPT1/32", "REVERSE", "TAPESTP",
-    "M:KICK", "M:HATS", "M:SNARE", "M:DRONE", "M:ACID", "M:PAD", "LOWPASS", "HIPASS",
+    "M:KICK", "M:HATS", "M:SNARE", "M:DRONE", "M:BASS", "M:KEYS", "LOWPASS", "HIPASS",
     "GATE 16", "GATE 8", "THROW", "CRUSH", "FILL",
-    "S:KICK", "S:HATS", "S:SNARE", "S:DRONE", "S:ACID", "S:PAD"};
+    "S:KICK", "S:HATS", "S:SNARE", "S:DRONE", "S:BASS", "S:KEYS"};
 /* the white keys, in order: the sequencer's steps; the black keys, in order */
 static const uint8_t WHITE_KEY[16] = {0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26};
 static const uint8_t BLACK_KEY[11] = {1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25};
@@ -512,7 +512,7 @@ static void shift_sound(int d)                  /* SEL + ALGORITHM: the voice's 
     char a[16], b[16];
     int vc = voice_of(ui.view);
     if (vc >= 0) {
-        static const char *const WHO[3] = {"PAD", "DRONE", "ACID"};
+        static const char *const WHO[3] = {"KEYS", "DRONE", "BASS"};
         int p = SOUND_PAR[vc];
         knob_set(p, (proj.par[p] + d + EN_NSOUND) % EN_NSOUND);
         en_param_text(p, proj.par[p], b);
@@ -595,7 +595,7 @@ static void button(int b)
             char t[8];
             knob_set(p, proj.par[p] + (b == B_OCTUP ? 1 : -1));
             en_param_text(p, proj.par[p], t);
-            say(p == P_PAD_OCT ? "PAD OCTAVE" : p == P_BASSOCT ? "DRONE OCTAVE" : p == P_AC_OCT ? "ACID OCTAVE" : "SONG OCTAVE", t);
+            say(p == P_PAD_OCT ? "KEYS OCTAVE" : p == P_BASSOCT ? "DRONE OCTAVE" : p == P_AC_OCT ? "BASS OCTAVE" : "SONG OCTAVE", t);
         }
         break;
     case B_SAVE:                                 /* nothing is saved by it: SAVE is the breakdown (and the build) */
@@ -871,7 +871,7 @@ static void input(void)
             if (i == B_ENV && (btn >> B_SEL & 1u)) {
                 /* shift: the voice whose page is on screen off the algorithm (silent but for the keys on its
                  * pages), or back on it */
-                static const char *const WHO[3] = {"PAD", "DRONE", "ACID"};
+                static const char *const WHO[3] = {"KEYS", "DRONE", "BASS"};
                 int vc = voice_of(ui.view), k;
                 if (vc < 0) {
                     say("BY HAND", "ON A VOICE'S PAGE");
@@ -1383,7 +1383,7 @@ static void draw_ring(void)
 
 static void draw_meters(void)                    /* left: the five layers */
 {
-    static const char *const L[5] = {"P", "N", "D", "A", "K"};
+    static const char *const L[5] = {"K", "V", "D", "B", "D"};
     uint16_t c[5], t[5];
     float lv[5], dm = 0.0f;
     int i;
@@ -1476,8 +1476,8 @@ static int help_lines(int b, const char *l[HELP_LINES])
 #define L(t) (l[n++] = (t))
     switch (b) {
     case B_HOME: L("TEMPO"); L("TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
-    case B_ENV: L("PAD; AGAIN: ENV, LFO,"); L("THEN THE CHORDS"); L("SEL + ENV ON A VOICE'S"); L("PAGE: PLAY IT BY HAND"); break;
-    case B_ARP: L("THE ACID; AGAIN: ITS"); L("ENVELOPE, THEN THE LINE"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
+    case B_ENV: L("KEYS; AGAIN: ENV, LFO,"); L("THEN THE CHORDS"); L("SEL + ENV ON A VOICE'S"); L("PAGE: PLAY IT BY HAND"); break;
+    case B_ARP: L("THE BASS; AGAIN: ITS"); L("ENVELOPE, THEN THE LINE"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
     case B_LFO: L("THE DRONE; AGAIN: ITS"); L("ENVELOPE, THEN ITS LFO"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
     case B_GLO: {                                /* and the audio's load, for testing on the device */
         static char cpu[24];
@@ -1686,7 +1686,7 @@ static void draw_knobs(void)
                 int same = proj.par[P_KIT_SNARE] == k && proj.par[P_KIT_HAT] == k && proj.par[P_KIT_PERC] == k;
                 caps(u, same ? EN_KIT_NAME[(unsigned)k < EN_NKIT ? k : 0] : "Mixed kit", sizeof u);
             } else {
-                caps(u, "HYP-1", sizeof u);
+                caps(u, "BAP-1", sizeof u);
             }
             xs = cv_text(4, -1, &FONT_XS, u, K_DIM);
             if (by_hand(vc))                     /* the voice off the algorithm: said beside its sound */
@@ -1873,8 +1873,8 @@ static void draw_splash(void)
 
 /* the HYP-1 card: big 5 x 7 pixel letters (7 px a pixel), an orange shadow under the purple */
 static const uint8_t BIG_GLYPH[5][7] = {
-    {0x11, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11},  /* H */
-    {0x11, 0x11, 0x0A, 0x04, 0x04, 0x04, 0x04},  /* Y */
+    {0x1E, 0x11, 0x11, 0x1E, 0x11, 0x11, 0x1E},  /* B */
+    {0x0E, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11},  /* A */
     {0x1E, 0x11, 0x11, 0x1E, 0x10, 0x10, 0x10},  /* P */
     {0x00, 0x00, 0x00, 0x0E, 0x00, 0x00, 0x00},  /* - */
     {0x04, 0x0C, 0x04, 0x04, 0x04, 0x04, 0x0E},  /* 1 */
@@ -1892,8 +1892,9 @@ static void draw_hyp(void)
                     if (BIG_GLYPH[g][r] >> (4 - c) & 1u)
                         cv_rect(18 + (g * 6 + c) * 7 + (pass ? 0 : 3), 10 + r * 7 + (pass ? 0 : 3), 7, 7,
                                 pass ? K_PAD : K_ACC);
-    text_c(120, 76, &FONT_S, "HYPNOTIC TECHNO  //  ACID", K_TEXT);
+    text_c(120, 76, &FONT_S, "BOOM BAP  //  DUSTY BEATS", K_TEXT);
     text_c(120, 102, &FONT_XS, EN_VERSION[0] == 'D' ? "FOR THE M-VAVE FM-1" : "FOR THE FM-1  //  " EN_VERSION, K_DIM);
+    text_c(120, 124, &FONT_XS, "A FORK OF HYP-1 BY REDTAILWORKS", K_DIM);
     cv_blit(0, 30);
     for (c = 0; c < 16; c++)
         lcd_fill(8 + c * 14, SPLASH_STEP_Y, 11, 11, K_PANEL);
@@ -1929,9 +1930,10 @@ void ui_init(void)
     ui.boot_t = plat_ms();
     ui.theme = (uint8_t)proj.par[P_THEME];
     th = &THEMES[ui.theme < EN_NTHEME ? ui.theme : 0];
-    ui.splash = ui_splash_ms > 0u;
+    ui.splash = ui_splash_ms > 0u ? 2 : 0;     /* a fork: its own card only (RedtailWorks' card is theirs to show) */
+    (void)draw_splash;
     if (ui.splash) {
-        draw_splash();
+        draw_hyp();
     } else {
         lcd_fill(0, 0, 240, 240, K_BG);
         if (!en_playing)

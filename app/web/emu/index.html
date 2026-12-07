@@ -3,12 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HYP-1 Emulator</title>
-<meta name="description" content="HYP-1, a generative hypnotic techno firmware for the M-VAVE FM-1 (a fork of AMB-1), in your browser: the same code the FM-1 runs.">
+<title>BAP-1 Emulator</title>
+<meta name="description" content="BAP-1, a generative boom bap firmware for the M-VAVE FM-1 (a fork of HYP-1 by RedtailWorks), in your browser: the same code the FM-1 runs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
-<link rel="icon" type="image/png" href="../img/favicon.png">
 <style>
 /* HYP-1's colours, as its screen: a charcoal ground, a cyberpunk purple (the primary), orange for what
  * is live; one dark look, whatever the viewer's theme. The FM-1 itself keeps its grey. */
@@ -144,9 +143,8 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
 <body>
 <main>
 <header>
-  <h1><a href="../"><img src="../img/panda.png" width="48" height="38" alt="">HYP-1</a></h1>
-  <p>hypnotic techno and acid for the FM-1, in the browser: the same code the FM-1 runs</p>
-  <nav><a href="../">Home</a><a href="../install/">Install</a><a href="../manual/">Manual</a><a href="../board/">Board</a><a class="yt" href="https://www.youtube.com/@RedtailWorks">YouTube</a><a href="https://www.redtail.works">RedtailWorks</a><a class="kofi" href="https://ko-fi.com/redtailworks"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M3 6h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6V6Zm14 1h1.5a3.5 3.5 0 0 1 0 7H17v-2h1.5a1.5 1.5 0 0 0 0-3H17V7ZM2 20h16v2H2v-2Zm8.2-11.3c-.9-.9-2.4-.3-2.4 1 0 1.5 2.4 3.2 2.4 3.2s2.4-1.7 2.4-3.2c0-1.3-1.5-1.9-2.4-1Z"/></svg>Support</a></nav>
+  <h1>BAP-1</h1>
+  <p>boom bap for the FM-1, in the browser: the same code the FM-1 would run. A work-in-progress fork of <a href="https://github.com/RustyPawz/fm1-HYP1">HYP-1</a> by RedtailWorks.</p>
 </header>
 
 <p class="turn">Turn your phone sideways for bigger controls.</p>
@@ -165,7 +163,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
 
 <section class="midi" id="midi" aria-labelledby="midi-h">
   <h2 id="midi-h">Play it from your FM-1, or any MIDI controller</h2>
-  <p>Plug the FM-1 in by USB and connect it here (Chrome, Edge or Firefox). <b>With HYP-1 on the FM-1</b>, press <kbd>SEL</kbd> + <kbd>GLO</kbd> on it: its panel plays this one exactly (buttons, keys, every knob and MASTER), its own sound goes quiet, and its lights follow the screen here. <kbd>SEL</kbd> + <kbd>GLO</kbd> again gives it back. <b>With M-VAVE's firmware, or any other controller</b>, its keys play the keys here straight away; for the rest, use MIDI learn: click a control here, then move or press the one you want on your controller.</p>
+  <p>Plug the FM-1 in by USB and connect it here (Chrome, Edge or Firefox). <b>With BAP-1 on the FM-1</b>, press <kbd>SEL</kbd> + <kbd>GLO</kbd> on it: its panel plays this one exactly (buttons, keys, every knob and MASTER), its own sound goes quiet, and its lights follow the screen here. <kbd>SEL</kbd> + <kbd>GLO</kbd> again gives it back. <b>With M-VAVE's firmware, or any other controller</b>, its keys play the keys here straight away; for the rest, use MIDI learn: click a control here, then move or press the one you want on your controller.</p>
   <div class="bar">
     <button id="midiOn" type="button">Connect MIDI</button>
     <span id="midiStatus">Not connected.</span>
@@ -183,19 +181,19 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
       <div>
         <h3>Tempo <span>HOME</span></h3>
         <dl>
-          <dt>Tempo, Evolve</dt><dd>70 to 190 BPM (also HOME + SELECT, from any page); how restless the acid line and the chords are.</dd><dt>Motion, Drift</dt><dd>How far the slow tide swings between sparse and full; how long a chord lasts, 20 s to 5 min.</dd>
+          <dt>Tempo, Evolve</dt><dd>60 to 190 BPM (also HOME + SELECT, from any page); how restless the bass line and the chords are.</dd><dt>Motion, Drift</dt><dd>How far the slow tide swings between sparse and full; how long a loop of chords goes round before it flips to another, 20 s to 5 min.</dd>
         </dl>
       </div>
       <div>
-        <h3>Pad <span>ENV, ENV, ENV</span></h3>
+        <h3>Keys <span>ENV, ENV, ENV</span></h3>
         <dl>
-          <dt>Pad</dt><dd>Level, Bright (the filter and the vowel), Sound (Rhodes, Voices, Strings, Glass, Organ, Warm, Stabs, Dark, Dub, Trance, Poly, Hollow, Pings, Hits, Rave, Sine), Detune.</dd><dt>Pad env</dt><dd>Each voice's breath: Attack, Hold, Release, Rest.</dd><dt>Pad LFO</dt><dd>Rate (1/4 note to 32 bars), Depth, Shape (sine, triangle, saw, square, sample and hold, drift), Target (filter, level, pan, pitch).</dd><dt>Chords</dt><dd>Chord (Auto (sevenths on a 7-note scale, triads on a pentatonic), Triads, 7ths, 9ths (1 3 7 9), Sus (7sus4), Dub (a minor 9 shape on every chord, in the scale or not), Fourths (stacked fourths: an m11)), Voicing (close or open), Drift and Root (as on Tempo and Global).</dd>
+          <dt>Keys</dt><dd>Level, Bright (the filter and the vowel), Sound: six that are chopped, as a sample (Rhodes, Strings, Horns, Piano, Organ, Bells), then ten that breathe, marked ~ (Rhodes, Voices, Strings, Glass, Organ, Warm, Poly, Hollow, Sine, Dark); Detune.</dd><dt>Keys env</dt><dd>A chopped sound: Release is how long each chop rings. A breathing one: each voice's breath, Attack, Hold, Release, Rest.</dd><dt>Keys LFO</dt><dd>Rate (1/4 note to 32 bars), Depth, Shape (sine, triangle, saw, square, sample and hold, drift), Target (filter, level, pan, pitch).</dd><dt>Chords</dt><dd>Chord (Auto (sevenths on a 7-note scale, triads on a pentatonic), Triads, 7ths, 9ths (1 3 7 9), Sus (7sus4), Dub (a minor 9 shape on every chord, in the scale or not), Fourths (stacked fourths: an m11)), Voicing (close or open), Drift and Root (as on Tempo and Global).</dd>
         </dl>
       </div>
       <div>
-        <h3>Noise <span>SELECT</span></h3>
+        <h3>Vinyl <span>SELECT</span></h3>
         <dl>
-          <dt>Level, Colour</dt><dd>A bed of grain: white, pink, brown, blue, violet, grey, black (crackle), yellow (a radio's hiss).</dd><dt>Tone, Pump</dt><dd>A low-pass on it; how hard the kick ducks it.</dd>
+          <dt>Level, Colour</dt><dd>A bed of grain: white, tape (pink), rumble (brown), blue, violet, grey, vinyl (crackle over hiss and rumble), radio.</dd><dt>Tone, Pump</dt><dd>A low-pass on it; how hard the kick ducks it.</dd>
         </dl>
       </div>
       <div>
@@ -205,33 +203,33 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
         </dl>
       </div>
       <div>
-        <h3>Acid <span>ARP, ARP, ARP</span></h3>
+        <h3>Bass <span>ARP, ARP, ARP</span></h3>
         <dl>
-          <dt>Acid</dt><dd>Level, Cutoff, Reso, Env mod.</dd><dt>Acid env</dt><dd>Decay, Accent, Slide, Sound (Saw, Square, Driven, Sync, Pluck, PWM, Chip, Sub, Trance, Bleep, Fifth, Bell, Organ, Laser, Fold, Soft).</dd><dt>Acid line</dt><dd>Density, Length (1 to 16 steps: odd lengths turn against the bar), Range (1 to 3 octaves), Mutate (how often steps are made anew). OCT− / OCT+ move it an octave (on any Acid page).</dd>
+          <dt>Bass</dt><dd>Level, Cutoff, Reso, Env mod.</dd><dt>Bass env</dt><dd>Decay, Accent, Slide, Sound (Round, Sub, Upright, Moog, Pluck, Square, Organ, Fuzz, Saw, PWM, Fifth, Bell, Chip, Laser, Fold, Sync). Decay under 50 plays the notes shorter.</dd><dt>Bass line</dt><dd>The line sits on the kick: Density (how many notes besides), Length (1 to 16 steps), Range (1 to 3 octaves), Mutate (how often steps are made anew). OCT− / OCT+ move it an octave (on any Bass page).</dd>
         </dl>
       </div>
       <div>
         <h3>Drums <span>SEQ (hold: sequencer)</span></h3>
         <dl>
-          <dt>Level, Drive, Swing</dt><dd>The kit's level; the kick's drive; the off sixteenths late.</dd><dt>Pattern</dt><dd>One of six. A new pattern waits for the end of the bar, so turning past others on the way plays none of them.</dd>
+          <dt>Level, Drive, Swing</dt><dd>The kit's level; the kick's drive; the off sixteenths late (the bass and the keys swing with them, the snare a touch behind).</dd><dt>Pattern</dt><dd>One of six. A new pattern waits for the end of the bar, so turning past others on the way plays none of them.</dd>
         </dl>
       </div>
       <div>
         <h3>Links <span>SEQ, SEQ</span></h3>
         <dl>
-          <dt>The drums into the voices</dt><dd>SEL + SEQ turns them on and off (+LINK shows on the line above the knobs). K&gt;Drone: each kick opens the drone's filter (a rolling bass). S&gt;Pad: each snare or clap flashes the pad open. H&gt;Acid: a hat on an acid note accents it. P&gt;Clock: the acid steps only on the perc lane's hits (free again in a breakdown).</dd>
+          <dt>The drums into the voices</dt><dd>SEL + SEQ turns them on and off (+LINK shows on the line above the knobs). K&gt;Drone: each kick opens the drone's filter (a rolling bass). S&gt;Keys: each snare or clap flashes the keys open. H&gt;Bass: a hat on a bass note accents it. P&gt;Clock: the bass steps only on the perc lane's hits (free again in a breakdown).</dd>
         </dl>
       </div>
       <div>
         <h3>Kit <span>SEQ, SEQ, SEQ</span></h3>
         <dl>
-          <dt>Kick, Snare, Hats, Perc</dt><dd>Each drum's sound: Hypno, House, Techno, Acid, Break, Minimal, Hard or 808 (the snare takes the clap with it, the hats both closed and open). The Break kick also chops and crushes the drums live. SEL + ALGORITHM here: all four at once.</dd>
+          <dt>Kick, Snare, Hats, Perc</dt><dd>Each drum's sound: Dusty, Knock, Jazz, Crunch, Break, Rim, Boom or 808 (the snare takes the clap with it, the hats both closed and open). The Break kick also chops and crushes the drums live. SEL + ALGORITHM here: all four at once.</dd>
         </dl>
       </div>
       <div>
         <h3>Drum drift <span>SEQ four times</span></h3>
         <dl>
-          <dt>Change, Every</dt><dd>The patterns change by themselves: Off, Next, or Random from the Pool; with each chord change, or every 4–64 bars. A fill rolls in the bar before.</dd><dt>Pool, Mutate</dt><dd>The patterns it uses (1–2 to 1–6); Mutate: Shift moves a hit or two, Morph also adds or takes one (the kick stays put).</dd>
+          <dt>Change, Every</dt><dd>The patterns change by themselves: Off, Next, or Random from the Pool; with each chord change, or every 4–64 bars. A turnaround on the last beat of the bar before.</dd><dt>Pool, Mutate</dt><dd>The patterns it uses (1–2 to 1–6); Mutate: Shift moves a hit or two, Morph also adds or takes one (the kick stays put).</dd>
         </dl>
       </div>
       <div>
@@ -252,7 +250,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
     <h2>Sounds, and playing a voice</h2>
     <ul>
       <li>Each voice has sixteen sounds and each drum eight (the Sound knob on the voice's page, the Kit page for the drums), stored with the piece. <b>SEL + ALGORITHM</b> changes the sound of the voice on screen, or the whole kit on the drums' pages; its name shows at the left of the line above the knobs.</li>
-      <li><b>The keys set the scale</b>, on every page. <b>By hand:</b> on a voice's page, hold <b>SEL</b> and press <b>ENV</b> to take that voice (pad, drone or acid) off the algorithm. It goes quiet (BY HAND shows on the line above the knobs), and on its pages the keys play it over the song: the pad up to four notes, the drone and the acid the last key held (the acid sliding between held keys, as a 303). It works while stopped too. SEL + ENV again gives it back.</li>
+      <li><b>The keys set the scale</b>, on every page. <b>By hand:</b> on a voice's page, hold <b>SEL</b> and press <b>ENV</b> to take that voice (keys, drone or bass) off the algorithm. It goes quiet (BY HAND shows on the line above the knobs), and on its pages the keys play it over the song: the keys up to four notes, the drone and the bass the last key held (the bass sliding between held keys, as a 303). It works while stopped too. SEL + ENV again gives it back.</li>
     </ul>
   </div>
   <div>
@@ -271,11 +269,11 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
     <ul>
       <li><b>Keys</b> are the scale: each one adds or removes its note (the root stays). On the pages of a voice taken off the algorithm (SEL + ENV on its page) they play that voice instead.</li>
       <li><b>PLAY</b> plays / stops. <b>REC</b> freezes. <b>EDIT</b> the next chord.</li>
-      <li><b>OCT−</b> / <b>OCT+</b>: an octave down or up, to three either way. On a Pad, Drone or Acid page, that voice; on any other page, the whole song. The line above the knobs shows OCT+1 (the voice) or SONG+1 (the song).</li>
+      <li><b>OCT−</b> / <b>OCT+</b>: an octave down or up, to three either way. On a Keys, Drone or Bass page, that voice; on any other page, the whole song. The line above the knobs shows OCT+1 (the voice) or SONG+1 (the song).</li>
       <li><b>SAVE</b> is the breakdown: tap it and the breakdown starts on the next bar and lasts until you tap again, which brings a four-bar build and the drop. Hold it instead for the drop on the next bar. It lights while a breakdown or build runs, and blinks while one waits for the bar.</li>
       <li><b>FX</b> turns the effects menu on and off. While it is on, each key plays its effect while held; hold SAVE and tap keys to lock effects on.</li>
       <li><b>ALGORITHM</b> the mode, <b>PRESETS</b> the piece (01 to 10).</li>
-      <li><b>SEL</b> is a shift: hold it and <b>white keys 1–6</b> pick pattern 1–6 (lit: the one chosen; it waits for the bar), <b>PRESETS</b> picks a piece that comes in on the next bar instead of at once, <b>ALGORITHM</b> changes the sound of the voice on screen (the drums: the kit), <b>SEQ</b> turns the links on and off, and <b>ENV</b> takes the voice on screen (pad, drone or acid) off the algorithm to play by hand.</li>
+      <li><b>SEL</b> is a shift: hold it and <b>white keys 1–6</b> pick pattern 1–6 (lit: the one chosen; it waits for the bar), <b>PRESETS</b> picks a piece that comes in on the next bar instead of at once, <b>ALGORITHM</b> changes the sound of the voice on screen (the drums: the kit), <b>SEQ</b> turns the links on and off, and <b>ENV</b> takes the voice on screen (keys, drone or bass) off the algorithm to play by hand.</li>
       <li>On the <b>Global</b> page, <b>SAVE</b> stores the piece instead (held: factory settings). It's written at once: playing, the music fades out for a moment while it's written, then picks up where it was.</li>
     </ul>
   </div>
@@ -285,7 +283,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
       <li>Each key plays its effect while held.</li>
       <li><b>Hold SAVE</b> for lock mode: each key you tap locks its effect on (it turns purple), one at a time or several together; tap a locked one again to unlock it. Keys already held when SAVE goes down lock too. Let go of SAVE and the locks stay while you play other effects on top. Tap a locked effect's key to turn just that one off. Close FX and the locked ones keep playing (FX blinks); open it again and tap a key to turn that one off. SAVE tapped alone is still the breakdown.</li>
       <li><b>White keys 1–6</b>: beat repeat 1/2, 1/4, 1/6, 1/8, 1/16, 1/32 (from the next sixteenth; the shortest held wins). <b>7</b> reverse, <b>8</b> tape stop.</li>
-      <li><b>White keys 9–14</b>: mute kick, hats, snare (with clap and perc), drone, acid, pad (with the noise). <b>15</b> low-pass, <b>16</b> high-pass.</li>
+      <li><b>White keys 9–14</b>: mute kick, hats, snare (with clap and perc), drone, bass, keys (with the noise). <b>15</b> low-pass, <b>16</b> high-pass.</li>
       <li><b>Black keys 1–5</b>: gate 1/16, gate 1/8, echo throw, crush, drum fill. <b>6–11</b>: solo, each beside its mute.</li>
     </ul>
   </div>
@@ -299,12 +297,12 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
   </div>
   <div>
     <h2>Power-on</h2>
-    <p>Each start shows RedtailWorks (and its red panda), then HYP-1, then plays a piece at random (any button or key skips ahead). New start powers it off and on; stored pieces are kept (in this browser), and Forget stored clears them.
-      It is the firmware, not a recording: what you hear is HYP-1 running, at the FM-1's 44.1 kHz.
+    <p>Each start shows the BAP-1 card, then plays a piece at random (any button or key skips ahead). New start powers it off and on; stored pieces are kept (in this browser), and Forget stored clears them.
+      It is the firmware, not a recording: what you hear is BAP-1 running, at the FM-1's 44.1 kHz.
       The idea of running FM-1 firmware in the browser comes from <a href="https://www.groove-os.com/">Groove OS</a>'s emulator.</p>
   </div>
 </section>
-<footer class="foot"><span>HYP-1 is a <a href="https://www.redtail.works">RedtailWorks</a> project</span><a class="yt" href="https://www.youtube.com/@RedtailWorks">Videos on YouTube</a><a href="https://ko-fi.com/redtailworks">Support on Ko-fi</a><a href="https://github.com/RustyPawz/fm1-HYP1">Source</a></footer>
+<footer class="foot"><span>BAP-1 is a fork of <a href="https://github.com/RustyPawz/fm1-HYP1">HYP-1</a> by RedtailWorks (GPL-3.0-only), itself a fork of AMB-1 by Charles Vestal, on fm1-base and felucca-bsp</span></footer>
 </main>
 
 <script>
@@ -316,7 +314,7 @@ const WHITE_K = [0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26];
 const BLACK_K = [1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25];
 const BLACK_AFTER = [0, 1, 2, 4, 5, 7, 8, 9, 11, 12, 14];
 const BODY = "#3a3d42", TRAY = "#26282c", KEY_W = "#d9dadc", KEY_B = "#c9cacd", KNOB = "#1f2124", BTNC = "#2e3135", LABEL = "#e8e8ea";
-const STORE_KEY = "hyp1-emu-store";
+const STORE_KEY = "bap1-emu-store";
 
 const svg = document.getElementById("panel");
 function el(tag, attrs, parent = svg) {
@@ -567,7 +565,7 @@ function drawLights(b, k) {
 // (127 down, 0 up), knobs CC 85 + role (64 + detents), MASTER CC 7, CC 116 hello (0: goodbye). We answer
 // with our lights the same way and CC 117 each second. Anything else: learned controls first, then any
 // note plays the key of its pitch (F3 .. G5, folded into range).
-const MAP_KEY = "hyp1-emu-midimap";
+const MAP_KEY = "bap1-emu-midimap";
 const NOTE = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const midiUI = { on: document.getElementById("midiOn"), status: document.getElementById("midiStatus"), learn: document.getElementById("learn"),
                  unlearn: document.getElementById("unlearn"), maps: document.getElementById("maps") };
@@ -796,7 +794,7 @@ async function switchOn() {
           drawLights(m.buttons, m.keys);
           midiLights(m.buttons, m.keys);
           window.ambLast = m;
-          if (m.load !== undefined) cpu.textContent = `HYP-1 uses ${m.load}% of this computer's time`;
+          if (m.load !== undefined) cpu.textContent = `BAP-1 uses ${m.load}% of this computer's time`;
           if (m.store) saveStore(m.store);
         }
       };

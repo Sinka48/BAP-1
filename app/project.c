@@ -8,7 +8,7 @@
  * stopped (project_flush, the UI's to call). */
 project_t proj;
 
-#define BANK_MAGIC 0x32505948u               /* "HYP2" */
+#define BANK_MAGIC 0x31504142u               /* "BAP1": HYP-1's stored pieces are not BAP-1's */
 #define BANK_FORMAT 1u
 typedef struct {
     uint32_t magic, format;
