@@ -262,7 +262,7 @@ void en_param_text(int i, int v, char *b)
     switch (i) {
     case P_PE_ATK: secs_text(pe_atk_s(v), b); return;
     case P_PE_HOLD: secs_text(pe_hold_s(v), b); return;
-    case P_PE_REL: secs_text(pe_rel_s(v), b); return;
+    case P_PE_REL: secs_text(0.25f * fm_exp2f((float)v * 0.04f), b); return;   /* a chop's ring */
     case P_PE_REST: secs_text(pe_rest_s(v), b); return;
     case P_DE_ATK: secs_text(de_atk_s(v), b); return;
     case P_DE_DEC: secs_text(de_dec_s(v), b); return;

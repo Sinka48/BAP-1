@@ -187,25 +187,19 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
       <div>
         <h3>Keys <span>ENV, ENV, ENV</span></h3>
         <dl>
-          <dt>Keys</dt><dd>Level, Bright (the filter and the vowel), Sound: six that are chopped, as a sample (Rhodes, Strings, Horns, Piano, Organ, Bells), then ten that breathe, marked ~ (Rhodes, Voices, Strings, Glass, Organ, Warm, Poly, Hollow, Sine, Dark); Detune.</dd><dt>Keys env</dt><dd>A chopped sound: Release is how long each chop rings. A breathing one: each voice's breath, Attack, Hold, Release, Rest.</dd><dt>Keys LFO</dt><dd>Rate (1/4 note to 32 bars), Depth, Shape (sine, triangle, saw, square, sample and hold, drift), Target (filter, level, pan, pitch).</dd><dt>Chords</dt><dd>Chord (Auto (sevenths on a 7-note scale, triads on a pentatonic), Triads, 7ths, 9ths (1 3 7 9), Sus (7sus4), Dub (a minor 9 shape on every chord, in the scale or not), Fourths (stacked fourths: an m11)), Voicing (close or open), Drift and Root (as on Tempo and Global).</dd>
+          <dt>Keys</dt><dd>A chord chopped off a record: Level, Sound (Rhodes, Piano, Vibes, Strings, Organ, Guitar), Bright, Release (how long each chop rings).</dd><dt>Chords (ENV again)</dt><dd>Chord (Auto, Triads, 7ths, 9ths, Sus, Dub, Fourths), Voicing (close or open), Drift and Root (as on Tempo and Global).</dd><dt>Vinyl (ENV again)</dt><dd>The record's surface: Level, Crackle (dust), Hiss (and the rumble under it), Tone (a low-pass on it).</dd>
         </dl>
       </div>
       <div>
-        <h3>Vinyl <span>SELECT</span></h3>
+        <h3>Hook <span>LFO, LFO</span></h3>
         <dl>
-          <dt>Level, Colour</dt><dd>A bed of grain: white, tape (pink), rumble (brown), blue, violet, grey, vinyl (crackle over hiss and rumble), radio.</dd><dt>Tone, Pump</dt><dd>A low-pass on it; how hard the kick ducks it.</dd>
+          <dt>Hook</dt><dd>A lick of two bars in the key's pentatonic that comes round and round, as lifted off a record: Level, Sound (Horn, Sax, Flute, Vibes), then Stabs (the level of the horn section's hits: the chord, short and bright, once or twice in two bars) and Cutoff. OCT− / OCT+ its octave. EDIT, or Drift's time, often brings another lick and other stabs.</dd><dt>Hook env (LFO again)</dt><dd>Each note opens the filter: Attack, Decay, Amount, and Reso.</dd>
         </dl>
       </div>
       <div>
-        <h3>Hook <span>LFO, LFO, LFO</span></h3>
+        <h3>Bass <span>ARP, ARP</span></h3>
         <dl>
-          <dt>Hook</dt><dd>A lick of two bars in the key's pentatonic that comes round and round, as lifted off a record: Level, Sound (Horn, Flute, Brass, Organ, Tines, Whistle, Clav, Square, Fifths, Sync, Metal, Hoover, Reese, Warm, Sub, Bright), Cutoff, Reso. OCT− / OCT+ its octave. EDIT, or Drift's time, often brings another.</dd><dt>Hook env</dt><dd>Each note opens the filter: Attack, Decay, Amount (Trigger adds one every 1 to 8 bars).</dd><dt>Hook LFO</dt><dd>Rate, Depth, Shape, Target (cutoff, pitch, level, drive).</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Bass <span>ARP, ARP, ARP</span></h3>
-        <dl>
-          <dt>Bass</dt><dd>Level, Cutoff, Reso, Env mod.</dd><dt>Bass env</dt><dd>Decay, Accent, Slide, Sound (Round, Sub, Upright, Moog, Pluck, Square, Organ, Fuzz, Saw, PWM, Fifth, Bell, Chip, Laser, Fold, Sync). Decay under 50 plays the notes shorter.</dd><dt>Bass line</dt><dd>The line sits on the kick: Density (how many notes besides), Length (1 to 16 steps), Range (1 to 3 octaves), Mutate (how often steps are made anew). OCT− / OCT+ move it an octave (on any Bass page).</dd>
+          <dt>Bass</dt><dd>Level, Sound, Cutoff, Decay (under 50: shorter notes). The sounds: Filtered (the keys' own sound with everything above the bass filtered off and what is left turned up, how the bass of most of these beats was made: it changes with the keys' Sound), Sine (the test tone an Akai sampler woke up with), Upright (a plucked string).</dd><dt>Bass line (ARP again)</dt><dd>The line sits on the kick and rests for the snare: Density (how many notes besides), Length (1 to 16 steps), Range (1 to 3 octaves), Mutate (how often steps are made anew). OCT− / OCT+ move it an octave.</dd>
         </dl>
       </div>
       <div>
@@ -215,19 +209,13 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
         </dl>
       </div>
       <div>
-        <h3>Links <span>SEQ, SEQ</span></h3>
+        <h3>Kit <span>SEQ, SEQ</span></h3>
         <dl>
-          <dt>The drums into the voices</dt><dd>SEL + SEQ turns them on and off (+LINK shows on the line above the knobs). K&gt;Hook: each kick opens the hook's filter. S&gt;Keys: each snare or clap flashes the keys open. H&gt;Bass: a hat on a bass note accents it. P&gt;Clock: the bass steps only on the perc lane's hits (free again in a breakdown).</dd>
+          <dt>Kick, Snare, Hats, Perc</dt><dd>Each drum's kit: Dusty, Knock, Jazz, Crunch, Break, Rim, Boom or 808. All but the 808 are real drums, sampled (a 24-inch kick, a snare struck four ways, hi-hats, a tom; the claps are always made), pitched down and driven as a break in a sampler would be; the 808 is the machine, synthesized. The Break kick also chops the drums live. SEL + ALGORITHM here: all four at once.</dd>
         </dl>
       </div>
       <div>
-        <h3>Kit <span>SEQ, SEQ, SEQ</span></h3>
-        <dl>
-          <dt>Kick, Snare, Hats, Perc</dt><dd>Each drum's sound: Dusty, Knock, Jazz, Crunch, Break, Rim, Boom or 808 (the snare takes the clap with it, the hats both closed and open). The Break kick also chops and crushes the drums live. SEL + ALGORITHM here: all four at once.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Drum drift <span>SEQ four times</span></h3>
+        <h3>Drum drift <span>SEQ three times</span></h3>
         <dl>
           <dt>Change, Every</dt><dd>The patterns change by themselves: Off, Next, or Random from the Pool; with each chord change, or every 4–64 bars. A turnaround on the last beat of the bar before.</dd><dt>Pool, Mutate</dt><dd>The patterns it uses (1–2 to 1–6); Mutate: Shift moves a hit or two, Morph also adds or takes one (the kick stays put).</dd>
         </dl>
@@ -241,7 +229,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
       <div>
         <h3>Global, Dust <span>GLO, GLO</span></h3>
         <dl>
-          <dt>Root, Theme</dt><dd>The key's root; the screen's colours (Synth, Acid, Ice, Ember, Phosphor).</dd><dt>Tune, MIDI out</dt><dd>Fine tuning in cents; MIDI out over USB. Theme, Tune and MIDI out are kept across power-offs (written two seconds after a change).</dd><dt>Dust (GLO again)</dt><dd>Lo-fi: an old sampler's converters on the whole mix (fewer bits, a lower rate, its filter; 12 bits at halfway). Glue: a compressor and tape saturation. Wobble: a warped record's wow and flutter on the keys. Loose: hands off the grid (the kick ahead, the snare behind, the hats uneven).</dd><dt>SAVE (on Global)</dt><dd>Stores the piece as it is: every setting, its six patterns, its drums' sounds. Hold it 1.5 s to put the piece back to its factory settings (and out of the store). The line above the knobs says whether the piece is stored, factory, or changed; a dot in the piece's tag means unstored changes.</dd>
+          <dt>Root, Theme</dt><dd>The key's root; the screen's colours (Synth, Acid, Ice, Ember, Phosphor).</dd><dt>Tune, MIDI out</dt><dd>Fine tuning in cents; MIDI out over USB. Theme, Tune and MIDI out are kept across power-offs (written two seconds after a change).</dd><dt>Dust (GLO again)</dt><dd>Sampler: whose converters and filter the whole mix goes through: SP-1200 (26 kHz, 12 bits, gritty), S950 (12 bits, a lower, warmer filter), MPC60 (40 kHz, 12 bits, punchy), or Clean. Glue: a compressor and tape saturation. Wobble: a warped record's wow and flutter on the keys. Loose: hands off the grid (the kick ahead, the snare behind, the hats uneven).</dd><dt>SAVE (on Global)</dt><dd>Stores the piece as it is: every setting, its six patterns, its drums' sounds. Hold it 1.5 s to put the piece back to its factory settings (and out of the store). The line above the knobs says whether the piece is stored, factory, or changed; a dot in the piece's tag means unstored changes.</dd>
         </dl>
       </div>
     </div>
@@ -273,7 +261,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
       <li><b>SAVE</b> mutes the beat: tap it and, on the next bar, the drums and the bass go out and the keys and the hook play on, until you tap again, which brings two bars of hats, a turnaround and the beat back. Hold it instead for the beat back on the next bar. It lights while the beat is out, and blinks while it waits for the bar.</li>
       <li><b>FX</b> turns the effects menu on and off. While it is on, each key plays its effect while held; hold SAVE and tap keys to lock effects on.</li>
       <li><b>ALGORITHM</b> the mode, <b>PRESETS</b> the piece (01 to 10).</li>
-      <li><b>SEL</b> is a shift: hold it and <b>white keys 1–6</b> pick pattern 1–6 (lit: the one chosen; it waits for the bar), <b>PRESETS</b> picks a piece that comes in on the next bar instead of at once, <b>ALGORITHM</b> changes the sound of the voice on screen (the drums: the kit), <b>SEQ</b> turns the links on and off, and <b>ENV</b> takes the voice on screen (keys, hook or bass) off the algorithm to play by hand.</li>
+      <li><b>SEL</b> is a shift: hold it and <b>white keys 1–6</b> pick pattern 1–6 (lit: the one chosen; it waits for the bar), <b>PRESETS</b> picks a piece that comes in on the next bar instead of at once, <b>ALGORITHM</b> changes the sound of the voice on screen (the drums: the kit), and <b>ENV</b> takes the voice on screen (keys, hook or bass) off the algorithm to play by hand.</li>
       <li>On the <b>Global</b> page, <b>SAVE</b> stores the piece instead (held: factory settings). It's written at once: playing, the music fades out for a moment while it's written, then picks up where it was.</li>
     </ul>
   </div>
@@ -401,8 +389,8 @@ function hit(c, cls) {
   c.hit = d;
 }
 // what each control does, on hover (the Buttons list below says the same)
-const TIP = { FX: "The effects menu, on / off", ENV: "Keys (again: env, LFO, chords); with SEL: the voice on screen by hand", LFO: "Hook (again: env, LFO)", EDIT: "The next chord", GLO: "Global (again: Dust)", SEL: "Shift (hold): keys 1-6 pick the pattern; PRESETS on the next bar; ALGORITHM the sound of the voice on screen; ENV the voice on screen by hand", HOME: "Tempo", SAVE: "Mute the beat / bring it back; hold: back now. On Global: store the piece (hold: factory)",
-  ARP: "Acid (again: env, line)", SEQ: "Drums (again: Links, Kit, Drum drift); hold: the sequencer; with SEL: links on / off", PLAY: "Play / stop", REC: "Freeze: the chord holds, the reverb rings on",
+const TIP = { FX: "The effects menu, on / off", ENV: "Keys (again: chords, vinyl); with SEL: the voice on screen by hand", LFO: "Hook and stabs (again: env)", EDIT: "The next chord", GLO: "Global (again: Dust)", SEL: "Shift (hold): keys 1-6 pick the pattern; PRESETS on the next bar; ALGORITHM the sound of the voice on screen; ENV the voice on screen by hand", HOME: "Tempo", SAVE: "Mute the beat / bring it back; hold: back now. On Global: store the piece (hold: factory)",
+  ARP: "Bass (again: its line)", SEQ: "Drums (again: Kit, Drum drift); hold: the sequencer", PLAY: "Play / stop", REC: "Freeze: the chord holds, the reverb rings on",
   "OCT-": "An octave down: this page's voice, or the song; sequencer: the drum above", "OCT+": "An octave up: this page's voice, or the song; sequencer: the drum below", SELECT: "Tempo", ALGORITHM: "Mode", PRESETS: "Piece, 01 to 10",
   MASTER: "Volume" };
 for (const [n, c] of [...Object.entries(buttons), ...Object.entries(knobs)]) if (TIP[n]) c.g.setAttribute("aria-description", TIP[n]);
