@@ -19,7 +19,7 @@ on:
     branches: [main, master, fm1-base-move, acd1]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write         # the release step (a commit marked [release]) attaches the package
   discussions: read          # the board: the Discussions categories, for giscus
   pages: write
   id-token: write
@@ -160,6 +160,14 @@ jobs:
         with:
           name: bap1-firmware-${{ env.V }}
           path: app/build/bap-${{ env.V }}.fwsc
+      - name: "Release: the package on a GitHub release, for the hubs (a commit whose message has [release])"
+        if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "app/build/bap-$V.fwsc" "bap1-$V.fwsc"
+          gh release create "v$V" "bap1-$V.fwsc" firmware.json --target "$GITHUB_SHA" --title "BAP-1 $V" \
+            --notes "BAP-1 $V for the M-VAVE FM-1: a boom bap beat machine by s1nka (s1nka.com), a fork of HYP-1 by RedtailWorks. Install: https://sinka48.github.io/BAP-1/install/ . Manual: https://github.com/Sinka48/BAP-1/blob/main/docs/MANUAL.md"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/pages

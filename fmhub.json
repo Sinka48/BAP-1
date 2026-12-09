@@ -1,0 +1,10 @@
+{
+  "what": "A boom bap beat machine. It plays from power-on: a keys loop chopped like a phrase off a record, a bass line, a horn hook and sampled drums. Twenty pieces, step sequencers for the drums, the bass and the chops, a song mode, and effects you can aim at one instrument.",
+  "kinds": "groove",
+  "image": "docs/img/bap1-home.png",
+  "sounds": "CC0: Karoryfer Samples (Big Rusty Drums, Meatbass, Black And Green Guitars) and VSCO 2 Community Edition (Versilian Studios); licensed: E-Pianos by Greg Sullivan, CC BY 3.0",
+  "author": "s1nka",
+  "displayname": "BAP-1",
+  "play": "https://sinka48.github.io/BAP-1/emu/",
+  "color": "#F0563C"
+}
