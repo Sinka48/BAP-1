@@ -30,7 +30,7 @@
 #define EN_NPAT 6                      /* drum patterns */
 #define EN_NSTEP 16
 #define EN_NPAD 4                      /* pad voices */
-#define EN_NTHEME 5                    /* the screen's colour themes (the UI's; kept with the settings) */
+#define EN_NTHEME 6                    /* the screen's colour themes (the UI's; kept with the settings) */
 #define EN_NSTYLE 3                    /* the old styles (before 1.0.27): a stored piece's is turned into sounds
                                         * and a kit (en_style_sounds); they were kits 0..4 */
 #define EN_NSOUND 16                   /* the sounds each of pad, drone and acid can play */
@@ -220,6 +220,7 @@ extern volatile int8_t en_acid_off[16], en_acid_oct[16];   /* the bass line as i
 extern volatile uint16_t en_acid_slide;
 int en_chop_step(int st);                      /* the chops as they are: step st's slice + 1, 0 (runs on) or 9 (cut) */
 #define EN_NSLOT 8
+extern volatile uint16_t en_hook_gate;         /* the hook's lick: its steps that sound */
 extern volatile uint8_t en_song_slot, en_song_bar;   /* the slot playing, the bar of it */
 extern volatile int8_t en_dd_left;             /* drum drift: bars to the change (1: the fill bar), -1 none */
 extern volatile uint32_t en_dd_changes, en_dd_mutations;   /* changes made and mutations since start */      /* the pattern playing; the one waiting for the bar */

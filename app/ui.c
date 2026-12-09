@@ -133,7 +133,15 @@ static const uint8_t BLACK_KEY[11] = {1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25};
 typedef struct {
     uint16_t bg, panel, line, dim, text, acc, pad, pad_t, acid, acid_t, bass, bass_t, pulse, pulse_t, frost;
 } theme_t;
+/* The first is BAP-1's own, the pad machine: a warm grey panel, ink, cream and one red, as an MPC's face. It has
+ * its own drawing too (PADS below): a dark bar for a header, sixteen pads for the bar's steps, knobs as dark caps
+ * with a pointer. The five after it are HYP-1's looks, drawn HYP-1's way. */
+#define PADS (ui.theme == 0)
+#define K_CREAM RGB(243, 239, 230)
 static const theme_t THEMES[EN_NTHEME] = {
+    {RGB(217, 214, 207), RGB(191, 187, 178), RGB(168, 164, 156), RGB(85, 82, 76), RGB(28, 27, 25), RGB(200, 50, 31),
+     RGB(28, 27, 25), RGB(191, 187, 178), RGB(200, 50, 31), RGB(222, 170, 160), RGB(60, 58, 54), RGB(168, 164, 156),
+     RGB(200, 50, 31), RGB(222, 170, 160), RGB(40, 96, 150)},
     /* Synth: charcoal, a cyberpunk purple, orange */
     {RGB(22, 21, 27), RGB(40, 36, 50), RGB(62, 56, 76), RGB(142, 134, 162), RGB(238, 234, 246), RGB(255, 128, 32),
      RGB(164, 76, 255), RGB(68, 40, 104), RGB(214, 128, 255), RGB(78, 50, 104), RGB(118, 70, 214), RGB(52, 36, 88),
@@ -1435,6 +1443,39 @@ static void draw_header(void)
         return;
     ui.sig[0] = h;
     cv_begin(240, HDR_H, K_BG);
+    if (PADS) {                                  /* the pad machine: a dark bar; the name, the piece, the tempo */
+        cv_round(5, 3, 230, 22, 4, K_TEXT);
+        if (msg) {
+            int32_t x = cv_text(12, 8, &FONT_XS, ui.msg[0], K_CREAM);
+            cv_text(x + 6, 8, &FONT_XS, ui.msg[1], K_ACC);
+        } else {
+            int32_t x;
+            cv_text(12, 8, &FONT_XS, "BAP-1", K_CREAM);
+            if (en_sec != EN_SEC_GROOVE)
+                caps(t, en_sec == EN_SEC_BREAK ? "BREAK" : "BUILD", sizeof t);
+            else {
+                char q[12] = "PIECE ";
+                caps(q + 6, piece_name(proj.piece), 4);
+                caps(t, q, sizeof t);
+            }
+            text_c(120, 8, &FONT_XS, t, en_sec != EN_SEC_GROOVE ? K_ACC : K_CREAM);
+            x = 228 - text_w(&FONT_XS, "BPM");
+            cv_text(x, 8, &FONT_XS, "BPM", K_PANEL);
+            if (en_ext) {
+                t[0] = 'E', t[1] = 'X', t[2] = 'T', t[3] = 0;
+            } else {
+                itoa_u((uint32_t)proj.par[P_TEMPO], t);
+            }
+            x -= text_w(&FONT_XS, t) + 4;
+            cv_text(x, 8, &FONT_XS, t, K_CREAM);
+            if (en_playing)                      /* the beat: a red lamp */
+                cv_disc(x - 8, 13, 3, (en_bars / 4u) & 1u ? K_ACC : K_DIM);
+            if (project_pending())
+                cv_disc(62, 13, 2, K_PANEL);
+        }
+        cv_blit(0, 0);
+        return;
+    }
     if (msg) {
         int32_t x = cv_text(10, 6, &FONT_B, ui.msg[0], K_TEXT);
         cv_text(x + 8, 6, &FONT_B, ui.msg[1], K_ACC);
@@ -1814,6 +1855,110 @@ static void draw_line(void)
     }
 }
 
+/* the pad machine's page (theme Pads), the same plan for every page: at the left the page's name, its main value
+ * large (the chord on Tempo and Chords; the knob being turned, while it is), the other knobs' values under it, and a
+ * lamp with the step playing; at the right sixteen pads, the bar's steps: red where the page's part sounds (the
+ * chops on the keys' pages, the lick on the hook's, the line on the bass's, the kick elsewhere, with the snare in
+ * ink), cream with an ink rim where the bar is now; under them, the four parts' levels. */
+static void draw_pads(void)
+{
+    static const int8_t HERO[NDIAL] = {-1, 0, 1, -1, 0, 1, 0, 1, 3, 0, 3, 0, 0, 0, 2, 0, 0, 0, 0};   /* a page's main knob (-1: the chord) */
+    const int v = ui.view < NDIAL ? ui.view : 0, touch = plat_ms() < ui.touch_until && ui.touched >= 0 && ui.touched < 4;
+    const int vc = voice_of(v), hero = touch ? ui.touched : HERO[v];
+    const int pos = vc == EN_V_ACID ? en_acid_pos : en_drum_pos;
+    uint16_t hits = 0, alt = 0;
+    char t[24], u2[40];
+    int s, k, y;
+    if (vc == EN_V_PAD) {
+        for (s = 0; s < 16; s++)
+            if (line_chop(s) > 0 && line_chop(s) < 9)
+                hits |= (uint16_t)(1u << s);
+    } else if (vc == EN_V_DRONE) {
+        hits = en_hook_gate;
+    } else if (vc == EN_V_ACID) {
+        for (s = 0; s < 16; s++)
+            if (line_note(s) > 0)
+                hits |= (uint16_t)(1u << s);
+    } else {
+        hits = en_pats[en_pat_now][0];
+        alt = (uint16_t)(en_pats[en_pat_now][1] & ~hits);
+    }
+    caps(t, VIEW_NAME[v], sizeof t);             /* the page, and what the large value is */
+    s = cv_text(8, 4, &FONT_XS, t, K_DIM);
+    if (hero >= 0) {
+        caps(t, KNOB_LABEL[v][hero], sizeof t);
+        cv_text(s + 6, 4, &FONT_XS, t, touch ? K_ACC : K_TEXT);
+        knob_text(VIEW_KNOB[v][hero], t);
+    } else {
+        int pcs[EN_NPAD + 1];
+        cv_text(s + 6, 4, &FONT_XS, "CHORD", K_TEXT);
+        pcs[0] = en_chord_root;
+        for (k = 0; k < EN_NPAD; k++)
+            pcs[k + 1] = en_chord[k] % 12;
+        en_chord_name(pcs, EN_NPAD + 1, t);
+    }
+    if (text_w(&FONT_L, t) <= 110)
+        cv_text(8, 18, &FONT_L, t, K_TEXT);
+    else
+        cv_text(8, 28, &FONT_B, t, K_TEXT);
+    y = 56;
+    if (hero < 0) {                              /* (the chord's pages: the key under it) */
+        char m[16];
+        en_param_text(P_ROOT, proj.par[P_ROOT], t);
+        en_param_text(P_MODE, proj.par[P_MODE], m);
+        s = cv_text(8, y, &FONT_XS, t, K_ACC);
+        cv_text(s + 4, y, &FONT_XS, m, K_ACC);
+        y += 12;
+    }
+    for (k = 0; k < 4; k++) {                    /* the other knobs */
+        int32_t x;
+        if (k == hero || VIEW_KNOB[v][k] == K_NONE)
+            continue;
+        caps(u2, KNOB_LABEL[v][k], sizeof u2);
+        x = cv_text(8, y, &FONT_XS, u2, K_DIM);
+        knob_text(VIEW_KNOB[v][k], t);
+        cv_text(x + 5, y, &FONT_XS, t, K_TEXT);
+        y += 12;
+    }
+    cv_disc(13, 127, 5, en_playing ? ((pos & 3) < 2 ? K_ACC : K_PANEL) : K_DIM);   /* the lamp: on the beat */
+    if (en_playing) {
+        s = cv_text(24, 122, &FONT_XS, "PLAY  STEP", K_TEXT);
+        t[0] = (char)('0' + (pos + 1) / 10), t[1] = (char)('0' + (pos + 1) % 10), t[2] = 0;
+        cv_text(s + 5, 122, &FONT_XS, t, K_ACC);
+    } else {
+        cv_text(24, 122, &FONT_XS, "STOPPED", K_DIM);
+    }
+    for (s = 0; s < 16; s++) {                   /* the pads */
+        const int32_t x = 124 + (s & 3) * 29, yy = 4 + (s >> 2) * 29;
+        const int cur = en_playing && s == pos, hit = (int)(hits >> s & 1u), al = (int)(alt >> s & 1u);
+        if (cur) {
+            cv_round(x, yy, 26, 26, 4, K_TEXT);
+            cv_round(x + 2, yy + 2, 22, 22, 3, hit ? K_ACC : K_CREAM);
+        } else {
+            cv_round(x, yy, 26, 26, 4, hit ? K_ACC : al ? K_TEXT : K_PANEL);
+        }
+        itoa_u((uint32_t)s + 1u, t);
+        cv_text(x + 4, yy + 3, &FONT_XS, t, hit || (al && !cur) ? K_CREAM : K_TEXT);
+        if (vc == EN_V_PAD && hit) {             /* a chop: its slice */
+            t[0] = (char)('0' + line_chop(s)), t[1] = 0;
+            cv_text(x + 16, yy + 13, &FONT_XS, t, K_CREAM);
+        }
+    }
+    {   /* the four parts' levels, under the pads: keys, bass, hook, drums */
+        const float lv[4] = {en_pad_level, en_acid_level, en_bass_level, en_drum_glow[0] > en_drum_glow[1] ? en_drum_glow[0] : en_drum_glow[1]};
+        static const char *const LN[4] = {"KEY", "BAS", "HK", "DR"};
+        for (k = 0; k < 4; k++) {
+            const int32_t x = 124 + k * 29;
+            int32_t w = (int32_t)(lv[k] * 26.0f);
+            w = w < 0 ? 0 : w > 26 ? 26 : w;
+            cv_rect(x, 122, 26, 4, K_PANEL);
+            if (w)
+                cv_rect(x, 122, w, 4, K_TEXT);
+            cv_text(x, 129, &FONT_XS, LN[k], K_DIM);
+        }
+    }
+}
+
 static void draw_main(void)
 {
     uint32_t h = hash(2166136261u, pool_abs() | (uint32_t)proj.par[P_ROOT] << 12 | (uint32_t)en_frozen << 16 | proj.piece << 24 |
@@ -1890,10 +2035,23 @@ static void draw_main(void)
                     (uint32_t)q16(en_acid_level) << 18 | (uint32_t)q16(en_noise_level) << 23);
     for (i = 0; i < 5; i++)
         h = hash(h, (uint32_t)proj.par[i]);
+    if (PADS) {
+        for (i = 0; i < 4; i++)
+            h = hash(h, (uint32_t)knob_get(VIEW_KNOB[ui.view][i]));
+        for (i = 0; i < 16; i++)
+            h = hash(h, (uint32_t)line_chop((int)i) | (uint32_t)line_note((int)i) << 8);
+        h = hash(h, (uint32_t)en_hook_gate | (uint32_t)(plat_ms() < ui.touch_until) << 16 | (uint32_t)(ui.touched & 7) << 17 |
+                        (uint32_t)en_playing << 20 | (uint32_t)ui.view << 21);
+    }
     if (h == ui.sig[1])
         return;
     ui.sig[1] = h;
     cv_begin(240, MAIN_H, K_BG);
+    if (PADS) {
+        draw_pads();
+        cv_blit(0, MAIN_Y);
+        return;
+    }
     if (en_frozen) {                             /* the way to the next chord, top right (held: frozen) */
         cv_text(232 - text_w(&FONT_XS, "held"), 4, &FONT_XS, "held", K_FROST);
     } else {
@@ -2014,12 +2172,26 @@ static void draw_knobs(void)
         uint16_t bg = hot ? K_PANEL : K_BG, fill = hot ? K_ACC : K_PAD;
         if (k == K_NONE)
             continue;
+        knob_range(k, &lo, &hi);
+        v = knob_get(k);
+        if (PADS) {                              /* a dark cap with a pointer (red while turned); its name; its value */
+            static const int8_t PT[17][2] = {{-6, 6}, {-8, 4}, {-9, 2}, {-9, -1}, {-8, -3}, {-7, -6}, {-5, -7}, {-3, -9}, {0, -9},
+                                             {3, -9}, {5, -7}, {7, -6}, {8, -3}, {9, -1}, {9, 2}, {8, 4}, {6, 6}};
+            const int a = hi > lo ? ((v - lo) * 16 + (hi - lo) / 2) / (hi - lo) : 0;
+            int q;
+            cv_disc(cx, 23, 11, hot ? K_ACC : K_TEXT);
+            for (q = 3; q <= 9; q++)
+                cv_rect(cx + PT[a][0] * q / 9 - 1, 23 + PT[a][1] * q / 9 - 1, 2, 2, K_CREAM);
+            caps(t, KNOB_LABEL[ui.view][i], sizeof t);
+            text_c(cx, 37, &FONT_XS, t, K_DIM);
+            knob_text(k, t);
+            text_c(cx, 49, &FONT_B, t, hot ? K_ACC : K_TEXT);
+            continue;
+        }
         if (i)
             cv_rect(x, 16, 1, 46, K_LINE);
         if (hot)
             cv_round(x + 3, 11, 54, 57, 3, K_PANEL);
-        knob_range(k, &lo, &hi);
-        v = knob_get(k);
         caps(t, KNOB_LABEL[ui.view][i], sizeof t);
         text_c(cx, 12, &FONT_XS, t, hot ? K_TEXT : K_DIM);
         if (hi - lo < 6) {                       /* a switch: its positions as pips */

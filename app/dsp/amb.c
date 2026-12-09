@@ -169,7 +169,7 @@ static const char *const DRONE_DEST_NAME[4] = {"Cutoff", "Pitch", "Level", "Driv
 static const char *const SAMPLER_NAME[EN_NSAMPLER] = {"SP-1200", "S950", "MPC60", "Clean"};
 static const char *const STYLE_NAME[EN_NSTYLE] = {"Chop", "Soul", "Loose"};
 static const char *const TRIG_NAME[6] = {"Chord", "1 bar", "2 bars", "4 bars", "8 bars", "Off"};
-static const char *const THEME_NAME[EN_NTHEME] = {"Synth", "Acid", "Ice", "Ember", "Phosphor"};
+static const char *const THEME_NAME[EN_NTHEME] = {"Pads", "Synth", "Acid", "Ice", "Ember", "Phosphor"};
 /* the voice bank: what each voice can play (the sounds themselves: PAD_SOUND, DRONE_SOUND, ACID_SOUND, and
  * the kits: the old styles' drums) */
 const char *const EN_PAD_SOUND[EN_NSOUND] = {"E-Piano", "Piano", "Guitar", "Strings", "Marimba", "E-Piano", "E-Piano", "E-Piano",
@@ -546,6 +546,7 @@ volatile uint8_t en_drum_pos;
 volatile float en_drum_glow[EN_NDRUM];
 volatile uint8_t en_pat_now, en_pat_next;
 volatile uint8_t en_song_slot, en_song_bar;
+volatile uint16_t en_hook_gate;
 volatile int8_t en_acid_off[16], en_acid_oct[16];
 volatile uint16_t en_acid_slide;
 volatile uint32_t en_bars;
@@ -4647,6 +4648,7 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
     mods_step(n);
     heads_step(n);
     fx_control(n);
+    en_hook_gate = (uint16_t)hk_gate;
     if (arc_left <= n) {
         float r = frand() * 2.0f - 1.0f;
         arc_tgt = r * (0.6f + 0.4f * frand()) + (r > 0.0f ? 0.25f : -0.25f);   /* away from the middle */

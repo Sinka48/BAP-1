@@ -6,6 +6,13 @@ upright bass, a horn hook. You shape it, write your own drum, bass and chop patt
 
 Made by **s1nka**.
 
+![BAP-1 home screen](docs/img/bap1-home.png)
+
+![BAP-1 screens: boot card, home, keys, bass line, drums, song, drum sequencer, bass sequencer, chop sequencer, FX](docs/img/bap1-screens.png)
+
+*Screenshots from the simulator. Top row: boot card, home, Keys, Bass line, Drums. Bottom row: Song, drum
+sequencer, bass sequencer, chop sequencer, FX menu.*
+
 ## What it is a fork of
 
 BAP-1 is a fork of [HYP-1](https://github.com/RustyPawz/fm1-HYP1) by RedtailWorks (RustyPawz), the
@@ -40,6 +47,8 @@ start twice comes up in a safe mode the installer can reach.
 | Editing | Drum sequencer (hold SEQ), bass step sequencer (hold ARP), chop step sequencer (hold ENV) |
 | Song mode | Eight slots: Intro, Verse, Hook, Break, Drop, Outro, each with its drum pattern and length (HOME twice) |
 | Dust | Sampler character: SP-1200, S950, MPC60 or clean |
+| FX | Punch-in effects on the whole mix or on one instrument (drums, keys, bass or hook) |
+| Look | The "Pads" theme: a pad machine face with sixteen pads for the bar's steps; HYP-1's five themes are still there |
 
 ## Pages
 
