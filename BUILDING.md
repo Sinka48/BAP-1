@@ -17,7 +17,7 @@ The build makes these in `app/build/`:
 | --- | --- |
 | `hyp.bin` | the firmware app |
 | `loader/ota.bin` | the update loader (felucca-bsp's) |
-| `hyp.fwsc` | the installable package (app + loader); a release build's is `hyp-X.Y.Z.fwsc` |
+| `bap.fwsc` | the installable package (app + loader); a release build's is `bap-X.Y.Z.fwsc` |
 
 ## Prerequisites
 
@@ -38,9 +38,9 @@ As fm1-base's (`base/README.md`):
 ## Build
 
 ```
-./build.sh                    # the firmware: app/build/hyp.fwsc
+./build.sh                    # the firmware: app/build/bap.fwsc
 ./build.sh --release 1.6.0    # a release build: app/build/hyp-1.6.0.fwsc (the site publishes it as hyp1-1.6.0.fwsc)
-./build.sh --host             # the simulator: app/build/host/hyp_host
+./build.sh --host             # the simulator: app/build/host/bap_host
 ./build.sh --web              # the browser emulator: app/build/emu/ (needs emcc)
 ```
 
@@ -59,10 +59,10 @@ tests/run_tests.sh
 Runs, on the build machine: the instrument (`tests/host/amb_test.c`: Euclidean patterns, scales and chords, voice
 leading, the render's levels, drift, evolving loops, freeze); the whole app in fm1-base's simulator
 (`tests/scenarios/*.amb`), with its screenshots and audio in `app/build/scenarios/`; the browser emulator (with
-Emscripten); and fm1-base's update-path tests against `app/build/hyp.fwsc`. The platform's own tests are
+Emscripten); and fm1-base's update-path tests against `app/build/bap.fwsc`. The platform's own tests are
 fm1-base's: `base/tests/run_tests.sh`.
 
-`app/build/host/hyp_host SCRIPT OUTDIR` runs one script (the commands are at the top of
+`app/build/host/bap_host SCRIPT OUTDIR` runs one script (the commands are at the top of
 `base/host/plat_host.c`; HYP-1's own checks and commands in `app/host.c`).
 
 ## Install
@@ -70,7 +70,7 @@ fm1-base's: `base/tests/run_tests.sh`.
 From the command line (needs `pip3 install mido python-rtmidi`):
 
 ```
-python3 base/tools/fm1_install.py app/build/hyp.fwsc
+python3 base/tools/fm1_install.py app/build/bap.fwsc
 python3 base/tools/fm1_install.py --info          # identity of the connected FM-1
 ```
 
@@ -110,7 +110,7 @@ All made from the firmware itself, run in the simulator:
 
 ```
 ./build.sh --host
-app/build/host/hyp_host tools/site/shots.amb build/site_shots      # the screens
+app/build/host/bap_host tools/site/shots.amb build/site_shots      # the screens
 python3 tools/site/mockups.py                                  # docs/img: the device, screens, themes
 python3 tools/site/panda.py                                    # the red panda mark and favicon
 python3 tools/site/video.py [--vertical]                       # the tour; --seq, --voices, --links,

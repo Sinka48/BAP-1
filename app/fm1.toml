@@ -1,5 +1,6 @@
-# BAP-1's build settings (a fork of HYP-1: the build's file names stay hyp.*) (fm1-base's tools/build.py: ./build.sh)
-name = "HYP"                   # the build's files: hyp.fwsc, hyp-X.Y.Z.fwsc
+# BAP-1's build settings (a fork of HYP-1) (fm1-base's tools/build.py: ./build.sh)
+name = "BAP"                   # the build's files: bap.fwsc, bap-X.Y.Z.fwsc
+title = "BAP-1"                # the name people see (firmware.json)
 id_prefix = "FM-1_7"           # package identity: dev FM-1_700, releases FM-1_7XXYYZZ (as every HYP-1 so far)
 usb_manufacturer = "s1nka"
 usb_product = "BAP-1 FM-1"

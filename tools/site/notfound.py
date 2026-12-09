@@ -17,7 +17,7 @@ import shutil
 import sys
 from pathlib import Path
 
-PRODUCTS = [("", "hyp1", "BAP-1", "")]     # BAP-1 alone here (the file keeps HYP-1's name, hyp1-*.fwsc)
+PRODUCTS = [("", "bap1", "BAP-1", "")]
 
 PAGE = """<!doctype html>
 <html lang="en">

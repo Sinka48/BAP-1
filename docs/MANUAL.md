@@ -64,8 +64,6 @@ Holding **REC** while switching the FM-1 on enters update mode. If an install is
 **Try before installing:** the emulator runs the same code in the browser:
 <https://sinka48.github.io/BAP-1/emu/>
 
-The build's files keep HYP-1's names (`hyp.fwsc`).
-
 ---
 
 ## 3. First five minutes
