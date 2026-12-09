@@ -2094,7 +2094,7 @@ static uint32_t hs_mask = 1u;
 static float stabs_vol;
 static const uint32_t HS_RHY[8] = {
     0x00000001u,                                /* the one, every other bar */
-    0x00010001u,                                /* the one, every bar */
+    1u << 16 | 1u,                              /* the one, every bar */
     0x40000001u,                                /* the one, and a pickup into it */
     0x00000009u,                                /* the one and its echo */
     0x04000000u,                                /* the second bar's "and" of three */
