@@ -1,0 +1,32 @@
+# the bass and the chops written by hand: ARP held opens the bass's steps, ENV held the chops'. The page shows
+# the line that is playing: turning Pattern shows the new line, and nothing is yours until a step is written.
+wait 6000
+press ARP
+wait 500
+release ARP
+expect view 20
+expect par105 0
+shot bass_auto.png
+# another pattern: still the algorithm's, and the page follows it
+turn K4 5
+wait 300
+expect par105 5
+shot bass_pat5.png
+turn K4 4
+wait 300
+expect par105 9
+shot bass_pat9.png
+# a step written: the line is adopted, Pattern goes to User
+tapkey 4
+tapkey 4
+expect par105 17
+shot bass_user.png
+# the chops the same
+press ENV
+wait 500
+release ENV
+expect view 21
+expect par107 0
+tapkey 4
+turn K1 3
+expect par107 9

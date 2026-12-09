@@ -261,6 +261,9 @@ static const char *mode_name(void)
 }
 
 /* ------------------------------------------------------------ values --- */
+static int line_note(int s);
+static int line_mark(int s);
+static int line_chop(int s);
 static int knob_field(int k, int *p, int *sh, int *mask, int *hi, int *kind)   /* a knob on a packed field (amb.h) */
 {
     switch (k) {
@@ -289,6 +292,12 @@ static int knob_par(int k)                     /* a knob's parameter (the sequen
 static int knob_get(int k)
 {
     int p, sh, mask, hi, kind;
+    if (k == K_BS_NOTE)
+        return line_note(ui.step);
+    if (k == K_BS_ACC)
+        return line_mark(ui.step);
+    if (k == K_CS)
+        return line_chop(ui.step);
     if (knob_field(k, &p, &sh, &mask, &hi, &kind))
         return proj.par[p] >> sh & mask;
     p = knob_par(k);
@@ -309,7 +318,7 @@ static void knob_text(int k, char *b)
 {
     int p, sh, mask, hi, kind;
     if (knob_field(k, &p, &sh, &mask, &hi, &kind)) {
-        en_field_text(kind, proj.par[p] >> sh & mask, b);
+        en_field_text(kind, knob_get(k), b);
         return;
     }
     p = knob_par(k);
@@ -319,9 +328,14 @@ static void knob_text(int k, char *b)
         b[0] = 0;
 }
 
+static void line_adopt(int v);
 static void knob_set(int k, int v)
 {
     int lo, hi, p = knob_par(k);
+    if (k == K_BS_NOTE || k == K_BS_ACC)         /* a step written over the algorithm's line: the line is yours from here */
+        line_adopt(V_BSEQ);
+    else if (k == K_CS)
+        line_adopt(V_CSEQ);
     if (p < 0)
         return;
     knob_range(k, &lo, &hi);
@@ -567,15 +581,15 @@ static void par_put(int p, int v)               /* a parameter set, off any knob
 /* The bass and the chops written by hand, as the drums are in the sequencer: ARP held opens the bass's steps,
  * ENV held the chops'. What was playing is copied in to start from (and Pattern or Chops goes to User); a white
  * key picks a step, the same key again turns it off or on, and the knobs set the step picked. */
-static void line_open(int v)
+static void line_adopt(int v)                   /* what is playing becomes the steps written (and Pattern, or Chops, User) */
 {
     int s;
     if (v == V_BSEQ && proj.par[P_AC_PAT] != EN_AC_USER) {
         for (s = 0; s < 16; s++) {
             const int on = (int)(en_acid_gate >> s & 1u), o = en_acid_oct[s] < -1 ? -1 : en_acid_oct[s] > 1 ? 1 : en_acid_oct[s];
-            const int v = (on ? 1 + en_acid_off[s] % 7 + 7 * (o + 1) : 0) | ((int)(en_acid_acc >> s & 1u) | (int)(en_acid_slide >> s & 1u) << 1) << 5;
+            const int n = (on ? 1 + en_acid_off[s] % 7 + 7 * (o + 1) : 0) | ((int)(en_acid_acc >> s & 1u) | (int)(en_acid_slide >> s & 1u) << 1) << 5;
             const int p = P_BS + s / 2, sh = 7 * (s & 1);
-            proj.par[p] = (int16_t)((proj.par[p] & ~(127 << sh)) | v << sh);
+            proj.par[p] = (int16_t)((proj.par[p] & ~(127 << sh)) | n << sh);
         }
         for (s = 0; s < 8; s++)
             en_set(P_BS + s, proj.par[P_BS + s]);
@@ -587,10 +601,32 @@ static void line_open(int v)
             proj.par[p] = (int16_t)((proj.par[p] & ~(15 << sh)) | en_chop_step(s) << sh);
         }
         for (s = 0; s < 6; s++)
-            en_set(P_CS + s, EN_CS(proj.par, s));
+            en_set(P_CS + s, proj.par[P_CS + s]);
         par_put(P_CH_PAT, EN_CH_USER);
         edited();
     }
+}
+
+/* a step as the page shows it: the one written (User), else the one the algorithm is playing, so the page is
+ * always the line heard; turning Pattern (or Chops) shows the new line at once, and the first edit adopts it */
+static int line_note(int s)
+{
+    int o;
+    if (proj.par[P_AC_PAT] == EN_AC_USER)
+        return EN_BS_NOTE(proj.par, s);
+    if (!(en_acid_gate >> s & 1u))
+        return 0;
+    o = en_acid_oct[s] < -1 ? -1 : en_acid_oct[s] > 1 ? 1 : en_acid_oct[s];
+    return 1 + en_acid_off[s] % 7 + 7 * (o + 1);
+}
+static int line_mark(int s)
+{
+    return proj.par[P_AC_PAT] == EN_AC_USER ? EN_BS_ACC(proj.par, s) : (int)(en_acid_acc >> s & 1u) | (int)(en_acid_slide >> s & 1u) << 1;
+}
+static int line_chop(int s) { return proj.par[P_CH_PAT] == EN_CH_USER ? EN_CS(proj.par, s) : en_chop_step(s); }
+
+static void line_open(int v)
+{
     set_view(v);
 }
 
@@ -1742,7 +1778,7 @@ static void draw_line(void)
         if (cur)
             cv_rect(x - 1, 16, 14, 124, K_PANEL);
         if (bass) {
-            const int v = EN_BS_NOTE(proj.par, s), f = EN_BS_ACC(proj.par, s);
+            const int v = line_note(s), f = line_mark(s);
             cv_rect(x, 136, 12, 1, out ? K_LINE : K_DIM);
             if (v > 0) {
                 const int32_t y = 126 - (v - 1) * 5;
@@ -1753,7 +1789,7 @@ static void draw_line(void)
                     cv_rect(x, y + 7, 12, 1, K_TEXT);
             }
         } else {
-            const int v = EN_CS(proj.par, s);
+            const int v = line_chop(s);
             t[0] = v <= 0 ? '-' : v >= 9 ? 'x' : (char)('0' + v);
             t[1] = 0;
             cv_rect(x, 60, 12, 30, v > 0 && v < 9 ? (sel ? K_ACC : K_PAD) : K_BG);
@@ -1800,8 +1836,8 @@ static void draw_main(void)
     h = hash(h, en_drum_pos | (uint32_t)en_pat_now << 8 | (uint32_t)en_pat_next << 12 | (uint32_t)en_pulse_rest << 16 |
                     (uint32_t)ui.view << 20);
     if (ui.view == V_BSEQ || ui.view == V_CSEQ) {
-        for (i = 0; i < 8; i++)
-            h = hash(h, (uint32_t)proj.par[P_BS + i] | (uint32_t)proj.par[P_CS + i % 6] << 16);
+        for (i = 0; i < 16; i++)
+            h = hash(h, (uint32_t)line_note((int)i) | (uint32_t)line_mark((int)i) << 8 | (uint32_t)line_chop((int)i) << 12);
         h = hash(h, ui.step | (uint32_t)en_acid_pos << 8 | (uint32_t)en_drum_pos << 12 | (uint32_t)proj.par[P_AC_LEN] << 16 |
                         (uint32_t)en_playing << 24);
         if (h == ui.sig[1])
@@ -2020,7 +2056,7 @@ static void leds(void)
     } else if (ui.view == V_BSEQ || ui.view == V_CSEQ) {   /* the bass's or the chops' steps on the white keys, the playhead */
         const int pos = ui.view == V_BSEQ ? en_acid_pos : en_drum_pos;
         for (i = 0; i < 16; i++) {
-            const int on = ui.view == V_BSEQ ? EN_BS_NOTE(proj.par, i) > 0 : (EN_CS(proj.par, i) > 0 && EN_CS(proj.par, i) < 9);
+            const int on = ui.view == V_BSEQ ? line_note((int)i) > 0 : (line_chop((int)i) > 0 && line_chop((int)i) < 9);
             if ((uint32_t)on ^ (uint32_t)(en_playing && (int)i == pos))
                 k |= 1u << WHITE_KEY[i];
         }
