@@ -39,9 +39,9 @@
 /* --------------------------------------------------------------- pages --- */
 enum { V_TEMPO, V_PAD, V_CHORDS, V_SAMPLE, V_DRONE, V_DRENV, V_ACID, V_ACLINE, V_ACTONE, V_DRUMS, V_KIT, V_DDRIFT, V_DMIX,
        V_SPACE, V_GLOBAL,
-       V_DUST, NDIAL, V_SEQ = NDIAL, NVIEWS };
+       V_DUST, V_FEEL, NDIAL, V_SEQ = NDIAL, NVIEWS };
 static const char *const VIEW_NAME[NVIEWS] = {"Tempo", "Keys", "Chords", "Sample", "Hook", "Hook env", "Bass", "Bass line",
-                                              "Bass tone", "Drums", "Kit", "Drum drift", "Drum mix", "Space", "Global", "Dust", "Sequencer"};
+                                              "Bass tone", "Drums", "Kit", "Drum drift", "Drum mix", "Space", "Global", "Dust", "Feel", "Sequencer"};
 /* the knobs of each page: a parameter, or one of these (the sequencer's: the lane's) */
 enum { K_LVL = 200, K_TUNE, K_DEC, K_NONE };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
@@ -53,7 +53,7 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_HK_PAT, P_DE_DEC, P_DE_AMT, P_HK_ANS},      /* the hook's lick, its envelope, the other instrument's answer */
     {P_ACID, P_AC_WAVE, P_AC_CUT, P_AC_DEC},
     {P_AC_DENS, P_AC_LEN, P_AC_RANGE, P_AC_PAT},
-    {P_AC_SUB, P_AC_SLIDE, P_AC_ACC, P_AC_MUT},
+    {P_AC_SUB, P_AC_SLIDE, P_AC_LATE, P_AC_ACC},
     {P_PULSE, P_DRIVE, P_SWING, P_PATTERN},
     {P_KIT_KICK, P_KIT_SNARE, P_KIT_HAT, P_KIT_PERC},
     {P_DD_CHANGE, P_DD_EVERY, P_DD_POOL, P_DD_MUTATE},
@@ -61,6 +61,7 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_ECHO, P_ETIME, P_REVERB, P_SIZE},
     {P_ROOT, P_THEME, P_TUNE, P_MIDI},
     {P_LOFI, P_GLUE, P_WOBBLE, P_LOOSE},           /* the sampler, the tape, the record's wow, the hands */
+    {P_PRODUCER, P_SW_HAT, P_LOOSE, P_PUSH},       /* the feel: a producer's habits; the hats' swing, the lag, the push */
     {K_LVL, K_TUNE, K_DEC, P_PATTERN},
 };
 static const char *const KNOB_LABEL[NVIEWS][4] = {
@@ -72,7 +73,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Lick", "Decay", "Amount", "Answer"},
     {"Level", "Sound", "Cutoff", "Decay"},
     {"Density", "Length", "Range", "Pattern"},
-    {"Sub", "Slide", "Accent", "Mutate"},
+    {"Sub", "Slide", "Late", "Accent"},
     {"Level", "Drive", "Swing", "Pattern"},
     {"Kick", "Snare", "Hats", "Perc"},
     {"Change", "Every", "Pool", "Mutate"},
@@ -80,13 +81,14 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Echo", "Echo time", "Reverb", "Size"},
     {"Root", "Theme", "Tune", "MIDI out"},
     {"Sampler", "Glue", "Wobble", "Loose"},
+    {"Producer", "Hat swing", "Loose", "Push"},
     {"Level", "Tune", "Decay", "Pattern"},
 };
 /* the buttons that lead to pages: each to a group, pressed again the next page in it */
 static const struct {
     uint8_t btn, first, n;
 } GROUP[] = {
-    {B_HOME, V_TEMPO, 1}, {B_ENV, V_PAD, 3}, {B_LFO, V_DRONE, 2}, {B_ARP, V_ACID, 3}, {B_SEQ, V_DRUMS, 4}, {B_GLO, V_GLOBAL, 2},
+    {B_HOME, V_TEMPO, 1}, {B_ENV, V_PAD, 3}, {B_LFO, V_DRONE, 2}, {B_ARP, V_ACID, 3}, {B_SEQ, V_DRUMS, 4}, {B_GLO, V_GLOBAL, 3},
 };
 #define NGROUP (int)(sizeof GROUP / sizeof GROUP[0])
 
@@ -289,6 +291,25 @@ static void knob_set(int k, int v)
         return;
     proj.par[p] = (int16_t)v;
     en_set(p, v);
+    if (p == P_PRODUCER && v > 0) {              /* a producer: his habits, set on the other pages' knobs */
+        static const int16_t PRO[5][24] = {
+            /* Dilla: straight hats, the snare rushed, the bass well behind, a played sine bass, chords pushed */
+            {P_STYLE, 2, P_SWING, 30, P_SW_HAT, 0, P_LOOSE, 90, P_AC_LATE, 70, P_PUSH, 1, P_AC_WAVE, 2, P_LOFI, 2, P_SLOW, 3, P_CH_REV, 10, P_CH_OCT, 10, -1, 0},
+            /* Premier: stabs re-struck, tight, an MPC60 */
+            {P_STYLE, 0, P_SWING, 36, P_SW_HAT, 36, P_LOOSE, 20, P_AC_LATE, 0, P_PUSH, 0, P_AC_WAVE, 0, P_LOFI, 2, P_SLOW, 4, P_CH_REV, 0, P_CH_OCT, 0, -1, 0},
+            /* Pete Rock: the loop, horns, the bass filtered off the record, an SP-1200, hats straight */
+            {P_STYLE, 1, P_SWING, 56, P_SW_HAT, 0, P_LOOSE, 15, P_AC_LATE, 0, P_PUSH, 0, P_AC_WAVE, 1, P_LOFI, 0, P_SLOW, 5, P_DR_INST, 0, P_STABS, 50, -1, 0},
+            /* RZA: slowed far, off pitch, a piano, loose */
+            {P_STYLE, 2, P_SWING, 20, P_SW_HAT, 20, P_LOOSE, 60, P_AC_LATE, 30, P_PUSH, 0, P_AC_WAVE, 2, P_LOFI, 1, P_SLOW, 7, P_PADTONE, 1, P_WOBBLE, 45, -1, 0},
+            /* Madlib: the loop barely touched, dusty */
+            {P_STYLE, 1, P_SWING, 40, P_SW_HAT, 40, P_LOOSE, 50, P_AC_LATE, 20, P_PUSH, 0, P_AC_WAVE, 1, P_LOFI, 0, P_SLOW, 5, P_CH_REV, 0, P_CH_OCT, 0, -1, 0},
+        };
+        const int16_t *q = PRO[(v - 1) % 5];
+        for (; q[0] >= 0; q += 2) {
+            proj.par[q[0]] = q[1];
+            en_set(q[0], q[1]);
+        }
+    }
     if (en_par_global(p))
         project_globals();                       /* the player's: stored at once */
     else
@@ -1482,7 +1503,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
         cpu[j++] = '%', cpu[j++] = ' ', cpu[j++] = ' ', cpu[j++] = 'X', cpu[j++] = 'R', cpu[j++] = 'U', cpu[j++] = 'N', cpu[j++] = 'S',
         cpu[j++] = ' ';
         itoa_u(x > 9999u ? 9999u : x, cpu + j);
-        L("GLOBAL; AGAIN: DUST");
+        L("GLOBAL; AGAIN: DUST, FEEL");
         L("ROOT, THEME, TUNE, MIDI OUT");
         L("+ SEL: REMOTE (BROWSER)");
         L(cpu);

@@ -109,6 +109,10 @@ enum {
     P_AC_SUB,                                             /* the sine under the bass */
     P_DB_PUNCH, P_KK_SUB, P_SN_CLAP, P_HAT_FILL,          /* the drums' mix: the group's squeeze, the kick's sub, the clap
                                                            * on the snare, the hats' open strokes and doubles */
+    P_PRODUCER,                                           /* a producer's habits set at once (the page sets the others) */
+    P_SW_HAT,                                             /* the hats' own swing (the kick's and snare's: P_SWING) */
+    P_PUSH,                                               /* the bar's second chord a sixteenth early */
+    P_AC_LATE,                                            /* the bass behind the beat, up to half a step */
     P_NPARAMS
 };
 #define P_LANE_LVL(l) (P_LANE + 3 * (l))
