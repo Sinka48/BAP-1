@@ -66,7 +66,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     [P_LOFI] = {"Sampler", 0, EN_NSAMPLER - 1, 0},      [P_GLUE] = {"Glue", 0, 100, 45},       [P_WOBBLE] = {"Wobble", 0, 100, 30},
     [P_LOOSE] = {"Loose", 0, 100, 25},      [P_STABS] = {"Stabs", 0, 100, 0},
     [P_SLOW] = {"Slowed", 0, 7, 4},       [P_CUTS] = {"-", 0, 0, 0},
-    [P_AC_PAT] = {"Pattern", 0, 16, 0},     [P_HK_PAT] = {"Lick", 0, 12, 0},       [P_CH_PAT] = {"Chops", 0, 8, 0},
+    [P_AC_PAT] = {"Pattern", 0, EN_AC_USER, 0},     [P_HK_PAT] = {"Lick", 0, 12, 0},       [P_CH_PAT] = {"Chops", 0, EN_CH_USER, 0},
     [P_PROG] = {"Loop", 0, 14, 0},          [P_CH_REV] = {"Reverse", 0, 100, 15},  [P_CH_OCT] = {"Octave", 0, 100, 12},
     [P_CH_TREM] = {"Tremolo", 0, 100, 50},  [P_HK_ANS] = {"Answer", 0, 1, 1},      [P_AUTOFX] = {"-", 0, 0, 0},
     [P_AC_SUB] = {"Sub", 0, 100, 50},       [P_DB_PUNCH] = {"Punch", 0, 100, 60},  [P_KK_SUB] = {"Kick sub", 0, 100, 60},
@@ -75,7 +75,11 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     [P_AC_LATE] = {"Late", 0, 100, 0},      [P_SONG] = {"Song", 0, 1, 0},
     [P_KK_SKIP] = {"Skip one", 0, 1, 0},    [P_SHAKER] = {"Shaker", 0, 100, 0},    [P_CH_ALT] = {"Alt pitch", 0, 4, 0},
     [P_AC_BARS] = {"Bass loop", 0, 2, 0},
-#define SG(i, t, pt, l) [P_SG_TYPE(i)] = {"Section", 0, 6, t}, [P_SG_PAT(i)] = {"Pattern", 0, EN_NPAT - 1, pt}, [P_SG_LEN(i)] = {"Bars", 0, 3, l}
+#define BS(i) [P_BS + (i)] = {"Steps", 0, 16383, 0}
+    BS(0), BS(1), BS(2), BS(3), BS(4), BS(5), BS(6), BS(7),
+#define CS(i) [P_CS + (i)] = {"Chops", 0, 4095, 0}
+    CS(0), CS(1), CS(2), CS(3), CS(4), CS(5),
+#define SG(i, t, pt, l) [P_SG + (i)] = {"Slot", 0, 255, (t) | (pt) << 3 | (l) << 6}
     SG(0, 1, 0, 2), SG(1, 2, 1, 3), SG(2, 3, 1, 3), SG(3, 2, 2, 3), SG(4, 3, 1, 3), SG(5, 4, 0, 2), SG(6, 3, 3, 3), SG(7, 6, 0, 2),   /* a song
                                                  * to start from: in, verse, hook, verse, hook, break, hook, out */
 };
@@ -224,20 +228,37 @@ static void secs_text(float s, char *b)          /* "0.25s", "2.4s", "12s" */
 
 static float drift_secs(int v) { return 20.0f * fm_exp2f((float)v * 0.039069f); }   /* 20 s .. 5 min */
 
+void en_field_text(int kind, int v, char *b)
+{
+    static const char *const SEC[7] = {"-", "Intro", "Verse", "Hook", "Break", "Drop", "Outro"};
+    static const char *const BARS[4] = {"1", "2", "4", "8"};
+    static const char *const MARK[4] = {"-", "Acc", "Slide", "Both"};
+    const char *s = 0;
+    switch (kind) {
+    case 0: s = SEC[(unsigned)v < 7u ? v : 0]; break;
+    case 1: b[0] = (char)('1' + (v & 7)), b[1] = 0; return;
+    case 2: s = BARS[v & 3]; break;
+    case 3:                                      /* the chord's degree (L, H: the octave under, over) */
+        if (v <= 0) {
+            b[0] = '-', b[1] = 0;
+        } else {
+            const int o = (v - 1) / 7;
+            if (o != 1)
+                *b++ = o ? 'H' : 'L';
+            b[0] = (char)('1' + (v - 1) % 7), b[1] = 0;
+        }
+        return;
+    case 4: s = MARK[v & 3]; break;
+    default: b[0] = v <= 0 ? '-' : v >= 9 ? 'x' : (char)('0' + v), b[1] = 0; return;
+    }
+    while ((*b++ = *s++) != 0) {
+    }
+}
+
 void en_param_text(int i, int v, char *b)
 {
     static const char *const ONOFF[2] = {"Off", "On"};
     const char *s = 0;
-    if (i >= P_SG && i <= P_SG_LAST) {           /* a song's slot */
-        static const char *const SEC[7] = {"-", "Intro", "Verse", "Hook", "Break", "Drop", "Outro"};
-        static const char *const NUM[8] = {"1", "2", "3", "4", "5", "6", "7", "8"};
-        static const char *const BARS[4] = {"1", "2", "4", "8"};
-        const int k = (i - P_SG) % 3;
-        s = k == 0 ? SEC[(unsigned)v < 7u ? v : 0] : k == 1 ? NUM[v & 7] : BARS[v & 3];
-        while ((*b++ = *s++) != 0) {
-        }
-        return;
-    }
     switch (i) {
     case P_ETIME: s = ETIME_NAME[(unsigned)v < 6u ? v : 0]; break;
     case P_MIDI: s = ONOFF[v ? 1 : 0]; break;
@@ -252,7 +273,7 @@ void en_param_text(int i, int v, char *b)
     case P_DL_DEST: s = DRONE_DEST_NAME[v & 3]; break;
     case P_LOFI: s = SAMPLER_NAME[(unsigned)v < EN_NSAMPLER ? v : 0]; break;
     case P_SLOW: if (!v) s = "Off"; break;
-    case P_AC_PAT: case P_HK_PAT: case P_CH_PAT: case P_PROG: if (!v) s = "Auto"; break;
+    case P_AC_PAT: case P_HK_PAT: case P_CH_PAT: case P_PROG: if (!v) s = "Auto"; else if ((i == P_AC_PAT && v == EN_AC_USER) || (i == P_CH_PAT && v == EN_CH_USER)) s = "User"; break;
     case P_HK_ANS: case P_PUSH: case P_SONG: case P_KK_SKIP: s = v ? "On" : "Off"; break;
     case P_CH_ALT: { static const char *const N[5] = {"Off", "-5", "-4", "-3", "+1"}; s = N[(unsigned)v < 5u ? v : 0]; break; }
     case P_AC_BARS: { static const char *const N[3] = {"1 bar", "3 bars", "7 bars"}; s = N[(unsigned)v < 3u ? v : 0]; break; }
@@ -524,6 +545,8 @@ volatile uint8_t en_drum_pos;
 volatile float en_drum_glow[EN_NDRUM];
 volatile uint8_t en_pat_now, en_pat_next;
 volatile uint8_t en_song_slot, en_song_bar;
+volatile int8_t en_acid_off[16], en_acid_oct[16];
+volatile uint16_t en_acid_slide;
 volatile uint32_t en_bars;
 volatile float en_arc;
 volatile uint8_t en_pulse_rest;
@@ -1313,6 +1336,12 @@ static void ac_roll(int st)                     /* a step made anew */
 
 static void ac_publish(void)
 {
+    int k;
+    for (k = 0; k < 16; k++) {
+        en_acid_off[k] = ac_off[k];
+        en_acid_oct[k] = ac_oct[k];
+    }
+    en_acid_slide = ac_slide;
     en_acid_gate = ac_gate;
     en_acid_acc = ac_accent;
     en_acid_len = (uint8_t)par[P_AC_LEN];
@@ -1322,6 +1351,24 @@ static void ac_regrow(void)                     /* (PATTERN 1..8: that line, the
 {
     int st;
     const uint32_t keep = rng;
+    if (par[P_AC_PAT] == EN_AC_USER) {           /* written by hand: the steps as they are set */
+        ac_gate = ac_accent = ac_slide = 0;
+        for (st = 0; st < EN_NSTEP; st++) {
+            const int v = EN_BS_NOTE(par, st), f = EN_BS_ACC(par, st);
+            const uint16_t m = (uint16_t)(1u << st);
+            if (v > 0) {
+                ac_gate |= m;
+                ac_off[st] = (int8_t)((v - 1) % 7 < nsteps ? (v - 1) % 7 : nsteps - 1);
+                ac_oct[st] = (int8_t)((v - 1) / 7 - 1);
+            }
+            if (f & 1)
+                ac_accent |= m;
+            if (f & 2)
+                ac_slide |= m;
+        }
+        ac_publish();
+        return;
+    }
     if (par[P_AC_PAT] > 0)
         rng = 0x9E3779B9u * (uint32_t)par[P_AC_PAT] + 0x2545F491u;
     for (st = 0; st < EN_NSTEP; st++)
@@ -1347,10 +1394,10 @@ static void acid_step(void)                     /* a sixteenth of the acid line 
 {
     int st = ac_pos, len = par[P_AC_LEN], prev = (st + len - 1) % len;
     uint16_t m = (uint16_t)(1u << st);
-    const int fill = !line_quiet && len == 16 && st >= 14 && !(bars & 3u);   /* every fourth bar: two notes up into the one */
+    const int fill = !line_quiet && len == 16 && st >= 14 && !(bars & 3u) && par[P_AC_PAT] != EN_AC_USER;   /* every fourth bar: two notes up into the one */
     const int8_t so = ac_off[st], sc = ac_oct[st];
     const uint32_t nb = par[P_AC_BARS] == 1 ? 3u : par[P_AC_BARS] == 2 ? 7u : 1u;
-    const int var = nb > 1u && (bars - 1u) % nb == nb - 1u;   /* BASS LOOP 3 or 7: its last bar moved over two steps, the one left out */
+    const int var = nb > 1u && (bars - 1u) % nb == nb - 1u && par[P_AC_PAT] != EN_AC_USER;   /* BASS LOOP 3 or 7: its last bar moved over two steps, the one left out */
     en_acid_pos = (uint8_t)st;
     if (fill) {
         ac_off[st] = (int8_t)(st == 14 ? 4 : chord_nt > 3 ? 6 : 4);
@@ -1466,7 +1513,7 @@ static void dd_mutate(int p)
 static void dd_bar(void)                        /* at each bar line, before the new pattern is taken */
 {
     int len = dd_len();
-    if (!par[P_DD_CHANGE] && !par[P_DD_MUTATE]) {
+    if ((!par[P_DD_CHANGE] && !par[P_DD_MUTATE]) || par[P_SONG]) {   /* (a song picks its own patterns) */
         dd_in = en_dd_left = -1;
         dd_fill = 0;
         dd_bars = 0;
@@ -1900,6 +1947,13 @@ static void chop_fire(int k, float vel)
 
 static void chop_cut(void) { chv[0].gt = chv[1].gt = 0.0f; }
 
+int en_chop_step(int st)                        /* (the page's: to start a pattern by hand from the one playing) */
+{
+    const int sty = par[P_STYLE] < EN_NSTYLE ? par[P_STYLE] : 0;
+    const int c = CHOP_PAT[sty][(par[P_CH_PAT] > 0 && par[P_CH_PAT] < EN_CH_USER ? par[P_CH_PAT] - 1 : chop_pat[0]) & 7u][st & 15];
+    return c == CC ? 0 : c == XX ? 9 : c + 1;
+}
+
 static void stab_fire(float vel, int inv)       /* the keys' chop: the chord struck, all four voices (inv: one of
                                                  * them an octave off, another inversion, as another slice of the record) */
 {
@@ -2105,20 +2159,20 @@ static int song_bar_line(uint32_t b)            /* SONG: the arrangement as writ
     if (sg_bar >= sg_len) {                      /* the next slot that holds anything */
         for (i = 0; i < EN_NSLOT; i++) {
             sg_slot = (sg_slot + 1) % EN_NSLOT;
-            if (par[P_SG_TYPE(sg_slot)] != SG_NONE)
+            if (EN_SG_TYPE(par, sg_slot) != SG_NONE)
                 break;
         }
         if (i == EN_NSLOT)
             return 0;                           /* an empty song: Motion's arrangement */
         sg_bar = 0;
-        sg_type = par[P_SG_TYPE(sg_slot)];
-        sg_len = BARS[par[P_SG_LEN(sg_slot)] & 3];
-        pat_next = par[P_SG_PAT(sg_slot)] % EN_NPAT;
+        sg_type = EN_SG_TYPE(par, sg_slot);
+        sg_len = BARS[EN_SG_LEN(par, sg_slot) & 3];
+        pat_next = EN_SG_PAT(par, sg_slot) % EN_NPAT;
         en_pat_next = (uint8_t)pat_next;
     }
     for (i = 1, next = sg_type; i <= EN_NSLOT; i++)
-        if (par[P_SG_TYPE((sg_slot + i) % EN_NSLOT)] != SG_NONE) {
-            next = par[P_SG_TYPE((sg_slot + i) % EN_NSLOT)];
+        if (EN_SG_TYPE(par, (sg_slot + i) % EN_NSLOT) != SG_NONE) {
+            next = EN_SG_TYPE(par, (sg_slot + i) % EN_NSLOT);
             break;
         }
     arr_intro = (uint8_t)(sg_type == SG_INTRO || sg_type == SG_OUTRO);
@@ -2361,15 +2415,17 @@ static void tick(void)
         chord_to(prog[1]);                      /* the record's second chord: beat three */
     if (rec_on() && en_playing) {               /* the chops off the record: the style's pattern; with Evolve, now and
                                                  * then one more, another slice, a stutter */
-        int c = CHOP_PAT[style < EN_NSTYLE ? style : 0][(par[P_CH_PAT] > 0 ? par[P_CH_PAT] - 1 : chop_pat[(bars - 1u) & 1u]) & 7u][st];
-        if (par[P_PUSH]) {                      /* PUSH: the second half's first slice a sixteenth early, with its chord */
+        const int user = par[P_CH_PAT] == EN_CH_USER;
+        int c = user ? (EN_CS(par, st) <= 0 ? CC : EN_CS(par, st) >= 9 ? XX : EN_CS(par, st) - 1)
+                     : CHOP_PAT[style < EN_NSTYLE ? style : 0][(par[P_CH_PAT] > 0 ? par[P_CH_PAT] - 1 : chop_pat[(bars - 1u) & 1u]) & 7u][st];
+        if (par[P_PUSH] && !user) {             /* PUSH: the second half's first slice a sixteenth early, with its chord */
             const int8_t *pt = CHOP_PAT[style < EN_NSTYLE ? style : 0][(par[P_CH_PAT] > 0 ? par[P_CH_PAT] - 1 : chop_pat[(bars - 1u) & 1u]) & 7u];
             if (st == 7 && pt[8] >= 0)
                 c = pt[8];
             else if (st == 8 && pt[8] >= 0)
                 c = CC;
         }
-        if (c == CC && (st == 6 || st == 14) && frand() < 0.1f * evolve)
+        if (!user && c == CC && (st == 6 || st == 14) && frand() < 0.1f * evolve)
             c = st & 8;
         if (c != XX && (st == 6 || st == 14) && frand() < (float)par[P_CH_REV] * 0.008f)
             c = ((st & 8) >> 1 | 3) | 8;        /* the half's last slice backwards, into the next */
@@ -2378,7 +2434,7 @@ static void tick(void)
         } else if (c >= 0) {
             const float sv = (st & 7) == 0 ? 1.0f : 0.85f;
             const int32_t w = sw + (int32_t)lz;
-            if (style == ST_CHOP && (st & 7) && frand() < 0.2f * evolve)
+            if (!user && style == ST_CHOP && (st & 7) && frand() < 0.2f * evolve)
                 c = (c & 4) | irand(4);
             if ((st & 7) && frand() < (float)par[P_CH_OCT] * 0.004f)
                 c |= 16;                        /* an octave up */
@@ -2702,6 +2758,11 @@ static void apply(int p, int v)
             lane_dec[l] = (float)v * 0.01f;
         return;
     }
+    if (p >= P_BS && p <= P_BS_LAST) {           /* a step of the bass written: heard at once */
+        if (par[P_AC_PAT] == EN_AC_USER && nsteps)
+            ac_regrow();
+        return;
+    }
     switch (p) {
     case P_PAD: pad_vol = (float)(v * v) * 0.0001f; break;
     case P_ACID: acid_vol = (float)(v * v) * 0.0001f; break;
@@ -2742,6 +2803,7 @@ static void apply(int p, int v)
         if (nsteps)
             hk_grow();
         break;
+
     case P_PROG: change_pending = 1; break;      /* the loop chosen: from the next bar */
     case P_SONG: song_bar = 0; break;            /* the song, from its first slot at the next bar */
     case P_DRIVE: drive_k = 1.0f + 0.04f * (float)v; break;

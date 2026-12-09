@@ -513,9 +513,9 @@ int main(void)
         en_init();
         for (i = 0; i < P_NPARAMS; i++)
             en_set(i, en_param_info(i)->def);
-        en_set(P_SG_TYPE(1), 0);                 /* slot 2 emptied */
-        en_set(P_SG_LEN(0), 0);                  /* the intro: one bar */
-        en_set(P_SG_LEN(2), 1);                  /* the hook: two */
+        en_set(P_SG + 1, 0);                     /* slot 2 emptied */
+        en_set(P_SG + 0, 1);                     /* the intro: one bar, pattern 1 */
+        en_set(P_SG + 2, 3 | 1 << 3 | 1 << 6);   /* the hook: two, pattern 2 */
         en_set(P_SONG, 1);
         en_play(1);
         bad = 0;
@@ -525,7 +525,7 @@ int main(void)
                 last = en_song_slot;
                 seen |= 1 << last;
             }
-            if (q > 2 && en_pat_now != en_param_info(P_SG_PAT(en_song_slot))->def && en_pat_next != en_pat_now)
+            if (q > 2 && en_pat_now != (en_song_slot == 0 ? 0 : en_song_slot == 2 ? 1 : 2) && en_pat_next == en_pat_now)
                 patok = 0;
         }
         CHECK(!bad, "the song: NaN");

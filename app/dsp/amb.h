@@ -118,8 +118,13 @@ enum {
     P_CH_ALT,                                             /* every fourth bar's chops at another pitch (0: no; -5, -4, -3, +1) */
     P_AC_BARS,                                            /* the bass's phrase: 1 bar, or 3 or 7 (its last bar another way) */
     P_SONG,                                               /* the song: the arrangement is the eight slots below (0: Motion's own) */
-    P_SG, P_SG_LAST = P_SG + 3 * 8 - 1,                   /* a slot: its section (0 none, Intro, Verse, Hook, Break, Drop,
+    P_SG, P_SG_LAST = P_SG + 8 - 1,                             /* a slot: its section (0 none, Intro, Verse, Hook, Break, Drop,
                                                            * Outro), its drum pattern, its length (1, 2, 4, 8 bars) */
+    P_BS, P_BS_LAST = P_BS + 8 - 1,                       /* the bass written by hand (Pattern: User): a step's note (0 a rest;
+                                                           * 1..21: the chord's degree 1..7 in three octaves) and its mark
+                                                           * (1 accent, 2 slide, 3 both) */
+    P_CS, P_CS_LAST = P_CS + 6 - 1,                       /* the chops written by hand (Chops: User): a step's slice (1..8),
+                                                           * 0 the sound left to run, 9 a cut */
     P_NPARAMS
 };
 #define P_LANE_LVL(l) (P_LANE + 3 * (l))
@@ -198,10 +203,21 @@ extern volatile uint8_t en_held;              /* keys held playing the voices (e
 extern volatile uint8_t en_drum_pos;           /* the step playing (0..15) */
 extern volatile float en_drum_glow[EN_NDRUM];
 extern volatile uint8_t en_pat_now, en_pat_next;
+/* these three are packed, to fit ten pieces in the store: a slot is section | pattern << 3 | length << 6; two of the
+ * bass's steps a parameter, seven bits each (note | mark << 5); three of the chops' steps a parameter, four bits each */
+#define EN_SG_TYPE(par, i) ((par)[P_SG + (i)] & 7)
+#define EN_SG_PAT(par, i) ((par)[P_SG + (i)] >> 3 & 7)
+#define EN_SG_LEN(par, i) ((par)[P_SG + (i)] >> 6 & 3)
+#define EN_BS_NOTE(par, s) ((par)[P_BS + (s) / 2] >> (7 * ((s) & 1)) & 31)
+#define EN_BS_ACC(par, s) ((par)[P_BS + (s) / 2] >> (7 * ((s) & 1) + 5) & 3)
+#define EN_CS(par, s) ((par)[P_CS + (s) / 3] >> (4 * ((s) % 3)) & 15)
+void en_field_text(int kind, int v, char *b);   /* a field's value as text: 0 section, 1 pattern, 2 bars, 3 note, 4 mark, 5 slice */
+#define EN_AC_USER 17
+#define EN_CH_USER 9
+extern volatile int8_t en_acid_off[16], en_acid_oct[16];   /* the bass line as it is: a step's degree and octave */
+extern volatile uint16_t en_acid_slide;
+int en_chop_step(int st);                      /* the chops as they are: step st's slice + 1, 0 (runs on) or 9 (cut) */
 #define EN_NSLOT 8
-#define P_SG_TYPE(i) (P_SG + 3 * (i))
-#define P_SG_PAT(i) (P_SG + 3 * (i) + 1)
-#define P_SG_LEN(i) (P_SG + 3 * (i) + 2)
 extern volatile uint8_t en_song_slot, en_song_bar;   /* the slot playing, the bar of it */
 extern volatile int8_t en_dd_left;             /* drum drift: bars to the change (1: the fill bar), -1 none */
 extern volatile uint32_t en_dd_changes, en_dd_mutations;   /* changes made and mutations since start */      /* the pattern playing; the one waiting for the bar */
