@@ -1,8 +1,8 @@
-# HYP-1's build settings (fm1-base's tools/build.py: ./build.sh)
+# BAP-1's build settings (a fork of HYP-1: the build's file names stay hyp.*) (fm1-base's tools/build.py: ./build.sh)
 name = "HYP"                   # the build's files: hyp.fwsc, hyp-X.Y.Z.fwsc
 id_prefix = "FM-1_7"           # package identity: dev FM-1_700, releases FM-1_7XXYYZZ (as every HYP-1 so far)
-usb_manufacturer = "RedtailWorks"
-usb_product = "HYP-1 FM-1"
+usb_manufacturer = "s1nka"
+usb_product = "BAP-1 FM-1"
 ble = false                    # HYP-1 doesn't use the radio
 usb_audio_in = true            # the music recordable over USB
 usb_audio_out = false
@@ -10,15 +10,15 @@ words = "words.tsv"
 include = ["dsp"]
 o2 = ["dsp/amb.c"]             # the engine, at -O2
 # the site
-tagline = "A generative techno machine for the FM-1"
-repo = "https://github.com/RustyPawz/fm1-HYP1"
+tagline = "A boom bap beat machine for the FM-1"
+repo = "https://github.com/Sinka48/fm1-HYP1"
 licence = "GPL-3.0-only"
-credits = "A RedtailWorks fork of AMB-1 by Charles Vestal, built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments)."
+credits = "BAP-1 by s1nka: a fork of HYP-1 by RedtailWorks (RustyPawz), itself a fork of AMB-1 by Charles Vestal, built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments)."
 
 # firmware.json, for firmware hubs (fm1-base docs/FIRMWARE-JSON.md)
-author = "RedtailWorks"
-description = "HYP-1 turns the M-VAVE FM-1 into a hypnotic techno and acid machine. It plays from the moment it's switched on: a breathing pad, a deep drone, a generative 303 line and grain, over drums you sequence."
+author = "s1nka"
+description = "BAP-1 turns the M-VAVE FM-1 into a boom bap beat machine. It plays from the moment it's switched on: chopped keys, a bass line, a horn hook and dusty drums, twenty pieces to start from, with step editing and a song mode."
 tags = ["groovebox", "generative", "sequencer"]
-install = "https://rustypawz.github.io/fm1-HYP1/install/"
-site = "https://rustypawz.github.io/fm1-HYP1/hyp/"
-screenshot = "docs/img/hyp-screen-home.png"
+install = "https://sinka48.github.io/fm1-HYP1/install/"
+site = "https://sinka48.github.io/fm1-HYP1/hyp/"
+screenshot = "docs/img/bap1-home.png"

@@ -249,7 +249,7 @@ const char *en_chord_name(const int *pcs, int n, char *buf);   /* "Em7", "Dsus4"
 
 /* the pieces: recipes for everything but Tune, MIDI out and Theme (the player's), and six drum patterns
  * each. Named by number, 01 .. 10. */
-#define EN_NPIECES 10
+#define EN_NPIECES 20
 const char *en_piece_name(int i);
 void en_piece(int i, int16_t *par, uint16_t *pool);
 void en_piece_pats(int i, uint16_t pats[EN_NPAT][EN_NLANE]);   /* its factory drum patterns */

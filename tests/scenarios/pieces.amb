@@ -45,10 +45,10 @@ expect piece 1
 expect pats0_0 0x0401
 turn PRESET -1
 expect lane0 0x0485
-# ten of them, round and round: 10 is next to 01
+# twenty of them, round and round: 20 is next to 01
 turn PRESET -1
-expect piece 9
-expect par5 80
+expect piece 19
+expect par5 82
 turn PRESET 1
 expect piece 0
 expect par0 60

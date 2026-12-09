@@ -90,6 +90,86 @@ PIECES = [
     ("sway", "x..x......x.....", "....x.......x...", _, "x.x.x.xxx.x.x.x.", _, "..............x."),
     ("last train", _, "....x.......x...", _, "..x...x...x...x.", _, _),
   ]),
+  ("11", "woodshed: rims and woodblocks, dry and quick", [
+    ("sticks", _, _, _, "x...x...x...x...", _, "..x...x...x...x."),
+    ("rim walk", "x.....x...x.....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, "..x......x......"),
+    ("two step", "x.....x..xx.....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, "..x......x....x."),
+    ("busy", "x..x..x...x..x..", "....x..x....x...", _, "xxx.x.xxx.x.x.x.", "..............x.", "..x......x......"),
+    ("stop", "x.....x.........", "....x.......x.x.", "............x...", "x.x.x.x.x.......", _, "..........x.x.x."),
+    ("wood", _, "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, "x..x..x..x..x..."),
+  ]),
+  ("12", "velvet: slow soul, sixteenth hats", [
+    ("strings in", _, _, _, "x...x...x...x...", _, _),
+    ("slow soul", "x.......x.x.....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, _),
+    ("sixteen", "x.......x.x.....", "....x.......x...", _, "xxxxxxxxxxxxxxxx", _, _),
+    ("heartbeat", "x..x....x.x.....", "....x..x....x...", _, "xxxxxxxxxxxxxxxx", "......x.......x.", _),
+    ("lift", "x.......x.x...x.", "....x.......x...", "....x.......x...", "x.x.x.x.x.x.x.x.", "..x...x...x...x.", _),
+    ("just claps", _, _, "....x.......x...", "x.x.x.x.x.x.x.x.", _, "........x......."),
+  ]),
+  ("13", "head nod: hard and square", [
+    ("stab", "x...............", _, _, _, "x...............", _),
+    ("hard", "x.x.......x.....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, _),
+    ("harder", "x.x....x..x.....", "....x.......x...", "....x.......x...", "x.x.x.x.x.x.x.x.", _, "......x.......x."),
+    ("stomp", "x.x...x...x.x...", "....x.......x..x", "....x.......x...", "x.x.x.x.x.x.x.x.", "..x...........x.", _),
+    ("roll", "x.x.......x.....", "....x.......xxxx", _, "x.x.x.x.x.x.x...", _, _),
+    ("hats off", "x.x....x..x.....", "....x.......x...", _, _, _, "..x...x...x...x."),
+  ]),
+  ("14", "drunk: kicks where they should not be", [
+    ("lean in", "x..........x....", _, _, "x.x.x.x.x.x.x.x.", _, _),
+    ("lean", "x..x.......x....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, _),
+    ("stumble", "x..x.....x.x....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, ".......x........"),
+    ("fall", "x..x...x...x..x.", "....x....x..x...", _, "x.x.x.xxx.x.x.x.", _, ".......x.......x"),
+    ("catch", "x.........xx....", "....x.......x...", "....x...........", "x.x.x.x.x.x.x.x.", "..........x.....", _),
+    ("no hats", "x..x.......x....", "....x.......x...", _, _, _, "x.x.x.x.x.x.x.x."),
+  ]),
+  ("15", "chamber: a boom, a crack, a lot of room", [
+    ("dark", "x...............", _, _, _, _, "........x......."),
+    ("chamber", "x.........x.....", "....x.......x...", _, "x...x...x...x...", _, _),
+    ("thirty six", "x......x..x.....", "....x.......x...", _, "x...x...x...x...", _, "..............x."),
+    ("swords", "x......x.xx.....", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, "......x.......x."),
+    ("stagger", "x..x......x....x", "....x.......x...", _, "x...x...x...x...", "..x.............", _),
+    ("snare only", _, "....x.......x...", _, _, _, "x.......x......."),
+  ]),
+  ("16", "planet: an 808, electro", [
+    ("count", "x...............", _, _, "x.x.x.x.x.x.x.x.", _, _),
+    ("electro", "x.....x.........", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, "..........x....."),
+    ("planet", "x..x..x...x.....", "....x.......x...", "....x.......x...", "xxx.xxx.xxx.xxx.", _, _),
+    ("rock", "x..x..x...x..x..", "....x.......x...", "....x.......x...", "xxxxxxxxxxxxxxxx", "..x...x...x...x.", "x.x...x.x.x....."),
+    ("break", "x.....x....x.x..", "....x.......x.x.", "............x...", "x.x.x.x.x.x.x.x.", _, "..x..x..x..x..x."),
+    ("cowbell", _, _, "....x.......x...", "xxxxxxxxxxxxxxxx", _, "x.x...x.x.x...x."),
+  ]),
+  ("17", "block party: a drummer's break, ghost notes", [
+    ("pickup", "x...............", "............x.xx", _, "x.x.x.x.x.x.x.x.", _, _),
+    ("funky", "x.x.......x..x..", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, _),
+    ("ghost notes", "x.x.......x..x..", "....x..x.x.xx...", _, "x.x.x.x.x.x.x.x.", "......x.........", _),
+    ("drummer", "x.x...x...x..x..", "....x..x.x.xx..x", _, "xxxxxxx.xxxxx.xx", ".......x.....x..", _),
+    ("turnaround", "x.x.......xx....", "....x.......x.xx", _, "x.x.x.x.x.x.x.x.", _, "..x...x...x....."),
+    ("tambourine", _, "....x.......x...", _, _, _, "x.x.x.x.x.x.x.x."),
+  ]),
+  ("18", "fog: slow, the hats on the off beats", [
+    ("mist", _, _, _, _, "x...............", "....x.......x..."),
+    ("float", "x.........x.....", "....x.......x...", _, "..x...x...x...x.", _, _),
+    ("drift", "x......x..x.....", "....x.......x...", _, "..x...x...x...x.", _, "x.......x......."),
+    ("tide", "x......x..x..x..", "....x.......x...", _, "x.x.x.x.x.x.x.x.", "......x.........", "...x.......x...."),
+    ("eddy", "x..x......x.....", "....x.....x.x...", _, "..x...x...x.x.x.", _, "x.......x......."),
+    ("air", _, _, _, "..x...x...x...x.", _, "x.....x...x....."),
+  ]),
+  ("19", "sprint: fast, galloping hats", [
+    ("four", "x...x...x...x...", _, _, _, _, _),
+    ("uptempo", "x.....x.x.......", "....x.......x...", _, "x.x.x.x.x.x.x.x.", _, _),
+    ("run", "x.....x.x....x..", "....x.......x...", _, "xxx.xxx.xxx.xxx.", _, _),
+    ("sprint", "x..x..x.x....x..", "....x..x....x...", "....x.......x...", "xxx.xxx.xxx.xxx.", "..............x.", "..x.......x....."),
+    ("trip", "x.....x.x.......", "....x.......x..x", _, "x.xxx.xxx.xxx.xx", _, _),
+    ("claps and hats", _, _, "....x.......x...", "xxx.xxx.xxx.xxx.", "..x...x...x...x.", _),
+  ]),
+  ("20", "shuffle: a hard triplet shuffle", [
+    ("cello", "x...............", _, _, _, _, "..x.......x....."),
+    ("shuffle", "x.....x...x.....", "....x.......x...", _, "x..xx..xx..xx..x", _, _),
+    ("shuffle two", "x.....x...xx....", "....x.......x...", _, "x..xx..xx..xx..x", _, "......x.......x."),
+    ("big", "x..x..x...xx....", "....x.......x...", "....x.......x...", "x..xx..xx..xx..x", "..x.......x.....", "......x.......x."),
+    ("hold", "x.........x.....", "....x.......x.x.", _, "x...x...x...x...", "..............x.", _),
+    ("brushes", _, "....x..x....x..x", _, "x..xx..xx..xx..x", _, _),
+  ]),
 ]
 
 def bits(s):
@@ -100,7 +180,7 @@ out = ["/* SPDX-License-Identifier: GPL-3.0-only */",
        "/* the pieces' factory drum patterns: written by tools/gen_pats.py (edit the grids there).",
        " * Bit s: a hit on step s; lanes: kick, snare, clap, closed hat, open hat, perc. */",
        "const uint16_t EN_PIECE_PATS[EN_NPIECES][EN_NPAT][EN_NLANE] = {"]
-assert len(PIECES) == 10
+assert len(PIECES) == 20
 for name, what, pats in PIECES:
     assert len(pats) == 6
     out.append(f"    /* {name}: {what} */")

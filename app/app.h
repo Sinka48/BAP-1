@@ -22,8 +22,8 @@ void app_splash(void);
 
 /* the store: the bank at 0xFC000 and the panel calibration at 0xDC000, where HYP-1 kept them on its own copy of
  * Felucca's platform (an update keeps the saved pieces) */
-enum { OBJ_PROJ, OBJ_PANEL, OBJ_NOBJ };
-#define APP_STORE_MAP {0xFC000u, 0xDC000u}
+enum { OBJ_PROJ, OBJ_PANEL, OBJ_PROJ2, OBJ_NOBJ };   /* OBJ_PROJ2: pieces 11 to 20 (one object holds ten) */
+#define APP_STORE_MAP {0xFC000u, 0xDC000u, 0xDE000u}
 #define NPIECES EN_NPIECES
 
 typedef struct {
@@ -37,7 +37,7 @@ typedef struct {
     uint16_t pool;                       /* its scale, relative to the root (bit 0 = the root) */
     uint8_t leds;                        /* lights: 0 off, 1 keys and the buttons' glow, 2 keys only */
     uint8_t piece;                       /* which piece */
-    uint16_t edited;                     /* bit i: piece i changed since it was taken up (saved or not) */
+    uint32_t edited;                     /* bit i: piece i changed since it was taken up (saved or not) */
     slot_t slot[NPIECES];                /* every piece as it was left while the power is on */
 } project_t;
 

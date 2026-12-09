@@ -44,9 +44,11 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "dirty"))              /* the bank has changes not yet in flash */
         g = project_pending();
     else if (!strcmp(what, "saved"))              /* the pieces in the bank (bit i: piece i) */
-        g = (int)(project_saved(0) | project_saved(1) << 1 | project_saved(2) << 2 | project_saved(3) << 3 |
-                    project_saved(4) << 4 | project_saved(5) << 5 | project_saved(6) << 6 | project_saved(7) << 7 |
-                    project_saved(8) << 8 | project_saved(9) << 9);
+    {
+        int i;
+        for (g = 0, i = 0; i < NPIECES; i++)
+            g |= project_saved(i) << i;
+    }
     else if (!strcmp(what, "parsbad")) {          /* settings out of range: the playing piece's and every slot's */
         int p, i;
         g = 0;

@@ -249,7 +249,7 @@ static void itoa_u(uint32_t v, char *b)
 
 int ui_dirty(void) { return project_pending(); }
 
-static void edited(void) { proj.edited |= (uint16_t)(1u << proj.piece); }   /* the piece changed */
+static void edited(void) { proj.edited |= 1u << proj.piece; }   /* the piece changed */
 
 static int pool_count(uint32_t p)
 {

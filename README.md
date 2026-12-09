@@ -30,8 +30,14 @@ BAP-1 is free and open source under the same licence, GPL-3.0-only (see [LICENSE
 |---|---|
 | Browser emulator | Works. All automated tests pass. |
 | Real FM-1 hardware | **Not tested yet.** Nobody has run this build on a device. |
-| Flash and memory fit | The GitHub build links for the device (after the reverb was moved to 16-bit memory to make room for the 48 KB record). Not run on hardware. |
+| Flash and memory fit | The GitHub build passes: the device image links and fits flash and RAM (the reverb was moved to 16-bit memory to make room for the 48 KB record). Not run on hardware. |
 | Sound | Tuned by measurement only, not by ear on the device. |
+
+## Install
+
+Every push is built by GitHub Actions into the device package (`hyp.fwsc`; the build keeps HYP-1's file
+names) and a web installer: <https://sinka48.github.io/fm1-HYP1/install/> (Chrome or Edge, FM-1 on USB).
+The emulator runs in the browser: <https://sinka48.github.io/fm1-HYP1/hyp/>.
 
 Install at your own risk. The web installer can put M-VAVE's own firmware back, and an FM-1 that fails to
 start twice comes up in a safe mode the installer can reach.
@@ -40,6 +46,7 @@ start twice comes up in a safe mode the installer can reach.
 
 | Area | What |
 |---|---|
+| Pieces | 20 starting pieces (01 to 20), each with its own tempo, key, sounds, feel and six drum patterns; each can be saved over and reset |
 | Drums | Real sampled kit (8 kits), per-part swing, fixed "Dilla" shifts per part, group compression, kick sub, clap layer |
 | Sample | The keys loop is played once into RAM (8-bit, pitched up), then slowed and struck in 8 slices; reverse, octave and alternate-pitch chops |
 | Instruments | Keys: Wurlitzer, piano, guitar, strings, marimba. Hook: trumpet, flute, trombone, pizzicato. Bass: upright, filtered from the sample, sine |

@@ -128,6 +128,47 @@ static const int16_t PC_LATE_NIGHT[] = {P_STYLE, ST_LOOSE, P_TEMPO, 80, P_ROOT, 
     P_CHORD, EN_CH_9TH, P_VOICING, 1, P_BRIGHT, 40, P_PE_REL, 78, P_AC_WAVE, 2, P_AC_DENS, 38, P_ACID, 64, P_SWING, 48,
     P_LOOSE, 90, P_GLUE, 60, P_BASS, 44, P_DR_INST, 1, P_REVERB, 30, P_SIZE, 55, P_DRIFT, 70, P_LOFI, 2, LV(0), 80,
     -1};                                                                      /* 10: Eb major ninths, 80: a rim, a flute, barely there */
+/* THE SECOND TEN: each as far from the others as the settings go */
+static const int16_t PC_WOODSHED[] = {P_STYLE, ST_CHOP, P_TEMPO, 100, P_ROOT, 1, P_MODE, 7, KIT(5), P_PADTONE, 4, P_DR_INST, 3,
+    P_AC_WAVE, 0, P_REVERB, 8, P_ECHO, 10, P_LOFI, 3, P_SWING, 22, P_SW_HAT, 22, P_AC_PAT, 3, P_HK_PAT, 2, P_CH_PAT, 1, P_PROG, 1,
+    P_CHORD, EN_CH_TRIAD, P_STABS, 70, P_SLOW, 2, P_BRIGHT, 60, P_PE_REL, 28, P_BASS, 50,
+    -1};                                                                      /* 11: C# pentatonic, 100: a marimba, plucked strings, rims, dry */
+static const int16_t PC_VELVET[] = {P_STYLE, ST_SOUL, P_PAD, 60, P_TEMPO, 72, P_ROOT, 8, P_MODE, 0, KIT(2), P_PADTONE, 3, P_DR_INST, 1,
+    P_AC_WAVE, 1, P_REVERB, 55, P_SIZE, 75, P_SLOW, 6, P_PE_ATK, 65, P_PE_REL, 85, P_AC_PAT, 5, P_HK_PAT, 4, P_PROG, 3,
+    P_CHORD, EN_CH_9TH, P_SWING, 44, P_LOFI, 1, P_AC_DENS, 30, P_GLUE, 65, LV(0), 80, LV(3), 44,
+    -1};                                                                      /* 12: Ab major, 72: strings, a flute, a slowed record, a hall */
+static const int16_t PC_HEADNOD[] = {P_STYLE, ST_CHOP, P_PAD, 82, P_TEMPO, 104, P_ROOT, 5, P_MODE, 1, KIT(3), P_PADTONE, 1, P_DR_INST, 2,
+    P_LOFI, 0, P_CH_ALT, 3, P_CH_PAT, 3, P_AC_PAT, 7, P_HK_PAT, 6, P_PROG, 5, P_DRIVE, 75, P_STABS, 80, P_BASS, 55, P_SWING, 30,
+    P_SW_HAT, 30, P_REVERB, 10, P_DB_PUNCH, 85, P_PE_REL, 30, P_AC_DENS, 48, P_CHORD, EN_CH_7TH, P_LOOSE, 15,
+    -1};                                                                      /* 13: F Dorian, 104: piano stabs pitched down, a trombone, an SP-1200 */
+static const int16_t PC_DRUNK[] = {P_STYLE, ST_LOOSE, P_TEMPO, 86, P_ROOT, 2, P_MODE, 3, KIT(0), P_KIT_SNARE, 5, P_PADTONE, 0,
+    P_LOOSE, 95, P_SW_HAT, 0, P_SWING, 30, P_AC_LATE, 75, P_PUSH, 1, P_AC_WAVE, 2, P_SHAKER, 50, P_KK_SKIP, 1, P_AC_BARS, 2,
+    P_LOFI, 2, P_SLOW, 3, P_CHORD, EN_CH_9TH, P_VOICING, 1, P_AC_PAT, 9, P_PROG, 7, P_CH_PAT, 5, P_BASS, 30, P_GLUE, 60,
+    P_PE_REL, 76, P_BRIGHT, 36, -1};                                          /* 14: D Lydian, 86: everything late but the hats, a sine bass, a shaker */
+static const int16_t PC_CHAMBER[] = {P_STYLE, ST_LOOSE, P_TEMPO, 78, P_ROOT, 0, P_MODE, 2, KIT(6), P_PADTONE, 1, P_DR_INST, 3,
+    P_SLOW, 7, P_WOBBLE, 55, P_LOFI, 1, P_AC_WAVE, 2, P_SWING, 20, P_SW_HAT, 20, P_LOOSE, 60, P_DETUNE, 60, P_HK_PAT, 8,
+    P_PROG, 9, P_AC_PAT, 11, P_CHORD, EN_CH_SUS, P_REVERB, 36, P_SIZE, 60, P_NZ_COLOR, 80, P_BRIGHT, 32, P_AC_DENS, 30,
+    DE(0), 70, -1};                                                           /* 15: C Phrygian, 78: a detuned piano off a warped record, a long boom */
+static const int16_t PC_PLANET[] = {P_STYLE, ST_SOUL, P_TEMPO, 92, P_ROOT, 7, P_MODE, 4, KIT(7), P_PADTONE, 3, P_DR_INST, 0,
+    P_AC_WAVE, 2, P_AC_SUB, 90, P_KK_SUB, 90, P_ECHO, 48, P_ETIME, 3, P_AC_PAT, 13, P_PROG, 11, P_HK_PAT, 10, P_CHORD, EN_CH_7TH,
+    P_HAT_FILL, 80, P_SWING, 24, P_SW_HAT, 24, P_AC_SLIDE, 40, P_LOFI, 3, P_LOOSE, 8, P_BRIGHT, 55, DE(0), 80, LV(2), 60,
+    -1};                                                                      /* 16: G Mixolydian, 92: an 808, a sliding sine, strings, an echo */
+static const int16_t PC_BLOCK[] = {P_STYLE, ST_SOUL, P_TEMPO, 98, P_ROOT, 4, P_MODE, 6, KIT(4), P_PADTONE, 2, P_DR_INST, 0,
+    P_AC_WAVE, 1, P_PROG, 13, P_AC_PAT, 15, P_HK_PAT, 12, P_CH_PAT, 7, P_SWING, 52, P_SW_HAT, 0, P_STABS, 45, P_CHORD, EN_CH_TRIAD,
+    P_DRIVE, 55, P_BASS, 66, P_AC_DENS, 52, P_BRIGHT, 52, P_REVERB, 20, LV(5), 60,
+    -1};                                                                      /* 17: E pentatonic major, 98: a break, a guitar, horns up front */
+static const int16_t PC_FOG[] = {P_STYLE, ST_LOOSE, P_PAD, 84, P_ACID, 82, P_BASS, 70, P_TEMPO, 68, P_ROOT, 10, P_MODE, 5, KIT(2), P_KIT_KICK, 6, P_PADTONE, 4, P_DR_INST, 1,
+    P_REVERB, 60, P_SIZE, 80, P_CH_TREM, 90, P_CH_OCT, 70, P_LOOSE, 70, P_SLOW, 5, P_AC_WAVE, 0, P_AC_DENS, 28, P_PROG, 2,
+    P_AC_PAT, 2, P_HK_PAT, 1, P_ECHO, 40, P_ETIME, 4, P_LOFI, 3, P_PL_DEPTH, 40, P_SWING, 46, P_PE_REL, 80, LV(0), 78, LV(1), 66,
+    -1};                                                                      /* 18: Bb minor, 68: a marimba in octaves and a flute, far off */
+static const int16_t PC_SPRINT[] = {P_STYLE, ST_CHOP, P_PAD, 84, P_TEMPO, 110, P_ROOT, 6, P_MODE, 7, KIT(1), P_PADTONE, 1, P_DR_INST, 3,
+    P_CH_REV, 45, P_HAT_FILL, 100, P_DB_PUNCH, 90, P_AC_PAT, 4, P_PROG, 4, P_HK_PAT, 3, P_CH_PAT, 8, P_SWING, 18, P_SW_HAT, 18,
+    P_LOOSE, 5, P_DRIVE, 80, P_LOFI, 0, P_REVERB, 8, P_AC_DENS, 60, P_STABS, 75, P_CH_ALT, 1, P_PE_REL, 26, P_BASS, 40,
+    P_CHORD, EN_CH_4THS, -1};                                                 /* 19: F# pentatonic minor, 110: backwards piano chops, hat rolls, hard */
+static const int16_t PC_SHUFFLE[] = {P_STYLE, ST_SOUL, P_PAD, 56, P_TEMPO, 82, P_ROOT, 3, P_MODE, 1, KIT(5), P_KIT_KICK, 0, P_PADTONE, 3, P_DR_INST, 2,
+    P_AC_WAVE, 1, P_PROG, 6, P_AC_PAT, 6, P_HK_PAT, 5, P_CH_PAT, 2, P_CHORD, EN_CH_DUB, P_SWING, 60, P_SW_HAT, 60, P_GLUE, 75,
+    P_WOBBLE, 60, P_LOFI, 1, P_PE_ATK, 70, P_REVERB, 40, P_HK_ANS, 0, P_BASS, 54, P_AC_DENS, 44, LV(3), 50,
+    -1};                                                                      /* 20: Eb Dorian, 82: a hard shuffle, strings on tape, a trombone */
 #undef LV
 #undef TU
 #undef DE
@@ -135,8 +176,11 @@ static const int16_t PC_LATE_NIGHT[] = {P_STYLE, ST_LOOSE, P_TEMPO, 80, P_ROOT, 
 static const int16_t *const PIECES[EN_NPIECES] = {
     PC_DUSTY, PC_STOOP, PC_ROOFTOP, PC_UPTOWN, PC_CORNER,
     PC_CIPHER, PC_SMOKE, PC_BASEMENT, PC_SUBWAY, PC_LATE_NIGHT,
+    PC_WOODSHED, PC_VELVET, PC_HEADNOD, PC_DRUNK, PC_CHAMBER,
+    PC_PLANET, PC_BLOCK, PC_FOG, PC_SPRINT, PC_SHUFFLE,
 };
-static const char *const PIECE_NAME[EN_NPIECES] = {"01", "02", "03", "04", "05", "06", "07", "08", "09", "10"};
+static const char *const PIECE_NAME[EN_NPIECES] = {"01", "02", "03", "04", "05", "06", "07", "08", "09", "10",
+                                                    "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"};
 
 const char *en_piece_name(int i) { return PIECE_NAME[(unsigned)i < EN_NPIECES ? i : 0]; }
 void en_piece(int i, int16_t *par, uint16_t *pool)
