@@ -2175,7 +2175,8 @@ static void draw_hyp(void)
                         cv_rect(18 + (g * 6 + c) * 7 + (pass ? 0 : 3), 10 + r * 7 + (pass ? 0 : 3), 7, 7,
                                 pass ? K_PAD : K_ACC);
     text_c(120, 76, &FONT_S, "BOOM BAP  //  DUSTY BEATS", K_TEXT);
-    text_c(120, 102, &FONT_XS, EN_VERSION[0] == 'D' ? "FOR THE M-VAVE FM-1" : "FOR THE FM-1  //  " EN_VERSION, K_DIM);
+    text_c(120, 96, &FONT_XS, "MADE BY S1NKA", K_ACC);
+    text_c(120, 110, &FONT_XS, EN_VERSION[0] == 'D' ? "FOR THE M-VAVE FM-1" : "FOR THE FM-1  //  " EN_VERSION, K_DIM);
     text_c(120, 124, &FONT_XS, "A FORK OF HYP-1 BY REDTAILWORKS", K_DIM);
     cv_blit(0, 30);
     for (c = 0; c < 16; c++)
