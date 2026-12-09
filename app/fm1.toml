@@ -1,7 +1,7 @@
 # BAP-1's build settings (a fork of HYP-1) (fm1-base's tools/build.py: ./build.sh)
 name = "BAP"                   # the build's files: bap.fwsc, bap-X.Y.Z.fwsc
 title = "BAP-1"                # the name people see (firmware.json)
-id_prefix = "FM-1_48"          # package identity, BAP-1's own: dev FM-1_4800, releases FM-1_48XXYYZZ
+id_prefix = "FM-1_26"          # package identity, BAP-1's own (free on The Firmware Hub): dev FM-1_2600, releases FM-1_26XXYYZZ
 usb_manufacturer = "s1nka"
 usb_product = "BAP-1 FM-1"
 ble = false                    # HYP-1 doesn't use the radio
