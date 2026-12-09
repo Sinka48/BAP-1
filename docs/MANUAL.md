@@ -54,7 +54,7 @@ Every part has three levels of control:
 
 ## 2. Install
 
-1. Open the web installer in Chrome or Edge: <https://sinka48.github.io/fm1-HYP1/install/>
+1. Open the web installer in Chrome or Edge: <https://sinka48.github.io/BAP-1/install/>
 2. Connect the FM-1 with a USB data cable. Close anything that holds its MIDI port (a DAW, for instance).
 3. Press Install. Do not unplug while it writes. The FM-1 restarts into BAP-1.
 
@@ -62,7 +62,7 @@ Every part has three levels of control:
 Holding **REC** while switching the FM-1 on enters update mode. If an install is cut off, run it again.
 
 **Try before installing:** the emulator runs the same code in the browser:
-<https://sinka48.github.io/fm1-HYP1/hyp/>
+<https://sinka48.github.io/BAP-1/hyp/>
 
 The build's files keep HYP-1's names (`hyp.fwsc`).
 

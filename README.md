@@ -6,6 +6,8 @@ upright bass, a horn hook. You shape it, write your own drum, bass and chop patt
 
 Made by **s1nka** ([s1nka.com](https://s1nka.com)).
 
+![BAP-1 boot card](docs/img/bap1-boot.png)
+
 ![BAP-1 home screen](docs/img/bap1-home.png)
 
 ![BAP-1 screens: boot card, home, keys, bass line, drums, song, drum sequencer, bass sequencer, chop sequencer, FX](docs/img/bap1-screens.png)
@@ -54,8 +56,8 @@ BAP-1 is free and open source under the same licence, GPL-3.0-only (see [LICENSE
 ## Install
 
 Every push is built by GitHub Actions into the device package (`hyp.fwsc`; the build keeps HYP-1's file
-names) and a web installer: <https://sinka48.github.io/fm1-HYP1/install/> (Chrome or Edge, FM-1 on USB).
-The emulator runs in the browser: <https://sinka48.github.io/fm1-HYP1/hyp/>.
+names) and a web installer: <https://sinka48.github.io/BAP-1/install/> (Chrome or Edge, FM-1 on USB).
+The emulator runs in the browser: <https://sinka48.github.io/BAP-1/hyp/>.
 
 Install at your own risk. The web installer can put M-VAVE's own firmware back, and an FM-1 that fails to
 start twice comes up in a safe mode the installer can reach.
