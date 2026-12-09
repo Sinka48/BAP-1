@@ -1,472 +1,474 @@
-# HYP-1
+# BAP-1 manual
 
-HYP-1 turns the M-VAVE FM-1 into a hypnotic techno and acid machine. It plays from the moment it's
-switched on: a breathing pad, a deep drone, a generative 303 line and a bed of grain, over drums you
-sequence. You shape the voices like a small modular, flip patterns on the bar, break it down and build it
-back up, and record the whole performance into your DAW. A printable version of this manual, with every
-control numbered and every screen lettered, is the [PDF manual](HYP-1_Manual.pdf).
+BAP-1 is a boom bap beat machine for the M-VAVE FM-1. It is a fork of
+[HYP-1](https://github.com/RustyPawz/fm1-HYP1) by RedtailWorks (RustyPawz), which is a fork of
+[AMB-1](https://github.com/charlesvestal/fm1-amb) by Charles Vestal. Made by s1nka.
+HYP-1's own manual is kept at [HYP-1_MANUAL.md](HYP-1_MANUAL.md).
 
-This manual is for HYP-1 version 1.5.0. To hear it first, watch
-[five minutes played live](https://www.youtube.com/watch?v=0UvGnZE2_VI), or more on
-[YouTube](https://www.youtube.com/@RedtailWorks). Ideas and questions go on the [board](../board/).
-
-![The FM-1 running HYP-1](img/hyp-device.png)
-
----
+> **Status.** Everything here is checked against the code and the simulator. Nobody has run this build on a
+> real FM-1 yet. Install at your own risk.
 
 ## Contents
 
-1. Install
-2. Getting started
-3. Controls
-4. The screen
-5. The pages
-6. Pieces and storing
-7. Sounds, kits and playing
-8. The sequencer
-9. Effects
-10. Performing
-11. Shift
-12. Themes and MIDI
-13. The emulator
-14. Troubleshooting
-15. Credits
+1. [How it works](#1-how-it-works)
+2. [Install](#2-install)
+3. [First five minutes](#3-first-five-minutes)
+4. [Controls](#4-controls)
+5. [Shortcuts: holds and two-button combos](#5-shortcuts-holds-and-two-button-combos)
+6. [The pages](#6-the-pages)
+7. [Pieces (presets) and saving](#7-pieces-presets-and-saving)
+8. [Drum sequencer](#8-drum-sequencer)
+9. [Bass sequencer](#9-bass-sequencer)
+10. [Chop sequencer](#10-chop-sequencer)
+11. [Song mode](#11-song-mode)
+12. [FX menu](#12-fx-menu)
+13. [Performing: breakdown, build, drop, freeze](#13-performing-breakdown-build-drop-freeze)
+14. [Playing a part by hand](#14-playing-a-part-by-hand)
+15. [Feel, Tricks and Dust](#15-feel-tricks-and-dust)
+16. [Lights](#16-lights)
+17. [MIDI](#17-midi)
+18. [Troubleshooting](#18-troubleshooting)
+19. [Credits](#19-credits)
 
 ---
 
-## 1. Install
+## 1. How it works
 
-**Try it first:** the [HYP-1 emulator](../emu/) runs the same code in the browser, with sound, played
-with the mouse, a touch screen or the keyboard.
+BAP-1 plays by itself from power-on. You steer it, or take over any part of it.
 
-**Install:** open the [web installer](../install/) in Chrome or Edge, connect the FM-1 with a USB data
-cable, close anything else using its MIDI port (a DAW, for instance) and press Install. Don't unplug it
-while it's writing; when it finishes, the FM-1 restarts into HYP-1.
+| Part | What it is |
+|---|---|
+| Keys | A two-chord loop is played once into memory like a phrase sampled off a record (8-bit, pitched up), slowed back down and struck in 8 slices. Sounds: E-Piano, Piano, Guitar, Strings, Marimba. |
+| Bass | A 16-step line under the chords. Sounds: Upright, Filtered (the low end of the record itself), Sine. |
+| Hook | A horn line and stabs that answer the keys. Sounds: Horn, Flute, Trombone, Pizz. |
+| Drums | A sampled kit of six drums (kick, snare, clap, closed hat, open hat, perc), 8 kits, six patterns per piece. |
+| Mix | A sampler model (SP-1200, S950, MPC60, Clean), tape glue, record wobble, echo and reverb. |
 
-**Go back:** "Back to the stock firmware", at the bottom of the same page, puts M-VAVE's firmware back.
-M-VAVE's own updater, M-UPGRADE, works too.
+Every part has three levels of control:
 
-> Installing firmware is at your own risk. If an install is cut off, run it again: the FM-1 stays in update mode until it finishes. Holding REC while switching the FM-1 on also enters update mode.
-
----
-
-## 2. Getting started
-
-1. Switch it on. The RedtailWorks card (a pixel red panda on the name) shows, then HYP-1 with sixteen steps
-   filling in, then a piece starts playing at random. Press any button or key to skip straight to the music.
-2. Turn **SELECT** to walk through the pages; the four knobs under the screen change what each page shows.
-3. Press **SEQ** for the drums, hold it for the step sequencer, and tap the white keys to change the beat.
-4. Tap keys to change the scale: each adds or removes its note. Turn **PRESETS** for another piece. On a voice's page, hold **SEL** and turn **ALGORITHM** for its other sounds.
-5. Want to play the drone yourself? Press **LFO** for its page, then hold **SEL** and press **ENV**: it leaves the algorithm and the keys play it. **SEL** + **ENV** again gives it back.
-6. Tap **SAVE** for a breakdown on the next bar; tap it again for a four-bar build and the drop.
-7. Press **FX** and hold keys for effects.
-8. Like a piece? Go to **Global** (GLO) and press **SAVE** to store it.
+1. **Auto.** The firmware writes the part.
+2. **Pattern.** You pick one of the ready patterns with a knob (bass line, hook lick, chops, chord loop, drum pattern).
+3. **By hand.** You write the steps yourself in a sequencer (drums, bass, chops) or play the part on the keys.
 
 ---
 
-## 3. Controls
+## 2. Install
 
-| # | Control | What it does |
+1. Open the web installer in Chrome or Edge: <https://sinka48.github.io/fm1-HYP1/install/>
+2. Connect the FM-1 with a USB data cable. Close anything that holds its MIDI port (a DAW, for instance).
+3. Press Install. Do not unplug while it writes. The FM-1 restarts into BAP-1.
+
+**Going back:** "Back to the stock firmware" at the bottom of the installer puts M-VAVE's firmware back.
+Holding **REC** while switching the FM-1 on enters update mode. If an install is cut off, run it again.
+
+**Try before installing:** the emulator runs the same code in the browser:
+<https://sinka48.github.io/fm1-HYP1/hyp/>
+
+The build's files keep HYP-1's names (`hyp.fwsc`).
+
+---
+
+## 3. First five minutes
+
+1. Switch on. The boot card shows ("MADE BY S1NKA"), then a piece starts. Any button skips the card.
+2. Turn **PRESETS** to hear the 20 pieces.
+3. Turn **SELECT** to walk the pages. The four knobs under the screen change what the page shows.
+4. Press **SEQ** for the drums. Hold **SEQ** for the step sequencer and tap white keys to change the beat.
+5. Hold **ARP** to edit the bass notes. Hold **ENV** to edit the chops.
+6. Press **FX** and hold keys for effects. **OCT-** / **OCT+** choose which instrument they hit.
+7. Tap **SAVE** for a breakdown, tap again for a build and drop.
+8. Like it? Press **GLO**, then **SAVE**: the piece is stored.
+
+---
+
+## 4. Controls
+
+| Control | Tap or turn | Other uses |
 |---|---|---|
-| 1 | MASTER | Volume. |
-| 2 | SELECT | Steps through the pages in order. With HOME held: the tempo, from any page. |
-| 3 | PRESETS | The piece, 01–10. With SEL held: the piece changes on the next bar. |
-| 4 | ALGORITHM | The mode of the scale. With SEL held: the sound of the voice on screen (on the drums' pages, the whole kit). |
-| 5–8 | KNOB 1–4 | The four values (a, b, c, d) of the page on screen. |
-| 10 | OCT− | An octave down (to −3): on a voice's pages, that voice (pad, drone, acid); on any other page, the whole song. In the sequencer: the previous drum. |
-| 11 | OCT+ | An octave up (to +3), the same way. In the sequencer: the next drum. |
-| 12 | FX | The effects menu, on and off. |
-| 13 | SEL | Shift, held (see 11. Shift). |
-| 14 | ENV | Pad; press again for Pad env, again for Pad LFO, again for Chords. With SEL held: the voice on screen (pad, drone or acid) off the algorithm, played by hand (again: back). |
-| 15 | LFO | Drone; again for Drone env, again for Drone LFO. |
-| 16 | EDIT | The next chord, on the next bar. |
-| 17 | GLO | Global: root, theme, tune, MIDI out. Here SAVE stores the piece. With SEL held: remote (see 13). |
-| 18 | HOME | The Tempo page. Hold it and turn SELECT for the tempo. |
-| 19 | SAVE | Breakdown on the next bar; again, a build and the drop; held, the drop. On Global: store the piece. In FX, held: lock mode. |
-| 20 | ARP | Acid; again for Acid env, again for Acid line. |
-| 21 | SEQ | Drums; again, Links; again, Kit; again, Drum drift; held, the sequencer; tapped in the sequencer, back to Drums. With SEL held: the links on and off. |
-| 22 | PLAY | Play and stop. |
-| 23 | REC | Freeze: the chord holds until pressed again. |
-| 24 | White keys | The scale (each key adds or removes its note; the root stays). On the pages of a voice played by hand: that voice. Sequencer: the 16 steps. FX: effects. |
-| 25 | Black keys | The scale; on the pages of a voice played by hand, that voice. FX: effects. |
-
-Hold any button alone for a second and a card on the screen says what it does (except PLAY, SEL, SAVE,
-SEQ and FX, whose hold means something else).
+| MASTER | Volume | |
+| SELECT | Next or previous page | With HOME held: tempo, from any page |
+| PRESETS | The piece, 01 to 20, at once | With SEL held while playing: the piece changes on the next bar |
+| ALGORITHM | The mode of the scale | With SEL held: the sound of the part on screen (on drum pages: the whole kit) |
+| KNOB 1 to 4 | The four values of the page | A quick long turn accelerates, a few clicks stay exact |
+| HOME | Tempo, again: Song | Hold + SELECT: tempo |
+| ENV | Keys, again: Chords, again: Sample | Hold: chop sequencer. SEL + ENV: play the part by hand |
+| LFO | Hook, again: Hook env | |
+| ARP | Bass, again: Bass line, again: Bass tone | Hold: bass sequencer |
+| SEQ | Drums, again: Kit, Drum drift, Drum mix | Hold: drum sequencer. Tap inside it: back to Drums |
+| GLO | Global, again: Dust, Feel, Tricks | SEL + GLO: remote (the panel plays the browser emulator) |
+| EDIT | The next chord, on the next bar | SEL + EDIT: a hidden game |
+| FX | FX menu on and off | |
+| SAVE | Breakdown, again: build and drop | Hold: drop. On Global: store the piece, hold: factory reset. In FX, held: lock mode |
+| SEL | Shift (held) | See section 5 |
+| PLAY | Play and stop | |
+| REC | Freeze on and off | Held at power-on: update mode |
+| OCT- / OCT+ | Octave of the part on screen, else of the whole song (-3 to +3) | Drum sequencer: the drum. Song page: the slot. FX menu: the FX target |
+| Keys | Add or remove that note from the scale (the root stays, at least 3 notes) | Sequencers: steps. FX menu: effects. By hand: notes |
 
 ---
 
-## 4. The screen
+## 5. Shortcuts: holds and two-button combos
 
-![The Tempo page](img/hyp-screen-home.png)
+There is no double-click in BAP-1. A second **tap** of the same button moves to the next page of its group
+or to the next stage (SAVE). Everything else is a hold or a combo.
 
-![A breakdown](img/hyp-screen-breakdown.png)
+### Holds
 
-- **Top left:** the piece's number in a tag (a dot in it: changes not yet stored), the root and the mode.
-- **Top right:** the beat light and the tempo; the section (BREAK, BUILD, blinking while it waits for the bar); a small dot while a store waits to be written.
-- **Left:** the levels of the pad (P), noise (N), drone (D), acid (A) and the kit (K).
-- **Middle:** the scale as a ring with the chord in it; around it, the acid loop, one dot a step.
-- **Right:** the drum pattern playing, its number, and a bar filling towards the next chord.
-- **The line above the knobs:** on the left, the sound of the voice on screen (on the drums' pages, the kit); on the right, the page's name and a dot for each page.
-- **Bottom:** the four knobs: each value's name, its ring and its value.
+| Hold | Time | What happens |
+|---|---|---|
+| SEQ | 0.4 s | Drum sequencer opens |
+| ARP | 0.4 s | Bass sequencer opens |
+| ENV | 0.4 s | Chop sequencer opens |
+| SAVE | 0.5 s | Drop on the next bar (from the groove: a breakdown) |
+| SAVE on Global | 1.5 s | The piece goes back to its factory settings and out of the store |
+| SAVE in the FX menu | while held | Lock mode: tapped keys lock their effect on or off |
+| SEL alone | 0.4 s | A hint of what shift does on this page |
+| HOME, LFO, GLO, EDIT, REC, OCT-, OCT+ alone | 0.9 s | A help card for that button. A key, a knob or another button closes it |
+| REC at power-on | | Update mode |
+
+### Combos
+
+| Combo | What happens |
+|---|---|
+| HOME + turn SELECT | Tempo, from any page |
+| SEL + turn ALGORITHM | Next or previous sound of the part on screen (Keys, Hook, Bass). On drum pages: all four drums to the next kit |
+| SEL + turn PRESETS | While playing: the piece is queued and changes on the bar. Turn back to the current one to cancel |
+| SEL + white key 1 to 6 | Drum pattern 1 to 6, on the next bar |
+| SEL + ENV | The part on screen leaves the algorithm and is played by hand on the keys. Again: back |
+| SEL + black key 1 to 6 (drum sequencer) | Copy the pattern being edited to pattern 1 to 6 |
+| SEL + OCT- (drum sequencer) | Clear this drum's lane |
+| SEL + OCT+ (drum sequencer) | Put back the piece's factory lane |
+| SEL + GLO | Remote: the FM-1's panel plays the browser emulator over USB and the FM-1 goes quiet. Again: back |
+| SEL + EDIT | A hidden game |
+| FX on, SAVE + key | Lock that effect on (or off) |
+| FX on, hold keys then press SAVE | Those effects lock |
+| FX on, OCT- / OCT+ | FX target: All, Drums, Keys, Bass, Hook |
 
 ---
 
-## 5. The pages
+## 6. The pages
 
-SELECT walks through them in this order. The buttons jump straight to a voice, and pressing the same
-button again steps through that voice's envelope and LFO (and, for the pad, the chords). KNOB 1 is always a voice's level.
+SELECT walks them in this order. The button column shows the faster way.
 
-| Page | Reach it | a | b | c | d |
+| Page | Button | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|---|
-| Tempo | HOME | Tempo (70–190) | Evolve | Motion | Drift (20 s – 5 min a chord) |
-| Pad | ENV | Level | Bright | Sound (16) | Detune |
-| Pad env | ENV ×2 | Attack | Hold | Release | Rest |
-| Pad LFO | ENV ×3 | Rate (a 1/4 note – 32 bars) | Depth | Shape (sine, triangle, saw, square, S&H, drift) | Target (filter, level, pan, pitch) |
-| Chords | ENV ×4 | Chord (Auto, Triads, 7ths, 9ths, Sus, Dub, Fourths) | Voicing (close / open) | Drift (as on Tempo) | Root (as on Global) |
-| Noise | SELECT | Level | Colour (8) | Tone | Pump |
-| Drone | LFO | Level | Sound (16) | Cutoff | Reso |
-| Drone env | LFO ×2 | Trigger (chord, 1–8 bars, off) | Attack | Decay | Amount |
-| Drone LFO | LFO ×3 | Rate (a 1/4 note – 32 bars) | Depth | Shape (as the pad's) | Target (cutoff, pitch, level, drive) |
-| Acid | ARP | Level | Cutoff | Reso | Env mod |
-| Acid env | ARP ×2 | Decay | Accent | Slide | Sound (16) |
-| Acid line | ARP ×3 | Density | Length (1–16) | Range (1–3 oct) | Mutate |
-| Drums | SEQ | Level | Drive | Swing | Pattern (1–6, on the bar) |
-| Links | SEQ ×2 | K>Drone | S>Pad | H>Acid | P>Clock (off / on) |
-| Kit | SEQ ×3 | Kick | Snare (and clap) | Hats (closed and open) | Perc |
-| Drum drift | SEQ ×4 | Change (off, next, random) | Every (the chord, 4–64 bars) | Pool (patterns 1–2 … 1–6) | Mutate (off, shift, morph) |
-| Space | SELECT | Echo | Echo time (1/8 – 1 bar) | Reverb | Size |
+| Tempo | HOME | Tempo (60 to 190) | Style (Chop, Soul, Loose) | Evolve | Motion |
+| Song | HOME x2 | Song (Off, On) | Section | Pattern | Bars |
+| Keys | ENV | Level | Sound | Bright | Slowed |
+| Chords | ENV x2 | Chord | Voicing | Drift | Loop |
+| Sample | ENV x3 | Chops | Reverse | Octave | Tremolo |
+| Hook | LFO | Level | Sound | Stabs | Cutoff |
+| Hook env | LFO x2 | Lick | Decay | Amount | Answer |
+| Bass | ARP | Level | Sound | Cutoff | Decay |
+| Bass line | ARP x2 | Density | Length | Range | Pattern |
+| Bass tone | ARP x3 | Sub | Slide | Late | Accent |
+| Drums | SEQ | Level | Drive | Swing | Pattern |
+| Kit | SEQ x2 | Kick | Snare | Hats | Perc |
+| Drum drift | SEQ x3 | Change | Every | Pool | Mutate |
+| Drum mix | SEQ x4 | Punch | Kick sub | Clap | Hat fills |
+| Space | SELECT only | Echo | Echo time | Reverb | Size |
 | Global | GLO | Root | Theme | Tune | MIDI out |
+| Dust | GLO x2 | Sampler | Glue | Wobble | Loose |
+| Feel | GLO x3 | Producer | Hat swing | Loose | Push |
+| Tricks | GLO x4 | Skip one | Shaker | Alt pitch | Bass loop |
+| Drum sequencer | hold SEQ | Level | Tune | Decay | Pattern |
+| Bass sequencer | hold ARP | Note | Mark | Length | Pattern |
+| Chop sequencer | hold ENV | Slice | Chops | Reverse | Octave |
 
-![The Acid line page](img/hyp-screen-acid-line.png)
+### What the knobs do
 
-**What moves by itself.** The chord changes now and then (Drift sets how long it stays; EDIT moves it on).
-The pad's voices breathe on unequal cycles and take the new chord's notes as they breathe in. The drone
-follows the chord's root and glides. The acid line's notes are tied to the chord, so the riff transposes;
-Mutate rewrites steps each time round. Motion sets how far a slow tide swings between sparse and full,
-over a minute or two. Evolve makes the acid and the chords more restless.
+**Tempo.** *Style* is the overall approach: Chop (short hard chops with air between them), Soul (the loop rings,
+horns up front), Loose (soft and late). *Evolve* makes the bass, chords and chops more restless. *Motion* is the
+automatic arrangement when Song is off: a four-bar intro, and now and then a part muted for a bar as if by a
+hand. At 0 everything plays all the time.
 
-### Octaves
+**Keys.** *Slowed* is how many semitones the record was pitched up when sampled and is slowed back down by
+(1 to 7). More means grainier and darker. Off: no record, the keys are played live.
 
-**OCT− / OCT+** move an octave at a time, three down to three up. On the Pad, Drone or Acid pages
-(or their env and LFO pages) they move that voice alone; on any other page, Tempo among them, they move
-the whole song (pad, drone and acid together). The line above the knobs shows it when it isn't home:
-`OCT+2` for the page's voice, `SONG-1` for the song. The octaves are stored with the piece. Going down,
-each voice stops at the bottom of what you can hear (about C1), so −2 and −3 may sound alike.
+**Chords.** *Chord*: Auto, Triads, 7ths, 9ths, Sus, Dub, Fourths. *Voicing*: Close or Open. *Drift*: how long a
+chord loop lasts before the harmony moves on (20 s to 5 min). *Loop*: Auto, or one of 14 written two-chord loops.
 
----
+**Sample.** *Chops*: Auto, one of 8 ready chop patterns, or User (your own, section 10). *Reverse*: how often a
+chop plays backwards. *Octave*: how often one jumps an octave up. *Tremolo*: the electric piano's stereo tremolo.
 
-### Chords
+**Hook.** *Stabs*: level of the horn stabs (0: none). *Cutoff*: the hook's filter. **Hook env.** *Lick*: Auto or
+one of 12 written licks. *Answer*: the lick is answered by another instrument.
 
-The pad's chords come from the scale: each is built on a degree of it, and Drift sets how long one lasts
-(EDIT moves on now). The **Chords** page (ENV four times) sets what kind of chord that is:
+**Bass.** *Cutoff* and *Decay* shape the note. **Bass line.** *Density*: how many steps play. *Length*: the
+line's length, 1 to 16 steps. *Range*: how many octaves it uses. *Pattern*: Auto, one of 16 written lines, or
+User (your own, section 9). **Bass tone.** *Sub*: a sine under the bass. *Slide*: glide between notes. *Late*:
+the bass behind the beat, up to half a step. *Accent*: how hard marked steps hit.
 
-| Chord | What it plays |
-|---|---|
-| Auto | As it always has: sevenths on a 7-note scale (Am7, CM7, G7...), triads on a pentatonic |
-| Triads | Three notes: Am, C, G |
-| 7ths | Four: Am7, Dm7, CM7, on a pentatonic too |
-| 9ths | 1, 3, 7 and 9, the fifth left out (four voices): Am9, CM9, G9 |
-| Sus | 1, 4, 5 and the seventh: A7sus4, open and unresolved |
-| Dub | The same minor 9 shape on every chord, whatever the scale says: the parallel stabs of dub techno |
-| Fourths | Stacked fourths, an m11 sound: deep, hollow, modal |
+**Drums.** *Drive*: saturation. *Swing*: the kick's and snare's swing. *Pattern*: 1 to 6. **Kit.** Each drum
+can come from a different kit: Dusty, Knock, Jazz, Crunch, Break, Rim, Boom, 808. **Drum drift.** The patterns
+change by themselves: *Change* (Off, Next, Random), *Every* (with the chord, or 4 to 64 bars), *Pool* (which
+patterns it may use), *Mutate* (Off, Shift, Morph). Drum drift is off while Song is on. **Drum mix.** *Punch*:
+the drum group's compressor. *Kick sub*: a sine under the kick. *Clap*: a clap layered on the snare. *Hat fills*:
+open strokes and doubles on the hats.
 
-**Voicing:** Close keeps the four notes together; Open drops the second from the top an octave, spreading
-the chord out. The page also has **Drift** and **Root** (the same as on Tempo and Global), so the
-harmony is all in one place. For dub techno, try Chord on Dub with the pad's Dub sound (chord stabs,
-dark) and the echo up: piece 06 is set up that way.
+**Space.** *Echo time*: 1/8, 3/16, 1/4, dotted 1/4, 1/2, 1 bar.
 
-## 6. Pieces and storing
+**Global.** *Root*: the key. *Theme*: Pads (BAP-1's own pad-machine look), Synth, Acid, Ice, Ember, Phosphor.
+*Tune*: +/- 50 cents. *MIDI out*: On or Off. Theme, Tune and MIDI out belong to the player, not to the piece,
+and are stored by themselves two seconds after a change.
 
-![Storing a piece on Global](img/hyp-screen-stored.png)
-
-There are ten pieces, **01–10**, on PRESETS. Each has its own settings, its own six drum patterns and
-its own drum sounds; patterns 1–6 run roughly intro, groove, build, peak, variation and a thinner tool.
-While the power is on, each piece keeps your changes as you left it.
-
-**Storing:** go to **Global** and press **SAVE**. The piece is stored as it is: every page's values, the
-scale and mode, its voices' sounds and kit, its patterns and its drums' sounds. The line above the knobs says
-`01 SAVE: STORE` while it has changes, then `01 STORED`.
-
-**Factory:** on Global, hold SAVE for 1.5 seconds (the screen says HOLD: FACTORY): the piece goes back to
-how it shipped and out of the store.
-
-**When it's written:** at once. The FM-1 can't make sound while it writes to its memory, so a store
-made while playing fades the music out (STORING), writes it, and fades back in exactly where it was: a
-pause of a fraction of a second, the song carrying on in time with itself. MIDI clock out pauses with it.
-Factory works the same way.
-
-**Power-on** starts on a piece at random: as you stored it, or with small random changes to its factory
-settings if you never did. Theme, Tune and MIDI out are yours across all pieces and are kept too: they're
-written two seconds after you change them, even while the music plays.
-
-| Piece | Character | BPM | Key |
-|---|---|---|---|
-| 01 | Hypnotic four on the floor | 128 | A Aeolian |
-| 02 | Deep and dubby: rims, shakers | 124 | D Dorian |
-| 03 | Pounding: rumble kick, claps | 132 | E Phrygian |
-| 04 | Trance: offbeat opens, rolls | 138 | G Aeolian |
-| 05 | Acid electro: cowbells, breaks | 130 | A Dorian |
-| 06 | Dub techno: chord stabs (Dub chords), sparse, swung | 120 | F Pent minor |
-| 07 | Minimal glitch: threes on fours | 134 | B Pent major |
-| 08 | Rolling, tom-like percussion | 126 | Bb Mixolydian |
-| 09 | Warehouse: hard, rides, rumble (the Techno kit) | 136 | C Phrygian |
-| 10 | Deep field: half time, breaks | 118 | Eb Aeolian |
+Dust, Feel and Tricks: section 15.
 
 ---
 
-## 7. Sounds, kits and playing
+## 7. Pieces (presets) and saving
 
-![Sounds](img/hyp-sounds.png)
+There are 20 pieces. Each holds every setting, the scale, and six drum patterns.
 
-Each voice has sixteen sounds, and each drum eight, kept with the piece. Change them on the voice's own
-page (the **Sound** knob), or from any of its pages with **SEL** + **ALGORITHM**. The voice keeps playing
-what it was playing: its notes, envelope, LFO and filter carry over to the new sound.
-
-| Voice | Where | Sounds |
+| # | Key, tempo | Character |
 |---|---|---|
-| Pad | Pad, knob c | **Rhodes** (FM, blooming as it swells) · **Voices** (sung: formants) · **Strings** (two detuned saws; Detune spreads them) · **Glass** (an FM bell) · **Organ** (drawbars) · **Warm** (soft triangles) · **Stabs** (Rhodes chords on the off-beats, Pad env Release their length; Evolve adds a few) · **Dark** (Voices, closed down) · **Dub** (saw chords stabbed, dark, for dub techno) · **Trance** (a supersaw) · **Poly** (two detuned saws as a drifting pulse, an 80s poly) · **Hollow** (odd harmonics, like a clarinet) · **Pings** (the Glass bells, stabbed) · **Hits** (a house organ, stabbed) · **Rave** (supersaw stabs) · **Sine** (pure, for minimal) |
-| Drone | Drone, knob b | **Saws** (three, a few cents apart) · **Warm** (rounder, more sub) · **Grit** (driven) · **Dirty** (a distorted sub) · **Reese** (two saws far apart: phasing) · **Pulse** (its width wandering) · **FM** (the envelope opening it) · **Organ** · **Rumble** (the sub driven, a techno rumble) · **Sub** (a sine and its sub) · **Square** (hollow, deep house) · **Hoover** (detuned pulses and an octave down) · **Fifths** (the root and its fifth: a dub chord) · **Metal** (FM off the harmonics: clangy) · **Sync** (swept by the envelope) · **Bright** (the saws, the filter open) |
-| Acid | Acid env, knob d | **Saw** · **Square** (the 303's two) · **Driven** (pushed hard, up front) · **Sync** (hard sync, swept by the envelope) · **Pluck** (FM) · **PWM** · **Chip** (a raw 8-bit square) · **Sub** (with a square an octave down) · **Trance** (three detuned saws: a trance arp) · **Bleep** (a sine, the bleeps of early techno) · **Fifth** (a saw and its fifth: a rave stab) · **Bell** (FM) · **Organ** (a house organ riff) · **Laser** (its pitch falling with the envelope) · **Fold** (a sine folding over as the envelope opens) · **Soft** (a triangle, for quiet arps) |
+| 01 | A Dorian, 90 | Electric piano loop, bass filtered out of it, a horn |
+| 02 | G Dorian, 94 | Ninths, a flute |
+| 03 | Bb Mixolydian, 88 | Piano, a long boom kick, S950 |
+| 04 | C Dorian, 96 | Guitar chords, claps |
+| 05 | D minor, 92 | Piano chops, hard drums, MPC60 |
+| 06 | B minor, 96 | A chopped break, fourths on the electric piano |
+| 07 | E Phrygian, 86 | Crushed drums, a dark guitar |
+| 08 | F minor, 84 | Soft drums, a sine bass, loose |
+| 09 | F# minor, 87 | A long boom, a guitar, an upright |
+| 10 | Eb major, 80 | A rim for a snare, a flute, barely there |
+| 11 | C# pentatonic minor, 100 | Marimba, plucked strings, rims, dry |
+| 12 | Ab major, 72 | Strings, a flute, a slowed record, a big hall |
+| 13 | F Dorian, 104 | Piano stabs pitched down, a trombone, SP-1200 |
+| 14 | D Lydian, 86 | Everything late but the hats, a sine bass, a shaker |
+| 15 | C Phrygian, 78 | A detuned piano off a warped record, a long boom |
+| 16 | G Mixolydian, 92 | An 808, a sliding sine bass, strings, echo |
+| 17 | E pentatonic major, 98 | A drummer's break with ghost notes, a guitar, horns |
+| 18 | Bb minor, 68 | Marimba in octaves and a flute, far off |
+| 19 | F# pentatonic minor, 110 | Backwards piano chops, hat rolls, hard |
+| 20 | Eb Dorian, 82 | A hard triplet shuffle, strings on tape, a trombone |
 
-![The Kit page](img/hyp-screen-kit.png)
+| Action | How |
+|---|---|
+| Change piece now | Turn PRESETS |
+| Change piece on the bar | SEL + turn PRESETS while playing |
+| Store the piece | GLO (Global page), then tap SAVE. Playing, the music hushes for a moment while it writes |
+| Back to factory | On Global, hold SAVE 1.5 s |
 
-**The kit:** press **SEQ** three times for the Kit page. Each knob picks one drum's sound: the kick,
-the snare (and the clap with it), the hats (closed and open) and the perc, each from the same eight:
+While the power is on, every piece keeps your changes as you leave it, stored or not. A mark in the header
+shows a piece with changes that are not stored. After a power cycle only stored pieces come back as you left
+them. Power-on starts a random piece. One that was never stored is nudged a little each time (levels, tone, tempo).
 
-| Kit | The kick | The rest |
+---
+
+## 8. Drum sequencer
+
+Hold **SEQ**. Six drums, sixteen steps, the pattern chosen on knob 4.
+
+| Do | How |
+|---|---|
+| Turn a hit on or off | Tap one of the 16 white keys (lit: a hit; the playhead runs across them) |
+| Choose the drum | OCT- / OCT+ (kick, snare, clap, hat, open hat, perc) |
+| That drum's level, tune, decay | Knobs 1 to 3 |
+| Choose the pattern to edit | Knob 4, or SEL + white key 1 to 6 |
+| Copy the pattern | SEL + black key 1 to 6 |
+| Clear the drum's lane | SEL + OCT- |
+| Factory lane back | SEL + OCT+ |
+| Leave | Tap SEQ |
+
+A snare on steps 5 and 13 is the backbeat. A snare written anywhere else is played quietly, as a ghost note.
+
+---
+
+## 9. Bass sequencer
+
+Hold **ARP**. The page shows the line you hear, whichever pattern is playing. The first edit copies that line
+into your own and sets Pattern to **User**.
+
+| Do | How |
+|---|---|
+| Pick a step | Tap its white key |
+| Turn the picked step off or on | Tap the same key again (on: the chord's root) |
+| The step's note | Knob 1. "-" is a rest. 1 to 7 are the notes of the current chord's scale. L before the number is an octave lower, H an octave higher |
+| The step's mark | Knob 2: none, Acc (accent), Slide, Both |
+| The line's length | Knob 3, 1 to 16 steps |
+| Back to a ready line | Knob 4, Pattern (your steps are kept under User) |
+
+Notes are written as degrees, not fixed pitches, so the line follows the chords.
+
+---
+
+## 10. Chop sequencer
+
+Hold **ENV**. Sixteen steps of what happens to the sampled loop. The first edit copies the playing pattern
+and sets Chops to **User**.
+
+| Do | How |
+|---|---|
+| Pick a step | Tap its white key |
+| Switch the picked step | Tap the same key again: between "runs on" and the slice that belongs at that step |
+| The step | Knob 1. "-": the sound runs on. 1 to 8: strike that slice of the loop. x: cut to silence |
+| Back to a ready pattern | Knob 2, Chops |
+| Reverse, Octave | Knobs 3 and 4, as on the Sample page |
+
+Slices 1 to 4 are the first chord of the loop, 5 to 8 the second.
+
+---
+
+## 11. Song mode
+
+Press **HOME** twice. A song is eight slots played round and round.
+
+| Do | How |
+|---|---|
+| Song on or off | Knob 1 |
+| Choose the slot | OCT- / OCT+ |
+| The slot's section | Knob 2 |
+| The slot's drum pattern | Knob 3, 1 to 6 |
+| The slot's length | Knob 4: 1, 2, 4 or 8 bars |
+
+| Section | What plays |
+|---|---|
+| - | An empty slot, skipped |
+| Intro | Hats and keys, the filter opening |
+| Verse | No hook. Its last two bars lead into a Hook that follows |
+| Hook | Everything, the hook up front |
+| Break | No kick, no snare |
+| Drop | Drums and bass only |
+| Outro | An intro backwards, the filter closing |
+
+The last bar of each section turns around with a fill. The factory song is: Intro, Verse, Hook, Verse, Hook,
+Break, Hook, Outro. With Song off, Motion arranges by itself.
+
+---
+
+## 12. FX menu
+
+Press **FX**. Now every key is an effect for as long as it is held. The screen lists them all.
+
+| Key | Effect | Key | Effect | Key | Effect |
+|---|---|---|---|---|---|
+| F3 | Repeat 1/2 | D4 | Repeat 1/32 | B4 | Mute snare |
+| F#3 | Scratch | D#4 | Fill | C5 | Mute hook |
+| G3 | Repeat 1/4 | E4 | Reverse | C#5 | Solo hook |
+| G#3 | Cuts | F4 | Tape stop | D5 | Mute bass |
+| A3 | Repeat 1/6 | F#4 | Solo kick | D#5 | Solo bass |
+| A#3 | Throw (echo) | G4 | Mute kick | E5 | Mute keys |
+| B3 | Repeat 1/8 | G#4 | Solo hats | F5 | Low-pass |
+| C4 | Repeat 1/16 | A4 | Mute hats | F#5 | Solo keys |
+| C#4 | Crush | A#4 | Solo snare | G5 | High-pass |
+
+| Do | How |
+|---|---|
+| Choose what the effects hit | OCT- / OCT+: All, Drums, Keys, Bass, Hook. A repeat on Keys repeats only the keys |
+| Lock an effect on | Hold SAVE and tap its key. Tap again to unlock |
+| Lock several at once | Hold their keys, then press SAVE |
+| Unlock one | Tap its key (without SAVE) |
+| Close | FX again. Locked effects stay on and FX blinks |
+
+Tapping SAVE alone in the FX menu is still the breakdown. The FX target is stored with the piece.
+
+---
+
+## 13. Performing: breakdown, build, drop, freeze
+
+| Move | How | What happens |
 |---|---|---|
-| Hypno | Deep | Metallic 808-style hats, a soft rim |
-| House | Round | A wide clap, long open hats, congas |
-| Techno | Hard, with a rumble tail | Tight clap, metal hats, a bell perc |
-| Acid | Punchy 909-style | A cowbell for the perc |
-| Break | Distorted | A cracking snare, noisy hats, a tom. The Break kick also chops the drums live (ghost snares, extra kicks, 32nd rolls; Evolve: more) and crushes them. |
-| Minimal | Short and clicky | A rim for the snare, tight hats, a woodblock |
-| Hard | Industrial: distorted, a long rumble | A noisy snare, a metal clank; the Hard kick crushes the drums a little |
-| 808 | A long boom | A snappy snare, a wide clap, a cowbell |
+| Breakdown | Tap SAVE | On the next bar the drums drop out. It lasts until you end it |
+| Cancel | Tap SAVE again before the bar | Never mind |
+| Build | Tap SAVE in a breakdown | Four bars of build, then the drop |
+| Drop | Hold SAVE | Straight back in on the next bar |
+| Freeze | REC | The chord holds and the reverb rings on. Again: it moves on |
+| Next chord | EDIT | On the next bar |
+| Next pattern | SEL + white key 1 to 6 | On the next bar |
+| Next piece | SEL + PRESETS | On the next bar |
+| Mute or solo a part | FX, then its key | While held, or locked with SAVE |
 
-On any of the drums' pages, **SEL** + **ALGORITHM** turns all four to the next kit at once. Mix them
-freely: a Techno kick under House hats is fine.
+---
 
-### Playing a voice by hand
+## 14. Playing a part by hand
 
-![Playing the drone by hand](img/hyp-device-play.png)
+1. Go to a page of the part: Keys (ENV), Hook (LFO) or Bass (ARP).
+2. Hold **SEL** and press **ENV**. The part stops following the algorithm.
+3. The keys now play it, on that part's pages. OCT- / OCT+ move its octave.
+4. **SEL + ENV** again gives it back to the music.
 
-The keys set the scale, as ever. To play a voice yourself, take it off the algorithm: go to any of its pages
-(**ENV** the pad, **LFO** the drone, **ARP** the acid), hold **SEL** and press **ENV**. It goes quiet and
-the line above the knobs says BY HAND. On a page that isn't a voice's, SEL + ENV just says so. Now, while its pages are on screen (Pad, Pad env, Pad LFO or Chords; the
-drone's three; the acid's three), the keys play it over the rest of the song:
+On any other page the keys still edit the scale.
 
-- **Pad:** up to four notes at once, each on one of its voices, with the Pad env's Attack and Release
-  (quicker than the breaths).
-- **Drone:** the last key held, two octaves down; the envelope opens on each new press.
-- **Acid:** the last key held, an octave down, with its filter and envelope. A second key while one is
-  held slides to it, as a 303 does.
+---
 
-Everything else carries on with the algorithm: the other voices, the chords, the drums. The keys follow the
-voice's octave and the song's (OCT− / OCT+), and the lit keys still show the scale, so you can see what's in
-key. It works while stopped too. A key keeps playing until you let go, even if you change page; on any other
-page (Tempo, Global and so on) the keys still edit the scale. **SEL** + **ENV** on its pages again puts it back
-on the algorithm. Which voices are played by hand is kept with the piece. MIDI out sends what you play, on
-the voice's channel.
+## 15. Feel, Tricks and Dust
 
-Pieces stored with a style before version 1.0.27 come back with that style's sounds and kit.
+**Feel** (GLO x3)
 
-### Links: the drums into the voices
-
-The drum hits can be patched into the voices, like trigger cables on a modular. **SEL + SEQ** turns the
-links on and off without losing their amounts (+LINK shows on the line above the knobs while they're
-on); the **Links** page (SEQ, then SEQ again) sets each one, 0 being none. They're stored with the piece.
-
-| Link | What it does |
+| Knob | What |
 |---|---|
-| K>Drone | Each kick opens the drone's filter, falling back over the beat: a rolling bass that follows your kick pattern. The amount sets how far and how long. |
-| S>Pad | Each snare or clap flashes the pad's filter open and swells it a little, so the pad answers the backbeat. |
-| H>Acid | A hat landing on an acid note accents it: busier hats, a squelchier 303. |
-| P>Clock | The acid line steps only when the perc lane hits, so the perc pattern in the sequencer becomes the acid's rhythm. In a breakdown or build, with the drums out, it runs free again. |
+| Producer | Sets a whole group of settings at once in the manner of a producer, then you can change any of them. Dilla: straight hats, everything else late, a sine bass, chords pushed. Premier: tight re-struck stabs, MPC60. Pete Rock: the loop, horns, bass filtered off the record, SP-1200. RZA: slowed far, a piano, wobble. Madlib: the loop barely touched, dusty |
+| Hat swing | The hats' own swing, apart from the kick's and snare's (50% is straight) |
+| Loose | Not random: each part gets a fixed shift, the same every bar. Kick early, snare late, hats uneven |
+| Push | The bar's second chord lands a sixteenth early |
 
-Muting a drum with FX silences it but its hits still drive the links: mute the perc and it's a pure
-clock for the acid.
+**Tricks** (GLO x4)
 
----
-
-## 8. The sequencer
-
-![The sequencer](img/hyp-device-seq.png)
-
-**Hold SEQ** to open it; tap SEQ to go back to the Drums page.
-
-- Six lanes: kick, snare, clap, closed hat, open hat, perc. Sixteen steps.
-- The sixteen **white keys** are the steps of the drum you're on. They light where it hits, and the light running across them is the playhead. Tap a key to turn its hit on or off.
-- **OCT−** / **OCT+** choose the drum.
-- The knobs: the drum's **Level**, **Tune** (±1 octave) and **Decay**, and the **Pattern** you're editing (even before it plays).
-- With **SEL** held: black keys 1–6 copy this pattern into pattern 1–6, OCT− clears this drum's lane, OCT+ puts back the piece's own lane, white keys 1–6 choose the pattern to edit.
-
-![The sequencer's screen](img/hyp-screen-seq.png)
-
----
-
-## 9. Effects
-
-![The FX menu](img/hyp-device-fx.png)
-
-Press **FX** to open the menu; press it again to close it. While it's open, every key is an effect,
-playing while you hold it.
-
-**Locking:** hold **SAVE** for lock mode. Each key you tap locks its effect on (it turns purple), one at
-a time or several together; tap a locked one again to unlock it. Keys already held when SAVE goes down
-lock too. Let go of SAVE and the locks stay while you play other effects over them. To turn one off, just
-tap its key (no SAVE needed): the others stay locked. Tapping SAVE alone in FX is still the breakdown.
-
-**Locks outlast the menu:** close FX and the locked effects keep playing (FX blinks, and FX shows by the
-tempo), so the keys are free for the scale or a voice again. To turn one off, open FX and tap its key.
-
-For example: FX, then hold SAVE, tap Gate 1/8, tap Crush, let go of SAVE: both stay on.
-
-| Keys | Notes | Effect |
-|---|---|---|
-| White 1–6 | F3 G3 A3 B3 C4 D4 | Beat repeat 1/2, 1/4, 1/6, 1/8, 1/16, 1/32, from the next sixteenth (the shortest held wins) |
-| White 7–8 | E4, F4 | Reverse, tape stop |
-| White 9–14 | G4 A4 B4 C5 D5 E5 | Mute kick, hats, snare (with clap and perc), drone, acid, pad (with noise) |
-| White 15–16 | F5, G5 | Low-pass, high-pass, closing in |
-| Black 1–5 | F#3 Ab3 Bb3 C#4 Eb4 | Gate 1/16, gate 1/8, echo throw, crush, drum fill |
-| Black 6–11 | F#4 Ab4 Bb4 C#5 Eb5 F#5 | Solo kick, hats, snare, drone, acid, pad |
-
-Beat repeat and reverse play back the last moment of the mix (just under a second); a 1/2 repeat that
-doesn't fit at slower tempos plays as a 1/4.
-
----
-
-## 10. Performing
-
-![A build](img/hyp-screen-build.png)
-
-- **Breakdown: tap SAVE.** The drums drop out on the next bar, the drone closes and the pad rises, for as long as you leave it.
-- **Build: tap SAVE again.** A four-bar snare roll with the drone opening, then the drop.
-- **Drop: hold SAVE.** Straight back in on the next bar. SAVE lights during a breakdown or build and blinks while one waits for the bar.
-- **Freeze: REC.** The chord holds and the reverb rings on; press again to let it move.
-- **Next chord: EDIT.** Moves on at the next bar.
-- **The scale: the keys.** Each adds or removes its note; the root stays. ALGORITHM picks a mode.
-- **Patterns.** Drums page, knob d, or SEL + white keys 1–6. A change waits for the bar, so turning past patterns plays none of them.
-- **Drum drift: the patterns change by themselves** (SEQ four times). **Change** moves on to the next pattern,
-  or a random one from 1 to the **Pool**, **Every** so many bars, or with each chord change. The bar before a
-  change ends in a fill, the snare and hats rolling in. **Mutate** rewrites a little at the same moments:
-  Shift moves a hit or two a step, Morph also adds or takes one. The kick and clap stay as written, so the
-  floor holds, and what changes stays in the pattern (store the piece to keep it). Mutate works with
-  Change off too, wearing one pattern in slowly. Off by default; each piece keeps its own.
-
-There's no song saving: record the audio (or MIDI out) into your DAW and keep the takes you like.
-
----
-
-## 11. Shift
-
-Hold **SEL** and:
-
-| With | Does |
+| Knob | What |
 |---|---|
-| White keys 1–6 | Pattern 1–6, on the bar. The keys light the one chosen; the one still playing blinks. |
-| PRESETS | The next or previous piece, on the next bar ("PIECE 03 NEXT BAR" until it comes). |
-| ALGORITHM | The sound of the voice on screen; on the drums' pages, the whole kit. |
-| SEQ | The links on and off. |
-| ENV | On a voice's page: that voice (pad, drone or acid) off the algorithm, played by hand; again, back. |
-| GLO | Remote: the FM-1 plays the emulator (see 13). |
-| Black keys 1–6 (sequencer) | Copy the pattern you're editing into pattern 1–6. |
-| OCT− (sequencer) | Clear this drum's lane. |
-| OCT+ (sequencer) | This drum's lane back to the piece's own. |
+| Skip one | Every second bar starts without its kick |
+| Shaker | A low shaker behind the hats' off-beats |
+| Alt pitch | Every fourth bar the chops play at another pitch: -5, -4, -3 or +1 semitones |
+| Bass loop | The bass phrase is 1 bar, or 3 or 7 bars with the last bar played another way |
 
-Keys pressed while SEL is held are never notes or effects.
+**Dust** (GLO x2)
 
----
-
-## 12. Themes and MIDI
-
-![Themes](img/hyp-themes.png)
-
-**Global** (GLO): **Root**, **Theme** (Synth, Acid, Ice, Ember, Phosphor), **Tune** (±50 cents) and
-**MIDI out**.
-
-**MIDI out** (USB): the pad's notes on channel 1, the drone on 3, the acid on 4, the drums on 10
-(General MIDI notes), and MIDI clock with start and stop.
-
-**MIDI in:** channel 1 notes add or remove their note from the scale; clock and start / stop drive the
-tempo (EXT shows in place of the tempo).
-
----
-
-## 13. The emulator
-
-The [emulator](../emu/) runs the firmware itself in the browser. Drag a knob up or down, or scroll over
-it. Click buttons and keys; Shift-click (or right-click) a button to hold it down, click again to let go:
-that's how to hold SEQ, SAVE, SEL or HOME. **New start** powers it off and on (stored pieces stay, in that
-browser); **Forget stored** clears them.
-
-| Key | Does |
+| Knob | What |
 |---|---|
-| Space | PLAY |
-| Enter | REC |
-| Esc | HOME |
-| V / L / P | ENV / LFO / ARP |
-| M | SEQ (hold: the sequencer) |
-| O / C / N | GLO / EDIT / SEL |
-| ` | FX |
-| B | SAVE |
-| Z / X | OCT− / OCT+ |
-| Up / Down | SELECT |
-| Q–I, A–K | White keys 1–8, 9–16 |
-| 1–0, - | Black keys 1–11 |
-
-### Playing it from the FM-1 (remote)
-
-Plug the FM-1 in by USB, open the emulator in Chrome, Edge or Firefox, switch it on and press **Connect
-MIDI** (allow MIDI when the browser asks). Then, on the FM-1, hold **SEL** and press **GLO**: the screen
-says REMOTE, the FM-1 stops and goes quiet, and its whole panel plays the emulator: every button, key and
-knob, MASTER too. The emulator's lights come back to the FM-1's buttons and keys, so the panel reads as
-it always does; the emulator's screen is the one to watch. The FM-1 shows PLAYING THE BROWSER while the
-emulator answers and WAITING FOR THE BROWSER when it doesn't. **SEL** + **GLO** again gives the FM-1 back,
-stopped (PLAY starts it).
-
-**For livestreams:** the emulator's **Stream view** button (or the address with `?stream`) puts the FM-1 and
-its screen, large, on a clean 16:9 stage for OBS or any capture. Whatever is pressed glows, on the real FM-1
-through the remote or clicked here; a knob turning gets a ring; a strip under the screen names the last
-moves; FM-1 LINKED shows while the remote is on. Its small bar (Connect MIDI, Exit) and the pointer hide when
-the mouse rests.
-
-How it talks, for the curious: USB MIDI channel 16. Keys are notes 48–74, buttons CC 102–115 (127 down,
-0 up), the knobs CC 85–91 (64 ± the detents), MASTER CC 7, and CC 116 is a hello each second. The
-emulator sends its lights back the same way, with CC 117 each second.
-
-### Any other controller (MIDI learn)
-
-With M-VAVE's own firmware on the FM-1, or any MIDI keyboard or controller, the keys play the
-emulator's keys as soon as it's connected (by pitch, F3 to G5; notes outside fold into that range). For
-everything else, press **MIDI learn**, click a control on the emulator (it's outlined), then press or move
-the one you want on your controller. Learn as many as you like and press **Done learning**. Buttons and
-keys take a note or a CC; knobs take a CC, absolute (a knob or fader) or relative (an endless encoder: pick
-which in the list). The list is kept in that browser; **Forget learned** clears it.
+| Sampler | The whole mix through an old sampler's converters: SP-1200, S950, MPC60, or Clean |
+| Glue | Tape saturation and a compressor |
+| Wobble | The record's wow and flutter on the keys |
+| Loose | The same Loose as on Feel |
 
 ---
 
-## 14. Troubleshooting
+## 16. Lights
 
-- **No sound:** check MASTER, and that PLAY is lit. A piece's layer levels can be at 0: each voice's page has its level on KNOB 1.
-- **The installer doesn't find the FM-1:** use Chrome or Edge, a USB data cable (not charge-only), and close any DAW holding its MIDI port.
-- **An install was cut off:** run it again; the FM-1 stays in update mode until it finishes.
-- **A stored piece came back as it was before:** it was stored while playing and the power went off before the music stopped.
-- **The emulator doesn't see the FM-1:** close any DAW holding its MIDI port, and use Chrome, Edge or Firefox (Safari has no Web MIDI). The FM-1 must be in remote (SEL + GLO) for its panel to play the emulator.
-- **Crackles or dropouts:** please report the piece, its sounds and the tempo ([a bug report](https://github.com/RustyPawz/fm1-HYP1/issues/new/choose) on GitHub, or the [board](../board/)).
+| Light | Meaning |
+|---|---|
+| A page button | Its group of pages is on screen |
+| PLAY | Playing |
+| REC | Frozen |
+| SAVE | Lit: a breakdown or build. Blinking: one is waiting for the bar |
+| FX | Lit: the menu is open. Blinking: effects are locked on with the menu closed |
+| Keys, normally | The notes in the scale |
+| Keys, in a sequencer | The steps that play, and the playhead |
+| Keys, SEL held | White 1 to 6: the chosen pattern lit, the playing one blinking. In the drum sequencer the black keys show copy targets |
+| Keys, FX menu | The effects that are on |
 
 ---
 
-## 15. Credits
+## 17. MIDI
 
-HYP-1 is a [RedtailWorks](https://www.redtail.works) project (videos on
-[YouTube](https://www.youtube.com/@RedtailWorks)), a fork of
-[AMB-1](https://github.com/charlesvestal/fm1-amb) by Charles Vestal. The platform (USB, update loader,
-storage, installer) is [Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita (@kurogedelic),
-Hügelton Instruments. Screen font: Chakra Petch (SIL OFL). Licence: GPL-3.0.
+Inherited from HYP-1, not changed by BAP-1.
 
-HYP-1 is free. If it's found a place in your music, you can support it on [Ko-fi](https://ko-fi.com/redtailworks).
+| Direction | What |
+|---|---|
+| Out (USB) | Keys on channel 1, hook on 3, bass on 4, drums on 10 (General MIDI notes), clock with start and stop |
+| In (USB and the TRS jack) | Channel 1 notes add or remove their note from the scale. Clock and start / stop drive the tempo |
 
-M-VAVE and FM-1 are trademarks of their owners; HYP-1 is not affiliated with M-VAVE.
+The FM-1 also appears as a USB audio input on a computer, so the music can be recorded over USB.
 
-<sub>Runners: hold shift and edit the beat.</sub>
+---
+
+## 18. Troubleshooting
+
+| Problem | Try |
+|---|---|
+| No sound | MASTER, and PLAY lit. A part's level can be 0: knob 1 on its page |
+| The keys do nothing musical | Normally they edit the scale. Use SEL + ENV on a part's page to play it |
+| My bass or chop edits vanished | Pattern (or Chops) was turned away from User. Turn it back to User |
+| Drum drift does nothing | It is off while Song is on |
+| A piece came back different after power-on | It was not stored (GLO, then SAVE) |
+| The installer does not find the FM-1 | Chrome or Edge, a data cable, no DAW holding the MIDI port |
+| An install was cut off | Run it again. Or hold REC at power-on for update mode |
+| Something is wrong | Please open an issue on this repository with the piece number and what you did |
+
+---
+
+## 19. Credits
+
+BAP-1 by s1nka. A fork of [HYP-1](https://github.com/RustyPawz/fm1-HYP1) by RedtailWorks (RustyPawz), itself
+a fork of [AMB-1](https://github.com/charlesvestal/fm1-amb) by Charles Vestal, built on fm1-base and
+felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments). GPL-3.0-only.

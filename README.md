@@ -13,6 +13,24 @@ Made by **s1nka**.
 *Screenshots from the simulator. Top row: boot card, home, Keys, Bass line, Drums. Bottom row: Song, drum
 sequencer, bass sequencer, chop sequencer, FX menu.*
 
+## Manual
+
+**[Read the full manual](docs/MANUAL.md)**: every page and knob, the drum, bass and chop sequencers, song mode,
+the FX menu, and all the holds and two-button shortcuts.
+
+| Shortcut | What |
+|---|---|
+| Hold SEQ / ARP / ENV | Drum / bass / chop step sequencer |
+| HOME + SELECT | Tempo from any page |
+| SEL + ALGORITHM | Next sound of the part on screen (drum pages: the kit) |
+| SEL + PRESETS | Change piece on the next bar |
+| SEL + white key 1 to 6 | Drum pattern 1 to 6 |
+| SEL + ENV | Play the part on screen by hand |
+| SAVE tap / tap again / hold | Breakdown / build and drop / drop |
+| GLO then SAVE (hold 1.5 s) | Store the piece (factory reset) |
+| FX, then keys; SAVE + key | Effects while held; lock an effect |
+| FX, then OCT- / OCT+ | Which instrument the effects hit |
+
 ## What it is a fork of
 
 BAP-1 is a fork of [HYP-1](https://github.com/RustyPawz/fm1-HYP1) by RedtailWorks (RustyPawz), the
