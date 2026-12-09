@@ -6,5 +6,6 @@
   "author": "s1nka",
   "displayname": "BAP-1",
   "play": "https://sinka48.github.io/BAP-1/emu/",
-  "color": "#F0563C"
+  "color": "#F0563C",
+  "verify": "hub-f0885345"
 }
