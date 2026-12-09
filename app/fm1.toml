@@ -20,5 +20,5 @@ author = "s1nka"
 description = "BAP-1 turns the M-VAVE FM-1 into a boom bap beat machine. It plays from the moment it's switched on: chopped keys, a bass line, a horn hook and dusty drums, twenty pieces to start from, with step editing and a song mode."
 tags = ["groovebox", "generative", "sequencer"]
 install = "https://sinka48.github.io/BAP-1/install/"
-site = "https://sinka48.github.io/BAP-1/hyp/"
+site = "https://sinka48.github.io/BAP-1/"
 screenshot = "docs/img/bap1-home.png"

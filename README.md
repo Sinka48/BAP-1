@@ -55,7 +55,7 @@ BAP-1 is free and open source under the same licence, GPL-3.0-only (see [LICENSE
 
 Every push is built by GitHub Actions into the device package (`hyp.fwsc`; the build keeps HYP-1's file
 names) and a web installer: <https://sinka48.github.io/BAP-1/install/> (Chrome or Edge, FM-1 on USB).
-The emulator runs in the browser: <https://sinka48.github.io/BAP-1/hyp/>.
+The emulator runs in the browser: <https://sinka48.github.io/BAP-1/emu/>.
 
 Install at your own risk. The web installer can put M-VAVE's own firmware back, and an FM-1 that fails to
 start twice comes up in a safe mode the installer can reach.
