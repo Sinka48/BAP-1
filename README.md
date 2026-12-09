@@ -6,8 +6,6 @@ upright bass, a horn hook. You shape it, write your own drum, bass and chop patt
 
 Made by **s1nka** ([s1nka.com](https://s1nka.com)).
 
-![BAP-1 boot card](docs/img/bap1-boot.png)
-
 ![BAP-1 home screen](docs/img/bap1-home.png)
 
 ![BAP-1 screens: boot card, home, keys, bass line, drums, song, drum sequencer, bass sequencer, chop sequencer, FX](docs/img/bap1-screens.png)

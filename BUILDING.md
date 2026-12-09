@@ -92,7 +92,7 @@ Every push to `main` runs `.github/workflows/firmware.yml`:
    annotations on the run).
 4. It builds the site with `tools/make_pages.py` (landing page, manual, PDF manual, browser emulator,
    web installer, the board, firmware download) and deploys it to GitHub Pages at
-   <https://rustypawz.github.io/fm1-HYP1/>. The firmware is also kept as the run's artifact.
+   <https://sinka48.github.io/BAP-1/>. The firmware is also kept as the run's artifact.
 
 The board (`web/board.html`) shows the repository's GitHub Discussions with [giscus](https://giscus.app):
 the workflow looks up the Discussions categories each build (`board/config.json`), so it switches itself
