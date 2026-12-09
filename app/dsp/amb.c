@@ -65,10 +65,10 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     [P_DD_MUTATE] = {"Mutate", 0, 2, 0},
     [P_LOFI] = {"Sampler", 0, EN_NSAMPLER - 1, 0},      [P_GLUE] = {"Glue", 0, 100, 45},       [P_WOBBLE] = {"Wobble", 0, 100, 30},
     [P_LOOSE] = {"Loose", 0, 100, 25},      [P_STABS] = {"Stabs", 0, 100, 0},
-    [P_SLOW] = {"Slowed", 0, 7, 4},       [P_CUTS] = {"Cuts", 0, 100, 50},
+    [P_SLOW] = {"Slowed", 0, 7, 4},       [P_CUTS] = {"-", 0, 0, 0},
     [P_AC_PAT] = {"Pattern", 0, 16, 0},     [P_HK_PAT] = {"Lick", 0, 12, 0},       [P_CH_PAT] = {"Chops", 0, 8, 0},
     [P_PROG] = {"Loop", 0, 14, 0},          [P_CH_REV] = {"Reverse", 0, 100, 15},  [P_CH_OCT] = {"Octave", 0, 100, 12},
-    [P_CH_TREM] = {"Tremolo", 0, 100, 50},  [P_HK_ANS] = {"Answer", 0, 1, 1},      [P_AUTOFX] = {"Auto FX", 0, 100, 40},
+    [P_CH_TREM] = {"Tremolo", 0, 100, 50},  [P_HK_ANS] = {"Answer", 0, 1, 1},      [P_AUTOFX] = {"-", 0, 0, 0},
     [P_AC_SUB] = {"Sub", 0, 100, 50},       [P_DB_PUNCH] = {"Punch", 0, 100, 60},  [P_KK_SUB] = {"Kick sub", 0, 100, 60},
     [P_SN_CLAP] = {"Clap", 0, 100, 60},     [P_HAT_FILL] = {"Hat fills", 0, 100, 60},
 };
@@ -2055,12 +2055,10 @@ static void lines_step(void)                    /* the lines' sixteenth (swung w
 static uint32_t song_bar;                        /* bars since the piece began */
 static uint8_t arr_intro, arr_drop, arr_turn;    /* this bar: the intro; a drop (1: its second half, 2: all of it); a turnaround */
 static float intro_open = 1.0f;                 /* the intro: the record's filter, opening */
-static uint8_t arr_enter, arr_pre, arr_back, arr_mid;   /* the hook comes in; next bar it does; back from a drop; a block's middle */
 static void arr_bar(void)
 {
     const uint32_t b = song_bar++;
-    arr_back = (uint8_t)(arr_drop != 0);
-    arr_drop = arr_turn = arr_enter = arr_pre = arr_mid = 0;
+    arr_drop = arr_turn = 0;
     hk_tease = hk_alt = 0;
     if (motion <= 0.0f) {
         arr_intro = 0;
@@ -2077,9 +2075,6 @@ static void arr_bar(void)
         const uint32_t k = b - 4u;
         const uint8_t was = arr_hook;
         arr_hook = (uint8_t)(k >> 3 & 1u);
-        arr_enter = (uint8_t)(arr_hook && !was);
-        arr_pre = (uint8_t)((k & 15u) == 7u);
-        arr_mid = (uint8_t)((k & 7u) == 3u);
         hk_tease = (uint8_t)(!arr_hook && (k & 7u) >= 6u);   /* a verse's last two bars: the hook's lick, from the other
                                                  * instrument (a flute for the horn); and the hook's own second half */
         hk_alt = (uint8_t)(hk_tease || (arr_hook && (k & 4u)));
@@ -2090,85 +2085,6 @@ static void arr_bar(void)
         if ((k & 7u) == 7u && sec == SEC_GROOVE && frand() < 0.3f + 0.5f * motion)
             arr_drop = (uint8_t)(frand() < 0.3f ? 2 : 1);
     }
-}
-
-/* ------------------------------------------------------------ the DJ's hands --- */
-/* What a DJ adds to a beat (CUTS: how loud; 0, none), where the arrangement leaves room: a scratch in a drop-out
- * or on a bar's last beat (a horn note or the orchestra hit under the hand: read forwards and back, fast in the
- * middle of the stroke and stopped at its ends), the orchestra hit on the one when the hook comes in or the beat
- * comes back, a cymbal backwards into the hook, and once in a while a siren. */
-typedef struct { const ins_zone_t *z; float pos, inc; int32_t wait; } fxv_t;
-static fxv_t fx_hit, fx_rev;
-static struct { const ins_zone_t *z; float pos, ph, dph, k; int32_t left, half; } scr;
-static struct { float ph, t, dt; } sir = {0.0f, 1.0f, 0.0f};
-
-static void fx_hit_fire(void)
-{
-    fx_hit.z = &INS_ZONE[INS[INS_HIT].first];
-    fx_hit.pos = 0.0f;
-    fx_hit.inc = fx_hit.z->rate * fm_exp2f((float)((par[P_ROOT] + 6) % 12 - 6) * (1.0f / 12.0f));   /* on the piece's root */
-}
-
-static void fx_rev_fire(float dur)              /* a cymbal backwards, to end dur samples on */
-{
-    const ins_zone_t *z = &INS_ZONE[INS[INS_CRASH].first];
-    const float all = (float)z->len - 2.0f, span = dur * z->rate;
-    fx_rev.z = z;
-    fx_rev.inc = z->rate;
-    fx_rev.pos = fm_minf(span, all);
-    fx_rev.wait = span > all ? (int32_t)((span - all) / z->rate) : 0;
-}
-
-static void scr_fire(int steps)                 /* a scratch, so many sixteenths long: strokes of an eighth, then of a sixteenth */
-{
-    scr.z = &INS_ZONE[INS[frand() < 0.5f ? INS_HIT : INS_HORN].first];
-    scr.pos = 1.0f;
-    scr.ph = 0.0f;
-    scr.dph = 0.5f / step_len;
-    scr.k = 1.7f * scr.z->rate * (frand() < 0.5f ? 1.0f : 1.35f);
-    scr.left = (int32_t)((float)steps * step_len);
-    scr.half = scr.left / 2;
-}
-
-static uint32_t fx_auto;
-static uint8_t fx_plan;                         /* this bar: 1 the stutter, 2 the tape stop */
-static void cuts_step(int st, int groove)       /* each sixteenth: is there room for one? */
-{
-    const float c = fm_minf((float)par[P_CUTS] * 0.02f, 1.0f);
-    if (st == 0) {                              /* AUTO FX: the last bar of four gets a stutter (an eighth looped, then
-                                                 * a sixteenth); the bar before the hook, sometimes, the tape run down */
-        const float a = (float)par[P_AUTOFX] * 0.01f;
-        fx_auto = 0;
-        fx_plan = 0;
-        if (groove && motion > 0.0f && !arr_intro && !arr_drop && a > 0.0f) {
-            if (arr_pre && frand() < 0.35f * a)
-                fx_plan = 2;
-            else if ((arr_mid || arr_pre) && frand() < 0.8f * a)
-                fx_plan = 1;
-        }
-    } else if (fx_plan == 1 && st == 11) {
-        fx_auto = 1u << FX_RPT8;
-    } else if (fx_plan == 1 && st == 13) {
-        fx_auto = 1u << FX_RPT16;
-    } else if (fx_plan == 2 && st == 12) {
-        fx_auto = 1u << FX_STOP;
-    }
-    if (!groove || c <= 0.0f || motion <= 0.0f || arr_intro)
-        return;
-    if (st == 0 && ((arr_enter && frand() < 0.5f * c) || (arr_back && frand() < 0.4f * c)))
-        fx_hit_fire();
-    if (st == 0 && arr_enter && frand() < 0.12f * c) {
-        sir.t = 0.0f;
-        sir.dt = 1.0f / (8.0f * step_len);
-    }
-    if (st == 8 && arr_pre && frand() < 0.6f * c)
-        fx_rev_fire(8.0f * step_len);
-    if (st == 8 && arr_drop == 1 && frand() < 0.9f * c)
-        scr_fire(7);
-    else if (st == 4 && arr_drop == 2 && frand() < 0.9f * c)
-        scr_fire(9);
-    else if (st == 12 && arr_mid && !arr_drop && frand() < 0.45f * c)
-        scr_fire(4);
 }
 
 /* the grid: one call a sixteenth (MIDI clock: 6 ticks) */
@@ -2402,7 +2318,6 @@ static void tick(void)
         }
     }
     intro_open = arr_intro ? 0.12f + 0.88f * (float)((song_bar - 1u) * 16u + (uint32_t)st) * (1.0f / 64.0f) : 1.0f;
-    cuts_step(st, groove);
     en_drum_pos = (uint8_t)st;
     line_due = (uint8_t)(1u | ((!(links_on() && par[P_LK_PERC] && sec == SEC_GROOVE) || perc_hit) ? 2u : 0u));   /* the links:
                                                  * the perc lane can be the bass's clock */
@@ -2828,9 +2743,7 @@ static void notes_off(void)
     for (i = 0; i < 4; i++)
         en_midi_out(0xB0 | (uint32_t)i, 123, 0);
     en_midi_out(0xB9, 123, 0);
-    chop_cut();                                 /* the record's slices, a scratch */
-    fx_auto = 0;
-    scr.left = 0;
+    chop_cut();                                 /* the record's slices */
 }
 
 /* KEYS PLAYED ON A VOICE'S PAGE (en_note, from the UI): the pad takes up to four at once, each on one of its
@@ -3185,7 +3098,7 @@ static inline void rb_write(float l, float r)
 
 static void fx_control(uint32_t n)              /* once a chunk: what the held effects ask for */
 {
-    uint32_t m = fx_req | fx_auto, solo = m >> FX_SOLO0 & 63u;
+    uint32_t m = fx_req, solo = m >> FX_SOLO0 & 63u;
     float dt = (float)n * (1.0f / EN_SR);
     int t, want = -1;
     fx_on = m;
@@ -3584,91 +3497,6 @@ static void render_pad(uint32_t n)
         stab_env = 0.8f;
     stab_env = fm_flush(stab_env);
     pad_bus(n);
-}
-
-static void render_fx(uint32_t n)
-{
-    const float g = (float)par[P_CUTS] * 0.01f * 1.1f;
-    uint32_t j;
-    if (fx_hit.z) {
-        const ins_zone_t *z = fx_hit.z;
-        const uint8_t *d = &INS_DATA[z->off];
-        float pos = fx_hit.pos;
-        for (j = 0; j < n && pos < (float)z->len - 2.0f; j++) {
-            const uint32_t i = (uint32_t)pos;
-            const float a = DRS_MU[d[i]], x = (a + (DRS_MU[d[i + 1u]] - a) * (pos - (float)i)) * g * 0.9f;
-            mixl[j] += x;
-            mixr[j] += x;
-            rsend[j] += x * 0.5f;
-            esend[j] += x * 0.3f;
-            pos += fx_hit.inc;
-        }
-        fx_hit.pos = pos;
-        if (j < n)
-            fx_hit.z = 0;
-    }
-    if (fx_rev.z) {
-        const ins_zone_t *z = fx_rev.z;
-        const uint8_t *d = &INS_DATA[z->off];
-        float pos = fx_rev.pos;
-        for (j = 0; j < n && pos > 1.0f; j++) {
-            uint32_t i;
-            float a, x;
-            if (fx_rev.wait > 0) {
-                fx_rev.wait--;
-                continue;
-            }
-            i = (uint32_t)pos;
-            a = DRS_MU[d[i]];
-            x = (a + (DRS_MU[d[i + 1u]] - a) * (pos - (float)i)) * g * 0.9f;
-            mixl[j] += x;
-            mixr[j] += x * 0.8f;
-            rsend[j] += x * 0.4f;
-            pos -= fx_rev.inc;
-        }
-        fx_rev.pos = pos;
-        if (j < n)
-            fx_rev.z = 0;
-    }
-    if (scr.left > 0) {
-        const ins_zone_t *z = scr.z;
-        const uint8_t *d = &INS_DATA[z->off];
-        const float top = (float)z->len - 3.0f;
-        float pos = scr.pos, ph = scr.ph;
-        for (j = 0; j < n && scr.left > 0; j++, scr.left--) {
-            const float v = sine(ph), av = fm_fabsf(v);
-            const uint32_t i = (uint32_t)pos;
-            const float a = DRS_MU[d[i]];
-            const float x = (a + (DRS_MU[d[i + 1u]] - a) * (pos - (float)i)) * fm_minf(av * 4.0f, 1.0f) * g * 0.8f *
-                            (scr.left < 256 ? (float)scr.left * (1.0f / 256.0f) : 1.0f);
-            mixl[j] += x * 0.8f;
-            mixr[j] += x;
-            rsend[j] += x * 0.3f;
-            esend[j] += x * 0.15f;
-            pos = fm_clampf(pos + scr.k * v, 1.0f, top);
-            ph += scr.left < scr.half ? 2.0f * scr.dph : scr.dph;   /* the second half: twice as fast */
-            if (ph >= 1.0f)
-                ph -= 1.0f;
-        }
-        scr.pos = pos;
-        scr.ph = ph;
-    }
-    if (sir.t < 1.0f) {                         /* the siren: a sine up and back down, half a bar */
-        float ph = sir.ph, t = sir.t;
-        for (j = 0; j < n && t < 1.0f; j++) {
-            const float e = sine(0.5f * t), x = fm_tanhf(2.0f * sine(ph)) * e * g * 0.12f;
-            mixl[j] += x;
-            mixr[j] += x;
-            rsend[j] += x * 0.5f;
-            esend[j] += x * 0.8f;
-            ph += (520.0f + 900.0f * e) * (1.0f / EN_SR);
-            if (ph >= 1.0f)
-                ph -= 1.0f;
-            t += sir.dt;
-        }
-        sir.ph = ph;
-        sir.t = t;
-    }
 }
 
 #ifndef CH_G
@@ -4473,7 +4301,6 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
     render_bass(n);
     render_acid(n);
     render_stabs(n);
-    render_fx(n);
     render_noise(n);
     for (j = 0; j < n; j++) {                   /* the sidechain: the kick pushes the rest down, briefly */
         float gt = 1.0f;

@@ -97,7 +97,7 @@ enum {
                                                            * compressor's glue; the keys' wow and flutter; loose
                                                            * hands (the kick early, the snare late, the hats uneven) */
     P_STABS,                                              /* the horn stabs' level (0: none) */
-    P_CUTS,                                               /* the DJ: scratches in the gaps, a hit, a swell (0: none) */
+    P_CUTS,                                               /* (unused: kept for stored banks) */
     P_SLOW,                                               /* the record: semitones it was pitched up to be sampled,
                                                            * and is slowed back down by (0: none, the keys played live) */
     P_AC_PAT, P_HK_PAT, P_CH_PAT,                         /* a pattern chosen by hand: the bass line (1..8), the hook's lick
@@ -105,7 +105,7 @@ enum {
     P_PROG,                                               /* the loop's chords: one of PROGS (1..14); 0: the algorithm's */
     P_CH_REV, P_CH_OCT, P_CH_TREM,                        /* the chops: how often one is backwards, an octave up; the tremolo */
     P_HK_ANS,                                             /* the hook answered by the other instrument (0: no) */
-    P_AUTOFX,                                             /* the DJ's own punch-ins at a block's end (0: none) */
+    P_AUTOFX,                                             /* (unused: kept for stored banks) */
     P_AC_SUB,                                             /* the sine under the bass */
     P_DB_PUNCH, P_KK_SUB, P_SN_CLAP, P_HAT_FILL,          /* the drums' mix: the group's squeeze, the kick's sub, the clap
                                                            * on the snare, the hats' open strokes and doubles */

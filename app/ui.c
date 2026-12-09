@@ -37,10 +37,10 @@
 #include "fastmath.h"
 
 /* --------------------------------------------------------------- pages --- */
-enum { V_TEMPO, V_PAD, V_CHORDS, V_SAMPLE, V_DRONE, V_DRENV, V_DJ, V_ACID, V_ACLINE, V_ACTONE, V_DRUMS, V_KIT, V_DDRIFT, V_DMIX,
+enum { V_TEMPO, V_PAD, V_CHORDS, V_SAMPLE, V_DRONE, V_DRENV, V_ACID, V_ACLINE, V_ACTONE, V_DRUMS, V_KIT, V_DDRIFT, V_DMIX,
        V_SPACE, V_GLOBAL,
        V_DUST, NDIAL, V_SEQ = NDIAL, NVIEWS };
-static const char *const VIEW_NAME[NVIEWS] = {"Tempo", "Keys", "Chords", "Sample", "Hook", "Hook env", "DJ", "Bass", "Bass line",
+static const char *const VIEW_NAME[NVIEWS] = {"Tempo", "Keys", "Chords", "Sample", "Hook", "Hook env", "Bass", "Bass line",
                                               "Bass tone", "Drums", "Kit", "Drum drift", "Drum mix", "Space", "Global", "Dust", "Sequencer"};
 /* the knobs of each page: a parameter, or one of these (the sequencer's: the lane's) */
 enum { K_LVL = 200, K_TUNE, K_DEC, K_NONE };
@@ -51,7 +51,6 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_CH_PAT, P_CH_REV, P_CH_OCT, P_CH_TREM},     /* the sample: the chops' pattern, backwards, an octave up; the tremolo */
     {P_BASS, P_DR_INST, P_STABS, P_DR_CUT},        /* the hook's line, and the horn stabs */
     {P_HK_PAT, P_DE_DEC, P_DE_AMT, P_HK_ANS},      /* the hook's lick, its envelope, the other instrument's answer */
-    {P_CUTS, P_AUTOFX, P_DE_ATK, P_DR_RES},        /* the DJ: cuts and punch-ins (and the hook's attack and resonance) */
     {P_ACID, P_AC_WAVE, P_AC_CUT, P_AC_DEC},
     {P_AC_DENS, P_AC_LEN, P_AC_RANGE, P_AC_PAT},
     {P_AC_SUB, P_AC_SLIDE, P_AC_ACC, P_AC_MUT},
@@ -71,7 +70,6 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Chops", "Reverse", "Octave", "Tremolo"},
     {"Level", "Sound", "Stabs", "Cutoff"},
     {"Lick", "Decay", "Amount", "Answer"},
-    {"Cuts", "Auto FX", "Attack", "Reso"},
     {"Level", "Sound", "Cutoff", "Decay"},
     {"Density", "Length", "Range", "Pattern"},
     {"Sub", "Slide", "Accent", "Mutate"},
@@ -88,7 +86,7 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
 static const struct {
     uint8_t btn, first, n;
 } GROUP[] = {
-    {B_HOME, V_TEMPO, 1}, {B_ENV, V_PAD, 3}, {B_LFO, V_DRONE, 3}, {B_ARP, V_ACID, 3}, {B_SEQ, V_DRUMS, 4}, {B_GLO, V_GLOBAL, 2},
+    {B_HOME, V_TEMPO, 1}, {B_ENV, V_PAD, 3}, {B_LFO, V_DRONE, 2}, {B_ARP, V_ACID, 3}, {B_SEQ, V_DRUMS, 4}, {B_GLO, V_GLOBAL, 2},
 };
 #define NGROUP (int)(sizeof GROUP / sizeof GROUP[0])
 
@@ -494,7 +492,7 @@ static int voice_of(int v)                      /* the voice page v belongs to (
 {
     if (v >= V_PAD && v <= V_SAMPLE)
         return EN_V_PAD;
-    if (v >= V_DRONE && v <= V_DJ)
+    if (v >= V_DRONE && v <= V_DRENV)
         return EN_V_DRONE;
     if (v >= V_ACID && v <= V_ACTONE)
         return EN_V_ACID;
@@ -536,7 +534,7 @@ static int oct_par(int v)                       /* what OCT moves on page v */
 {
     if (v >= V_PAD && v <= V_SAMPLE)
         return P_PAD_OCT;
-    if (v >= V_DRONE && v <= V_DJ)
+    if (v >= V_DRONE && v <= V_DRENV)
         return P_BASSOCT;
     if (v >= V_ACID && v <= V_ACTONE)
         return P_AC_OCT;
@@ -1473,7 +1471,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
     case B_HOME: L("TEMPO"); L("TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
     case B_ENV: L("KEYS; AGAIN: CHORDS,"); L("THEN THE SAMPLE"); L("SEL + ENV ON A VOICE'S"); L("PAGE: PLAY IT BY HAND"); break;
     case B_ARP: L("THE BASS; AGAIN: ITS"); L("LINE, THEN ITS TONE"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
-    case B_LFO: L("THE HOOK; AGAIN: ITS"); L("ENVELOPE, THEN THE DJ"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
+    case B_LFO: L("THE HOOK AND THE STABS;"); L("AGAIN: ITS ENVELOPE"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
     case B_GLO: {                                /* and the audio's load, for testing on the device */
         static char cpu[24];
         uint32_t c = plat_cpu_pct(), x = plat_xruns(), j = 4;

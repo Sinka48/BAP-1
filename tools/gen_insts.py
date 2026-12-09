@@ -23,8 +23,6 @@ INSTS = [
     ("MARIMBA", 14700, [("marimba_lo", 65, 0.4, 0.0), ("marimba_hi", 72, 0.35, 0.0)]),
     ("TROMBONE", 14700, [("trombone_lo", 58, 0.38, 1.4), ("trombone_hi", 62, 0.36, 1.4)]),
     ("PIZZ", 14700, [("pizz", 69, 0.4, 0.0)]),
-    ("HIT", 14700, [("orch_hit", 48, 0.6, 1.4)]),      # tools/gen_hit.py stacks it
-    ("CRASH", 14700, [("crash", 60, 1.0, 0.0)]),
 ]
 
 def load(name):
