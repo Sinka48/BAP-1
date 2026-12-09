@@ -2516,9 +2516,14 @@ static const int DL_LEN[L_N] = {PRE_N, DS(142), DS(107), DS(379), DS(277), DS(67
                                 DS(3720), DS(908) + EXC + 2, DS(4217), DS(2656), DS(3163)};
 #define DL_TOTAL (PRE_N + DS(142) + DS(107) + DS(379) + DS(277) + DS(672) + DS(4453) + DS(1800) + DS(3720) + DS(908) + \
                   DS(4217) + DS(2656) + DS(3163) + 2 * (EXC + 2))
-static float pl_buf[DL_TOTAL] EN_POOL;
+/* The lines are kept as 16-bit words, not floats: half the memory (69 kB of the FM-1's pool, which BAP-1's record
+ * needs). The lines run far under full level (a tenth of it, loud), so PL_Q is the whole word for +-1, clipped
+ * beyond; a word's step is 90 dB under full level, and a value is cut towards
+ * zero as it is stored, so a tail dies to silence. */
+#define PL_Q 32768.0f
+static int16_t pl_buf[DL_TOTAL] EN_POOL;
 typedef struct {
-    float *b;
+    int16_t *b;
     int n, i;
 } dl_t;
 static dl_t dl[L_N];
@@ -2527,11 +2532,12 @@ static float pl_bw, pl_damp_l, pl_damp_r, pl_decay = 0.5f, pl_decay_t = 0.5f, pl
 static inline float tap(const dl_t *d, int k)
 {
     int j = d->i - k;
-    return d->b[j < 0 ? j + d->n : j];
+    return (float)d->b[j < 0 ? j + d->n : j] * (1.0f / PL_Q);
 }
 static inline void push(dl_t *d, float x)
 {
-    d->b[d->i] = x;
+    const float q = x * PL_Q;
+    d->b[d->i] = (int16_t)(q > 32767.0f ? 32767 : q < -32767.0f ? -32767 : (int32_t)q);
     if (++d->i >= d->n)
         d->i = 0;
 }
@@ -2586,7 +2592,7 @@ static inline void reverb(float in, float *ol, float *or_)
 
 static void plate_init(void)
 {
-    float *p = pl_buf;
+    int16_t *p = pl_buf;
     int k, i;
     for (k = 0; k < L_N; k++) {
         dl[k].b = p;
@@ -2595,7 +2601,7 @@ static void plate_init(void)
         p += DL_LEN[k];
     }
     for (i = 0; i < DL_TOTAL; i++)
-        pl_buf[i] = 0.0f;
+        pl_buf[i] = 0;
     pl_bw = pl_damp_l = pl_damp_r = 0.0f;
     lfo_s = 0.0f;
     lfo_c = 1.0f;

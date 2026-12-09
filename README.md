@@ -30,7 +30,7 @@ BAP-1 is free and open source under the same licence, GPL-3.0-only (see [LICENSE
 |---|---|
 | Browser emulator | Works. All automated tests pass. |
 | Real FM-1 hardware | **Not tested yet.** Nobody has run this build on a device. |
-| Flash and memory fit | Unverified. BAP-1 adds about 263 KB of samples and a 48 KB record buffer; the first GitHub build will show whether it fits. |
+| Flash and memory fit | The GitHub build links for the device (after the reverb was moved to 16-bit memory to make room for the 48 KB record). Not run on hardware. |
 | Sound | Tuned by measurement only, not by ear on the device. |
 
 Install at your own risk. The web installer can put M-VAVE's own firmware back, and an FM-1 that fails to
