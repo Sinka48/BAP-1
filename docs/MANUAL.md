@@ -2,7 +2,7 @@
 
 BAP-1 is a boom bap beat machine for the M-VAVE FM-1. It is a fork of
 [HYP-1](https://github.com/RustyPawz/fm1-HYP1) by RedtailWorks (RustyPawz), which is a fork of
-[AMB-1](https://github.com/charlesvestal/fm1-amb) by Charles Vestal. Made by s1nka.
+[AMB-1](https://github.com/charlesvestal/fm1-amb) by Charles Vestal. Made by s1nka ([s1nka.com](https://s1nka.com)).
 HYP-1's own manual is kept at [HYP-1_MANUAL.md](HYP-1_MANUAL.md).
 
 > **Status.** Everything here is checked against the code and the simulator. Nobody has run this build on a
@@ -469,6 +469,6 @@ The FM-1 also appears as a USB audio input on a computer, so the music can be re
 
 ## 19. Credits
 
-BAP-1 by s1nka. A fork of [HYP-1](https://github.com/RustyPawz/fm1-HYP1) by RedtailWorks (RustyPawz), itself
+BAP-1 by s1nka ([s1nka.com](https://s1nka.com)). A fork of [HYP-1](https://github.com/RustyPawz/fm1-HYP1) by RedtailWorks (RustyPawz), itself
 a fork of [AMB-1](https://github.com/charlesvestal/fm1-amb) by Charles Vestal, built on fm1-base and
 felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments). GPL-3.0-only.

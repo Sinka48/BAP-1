@@ -4,7 +4,7 @@ BAP-1 turns the M-VAVE FM-1 into an old-school hip-hop beat machine. It plays fr
 switched on: sampled drums, a keys loop recorded into memory and chopped like a phrase off a record, an
 upright bass, a horn hook. You shape it, write your own drum, bass and chop patterns, and arrange a song.
 
-Made by **s1nka**.
+Made by **s1nka** ([s1nka.com](https://s1nka.com)).
 
 ![BAP-1 home screen](docs/img/bap1-home.png)
 
