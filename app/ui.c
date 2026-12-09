@@ -740,7 +740,13 @@ static void button(int b)
         en_freeze(!en_frozen);                   /* the engine takes it at its next block */
         break;
     case B_OCTDN: case B_OCTUP:
-        if (ui.view == V_SEQ) {                  /* the sequencer: the lane */
+        if (ui.fx_menu) {                        /* the FX menu: what the effects are on */
+            char t[12];
+            par_put(P_FX_TGT, (proj.par[P_FX_TGT] + (b == B_OCTUP ? 1 : 4)) % 5);
+            edited();
+            en_param_text(P_FX_TGT, proj.par[P_FX_TGT], t);
+            say("FX ON", t);
+        } else if (ui.view == V_SEQ) {                  /* the sequencer: the lane */
             ui.lane = (uint8_t)((ui.lane + (b == B_OCTUP ? 1 : EN_NLANE - 1)) % EN_NLANE);
             ui.touched = -1;
         } else if (ui.view == V_SONG) {          /* the song: the slot */
@@ -1693,7 +1699,13 @@ static void draw_fx(void)
     else if (ui.fx_lock)
         cv_text(118, 1, &FONT_XS, "LOCKED: SAVE+KEY", K_PAD);
     else
-        cv_text(118, 1, &FONT_XS, "M: MUTE  S: SOLO", K_DIM);
+    {                                            /* what they are on (OCT- / OCT+) */
+        char t[12], u2[20] = "ON: ";
+        en_param_text(P_FX_TGT, proj.par[P_FX_TGT], t);
+        caps(u2 + 4, t, (int)sizeof u2 - 4);
+        cv_text(118, 1, &FONT_XS, u2, proj.par[P_FX_TGT] ? K_ACC : K_DIM);
+        cv_text(182, 1, &FONT_XS, "OCT-/+", K_DIM);
+    }
     for (k = 0; k < NKEYS; k++) {
         int32_t x = 2 + (k / 9) * 79, y = 16 + (k % 9) * 14;
         int pc = (5 + k) % 12, oct = 3 + (5 + k) / 12, on = (int)(ui.fx_mask >> KEY_FX[k] & 1u),
@@ -1810,7 +1822,7 @@ static void draw_main(void)
         return;
     h = hash(h, ui.theme);
     if (ui.fx_menu) {
-        h = hash(hash(0x46584D4Eu, ui.fx_mask ^ (uint32_t)ui.theme << 28 ^ (uint32_t)ui.lock_mode << 31), ui.fx_lock);
+        h = hash(hash(0x46584D4Eu, ui.fx_mask ^ (uint32_t)ui.theme << 28 ^ (uint32_t)ui.lock_mode << 31), ui.fx_lock ^ (uint32_t)proj.par[P_FX_TGT] << 24);
         if (h != ui.sig[1]) {
             ui.sig[1] = h;
             cv_begin(240, MAIN_H, K_BG);

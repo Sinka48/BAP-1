@@ -536,6 +536,36 @@ int main(void)
         en_play(1);
     }
 
+    /* FX on one instrument: the tape stopped on the whole mix leaves silence; stopped on the bass alone, the beat
+     * plays on; and each target renders clean */
+    {
+        int k;
+        float left[2] = {0.0f, 0.0f};
+        for (k = 0; k < 5; k++) {
+            en_init();
+            for (i = 0; i < P_NPARAMS; i++)
+                en_set(i, en_param_info(i)->def);
+            en_set(P_MOTION, 0);
+            en_set(P_FX_TGT, k);
+            en_play(1);
+            run(4.0f);
+            en_fx(1u << FX_STOP);
+            run(4.0f);                           /* the tape runs down */
+            bad = 0;
+            sum2 = 0.0f;
+            run(2.0f);
+            CHECK(!bad, "FX on target %d: NaN", k);
+            if (k == 0 || k == 3)
+                left[k == 3] = sqrtf(sum2 / (2.0f * 44100.0f * 2.0f));
+            en_fx(0);
+            run(0.5f);
+        }
+        CHECK(left[0] < 0.003f, "tape stop on the mix: silence (%f)", (double)left[0]);
+        CHECK(left[1] > 0.02f, "tape stop on the bass alone: the beat plays on (%f)", (double)left[1]);
+        en_init();
+        en_play(1);
+    }
+
     /* stop: the tails die away */
     for (i = 0; i < P_NPARAMS; i++)
         en_set(i, en_param_info(i)->def);

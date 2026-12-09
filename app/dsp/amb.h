@@ -125,6 +125,8 @@ enum {
                                                            * (1 accent, 2 slide, 3 both) */
     P_CS, P_CS_LAST = P_CS + 6 - 1,                       /* the chops written by hand (Chops: User): a step's slice (1..8),
                                                            * 0 the sound left to run, 9 a cut */
+    P_FX_TGT,                                             /* what the FX menu's effects are on: 0 the whole mix, 1 the drums,
+                                                           * 2 the keys, 3 the bass, 4 the hook */
     P_NPARAMS
 };
 #define P_LANE_LVL(l) (P_LANE + 3 * (l))

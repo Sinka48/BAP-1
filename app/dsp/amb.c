@@ -74,7 +74,7 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     [P_PRODUCER] = {"Producer", 0, 5, 0},   [P_SW_HAT] = {"Hat swing", 0, 100, 36}, [P_PUSH] = {"Push", 0, 1, 0},
     [P_AC_LATE] = {"Late", 0, 100, 0},      [P_SONG] = {"Song", 0, 1, 0},
     [P_KK_SKIP] = {"Skip one", 0, 1, 0},    [P_SHAKER] = {"Shaker", 0, 100, 0},    [P_CH_ALT] = {"Alt pitch", 0, 4, 0},
-    [P_AC_BARS] = {"Bass loop", 0, 2, 0},
+    [P_AC_BARS] = {"Bass loop", 0, 2, 0},   [P_FX_TGT] = {"FX on", 0, 4, 0},
 #define BS(i) [P_BS + (i)] = {"Steps", 0, 16383, 0}
     BS(0), BS(1), BS(2), BS(3), BS(4), BS(5), BS(6), BS(7),
 #define CS(i) [P_CS + (i)] = {"Chops", 0, 4095, 0}
@@ -275,6 +275,7 @@ void en_param_text(int i, int v, char *b)
     case P_SLOW: if (!v) s = "Off"; break;
     case P_AC_PAT: case P_HK_PAT: case P_CH_PAT: case P_PROG: if (!v) s = "Auto"; else if ((i == P_AC_PAT && v == EN_AC_USER) || (i == P_CH_PAT && v == EN_CH_USER)) s = "User"; break;
     case P_HK_ANS: case P_PUSH: case P_SONG: case P_KK_SKIP: s = v ? "On" : "Off"; break;
+    case P_FX_TGT: { static const char *const N[5] = {"All", "Drums", "Keys", "Bass", "Hook"}; s = N[(unsigned)v < 5u ? v : 0]; break; }
     case P_CH_ALT: { static const char *const N[5] = {"Off", "-5", "-4", "-3", "+1"}; s = N[(unsigned)v < 5u ? v : 0]; break; }
     case P_AC_BARS: { static const char *const N[3] = {"1 bar", "3 bars", "7 bars"}; s = N[(unsigned)v < 3u ? v : 0]; break; }
     case P_PRODUCER: { static const char *const N[6] = {"Off", "Dilla", "Premier", "Pete Rock", "RZA", "Madlib"}; s = N[v % 6]; break; }
@@ -4509,14 +4510,37 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
     const float depth = fm_minf(0.55f * KK->duck, 0.85f) * fm_minf(pulse_vol * 1.5f, 1.0f) * trk_g1[TR_KICK];   /* a muted kick ducks nothing */
     const int gate = fx_on >> FX_CUT & 1u ? 1 : 0;      /* the fader's cuts: the first half of each sixteenth */
     const int odd = (int)((sixteenth - 1u) & 1u);         /* the sixteenth playing now: the second of an eighth? */
+    const int tgt = par[P_FX_TGT];
+    static float tl[BLK], tr[BLK], sl[BLK], sr[BLK];
     for (j = 0; j < n; j++)
         mixl[j] = mixr[j] = rsend[j] = esend[j] = 0.0f;
+    /* FX ON one instrument (P_FX_TGT): its sound is taken out of the mix as it is made (tl, tr), goes through the
+     * FX menu's effects alone, and is put back; the rest plays on untouched. */
+#define TGT_OPEN(k) \
+    if (tgt == (k)) \
+        for (j = 0; j < n; j++) \
+            sl[j] = mixl[j], sr[j] = mixr[j];
+#define TGT_SHUT(k) \
+    if (tgt == (k)) \
+        for (j = 0; j < n; j++) { \
+            tl[j] += mixl[j] - sl[j], tr[j] += mixr[j] - sr[j]; \
+            mixl[j] = sl[j], mixr[j] = sr[j]; \
+        }
+    if (tgt)
+        for (j = 0; j < n; j++)
+            tl[j] = tr[j] = 0.0f;
     rec_work(n);
+    TGT_OPEN(2)
     render_pad(n);
     render_chop(n);
+    TGT_SHUT(2)
+    TGT_OPEN(4)
     render_bass(n);
-    render_acid(n);
     render_stabs(n);
+    TGT_SHUT(4)
+    TGT_OPEN(3)
+    render_acid(n);
+    TGT_SHUT(3)
     render_noise(n);
     for (j = 0; j < n; j++) {                   /* the sidechain: the kick pushes the rest down, briefly */
         float gt = 1.0f;
@@ -4527,10 +4551,17 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         gg += (gt - gg) * 0.04f;
         dk[j] = 1.0f - depth * de;
         de *= duck_dec;
-        mixl[j] *= dk[j] * gg;
-        mixr[j] *= dk[j] * gg;
-        rsend[j] *= gg;
-        esend[j] *= gg;
+        if (tgt) {                              /* (the fader's cuts: on the one instrument) */
+            mixl[j] *= dk[j];
+            mixr[j] *= dk[j];
+            tl[j] *= dk[j] * gg;
+            tr[j] *= dk[j] * gg;
+        } else {
+            mixl[j] *= dk[j] * gg;
+            mixr[j] *= dk[j] * gg;
+            rsend[j] *= gg;
+            esend[j] *= gg;
+        }
         {   /* the noise: its own pump, from none to deep */
             float pk = 1.0f - nz_pump * 0.95f * de * trk_g1[TR_KICK];
             mixl[j] += nzl[j] * pk;
@@ -4570,8 +4601,13 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
                 dl += (hl - dl) * c;
                 dr += (hr - dr) * c;
             }
-            mixl[j] = bl[j] + dl;
-            mixr[j] = br[j] + dr;
+            if (tgt == 1) {                     /* FX on the drums */
+                tl[j] = dl, tr[j] = dr;
+                mixl[j] = bl[j], mixr[j] = br[j];
+            } else {
+                mixl[j] = bl[j] + dl;
+                mixr[j] = br[j] + dr;
+            }
         }
         env = fm_flush(e);
     }
@@ -4581,12 +4617,20 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         du_s[j] = fm_flush(du_s[j]);
     for (j = 0; j < n; j++) {
         float wl, wr, l, r, el, er, xl, xr;
-        echoes(esend[j] * eg + throw_amt * 0.5f * (mixl[j] + mixr[j]), &el, &er, &xl, &xr);
+        echoes(esend[j] * eg + throw_amt * 0.5f * (tgt ? tl[j] + tr[j] : mixl[j] + mixr[j]), &el, &er, &xl, &xr);
         reverb((rsend[j] * rg + (el + er + xl + xr) * 0.35f * rev_send) * 0.8f, &wl, &wr);
         l = (mixl[j] + (0.75f * el + 0.15f * xl + 1.3f * wl) * dk[j]) * 0.36f;
         r = (mixr[j] + (0.75f * er + 0.15f * xr + 1.3f * wr) * dk[j]) * 0.36f;
-        dust(&l, &r);
-        fx_master(&l, &r);
+        if (tgt) {                              /* the one instrument through the effects, then the sampler on it all */
+            float fl = tl[j] * 0.36f, fr = tr[j] * 0.36f;
+            fx_master(&fl, &fr);
+            l += fl;
+            r += fr;
+            dust(&l, &r);
+        } else {
+            dust(&l, &r);
+            fx_master(&l, &r);
+        }
         out[2 * j] = (int32_t)(fm_tanhf(l * gain) * 8300000.0f);
         out[2 * j + 1] = (int32_t)(fm_tanhf(r * gain) * 8300000.0f);
     }
