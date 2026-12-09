@@ -2337,51 +2337,45 @@ static void draw_splash(void)
     cv_blit(0, 96);
 }
 
-/* BAP-1's boot card, the pad machine's: the name large (the largest face drawn at twice its size), a dark plate
- * under it, who made it, and sixteen pads that light one by one, the first of each row red */
-#define SPLASH_PAD_X 68
-#define SPLASH_PAD_Y 120
+/* BAP-1's boot card, as the pad machine's design has it: the name large in the design's own face (boot_art.h:
+ * drawn by tools/gen_boot.py), a dark plate under it, who made it, sixteen pads that light one by one (the first
+ * of each row red), and a ruled foot: what it is for on the left, what it is a fork of on the right */
+#include "boot_art.h"
+static void boot_art(int32_t x, int32_t y, const uint8_t *a, uint16_t c)
+{
+    const int32_t w = a[0], h = a[1], bpr = (w + 1) / 2;
+    int32_t i, j;
+    for (j = 0; j < h; j++)
+        for (i = 0; i < w; i++) {
+            const uint32_t v = a[2 + j * bpr + i / 2] >> (i & 1 ? 0 : 4) & 15u;
+            px_blend(x + i, y + j, c, v == 15u ? 16u : v);
+        }
+}
+#define SPLASH_PAD_X 67
+#define SPLASH_PAD_Y 100
 static void splash_pad(uint32_t i, uint16_t c)
 {
-    lcd_fill(SPLASH_PAD_X + (i & 3u) * 27u, SPLASH_PAD_Y + (i >> 2) * 19u, 24, 16, c);
+    cv_begin(24, 22, K_BG);
+    cv_round(0, 0, 24, 22, 3, c);
+    cv_blit(SPLASH_PAD_X + (i & 3u) * 27u, SPLASH_PAD_Y + (i >> 2) * 25u);
 }
 static void draw_hyp(void)
 {
-    static const char NAME[] = "BAP-1";
-    int32_t w, x, y, x0;
     uint32_t i;
     lcd_fill(0, 0, 240, 240, K_BG);
-    cv_begin(240, 72, K_BG);                     /* the name, drawn once at the top left and doubled in place */
-    w = cv_text(0, 0, &FONT_L, NAME, K_TEXT);
-    if (w > 120)
-        w = 120;
-    x0 = 120 - w;
-    for (y = 35; y >= 0; y--)                    /* (from the far corner back, so nothing is read after it is written) */
-        for (x = 119; x >= 0; x--) {
-            const uint16_t v = x < w ? cv_px[(uint32_t)y * 240u + (uint32_t)x] : swap16(K_BG);
-            const int32_t dx = x0 + 2 * x;
-            int32_t j, k;
-            for (j = 0; j < 2; j++)
-                for (k = 0; k < 2; k++)
-                    if (dx + k >= 0 && dx + k < 240)
-                        cv_px[(uint32_t)(2 * y + j) * 240u + (uint32_t)(dx + k)] = v;
-        }
-    for (y = 0; y < 72; y++)                     /* what is left of the small one, beside it */
-        for (x = 0; x < x0; x++)
-            cv_px[(uint32_t)y * 240u + (uint32_t)x] = swap16(K_BG);
-    cv_blit(0, 6);
-    cv_begin(240, 40, K_BG);                     /* the plate, and who */
-    cv_round(40, 0, 160, 20, 4, K_TEXT);
-    text_c(120, 1, &FONT_B, "BOOM BAP MACHINE", PADS ? K_CREAM : K_BG);
-    text_c(120, 24, &FONT_XS, "MADE BY S1NKA", K_ACC);
-    cv_blit(0, 78);
+    cv_begin(240, 82, K_BG);                     /* the name, the plate, who */
+    boot_art(120 - BOOT_NAME[0] / 2, 4, BOOT_NAME, K_TEXT);
+    cv_round(120 - (BOOT_PLATE[0] + 14) / 2, 49, BOOT_PLATE[0] + 14, 15, 3, K_TEXT);
+    boot_art(120 - BOOT_PLATE[0] / 2, 53, BOOT_PLATE, PADS ? K_CREAM : K_BG);
+    boot_art(120 - BOOT_MADE[0] / 2, 70, BOOT_MADE, K_ACC);
+    cv_blit(0, 15);
     for (i = 0; i < 16; i++)
         splash_pad(i, K_PANEL);
-    cv_begin(240, 32, K_BG);                     /* the foot: what it is for, what it is a fork of */
-    cv_rect(8, 0, 224, 2, K_TEXT);
-    text_c(120, 3, &FONT_XS, EN_VERSION[0] == 'D' ? "FOR THE M-VAVE FM-1" : "FOR THE FM-1  //  " EN_VERSION, K_DIM);
-    text_c(120, 16, &FONT_XS, "A FORK OF HYP-1 BY REDTAILWORKS", K_DIM);
-    cv_blit(0, 206);
+    cv_begin(240, 20, K_BG);                     /* the foot */
+    cv_rect(9, 0, 222, 2, K_TEXT);
+    boot_art(9, 7, BOOT_FOR, K_DIM);
+    boot_art(231 - BOOT_FORK[0], 7, BOOT_FORK, K_DIM);
+    cv_blit(0, 211);
 }
 
 static void splash_tick(void)                    /* the card's pads, lighting in to the music */
