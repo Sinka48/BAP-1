@@ -33,10 +33,10 @@ shot help_lfo.png
 release LFO
 wait 200
 expect par0 2
-expect view 1
+expect view 2
 # HOME + SELECT: the tempo, from any page
 press HOME
 turn SELECT 3 100
 release HOME
 expect par5 93
-expect view 1
+expect view 2

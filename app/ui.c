@@ -37,15 +37,16 @@
 #include "fastmath.h"
 
 /* --------------------------------------------------------------- pages --- */
-enum { V_TEMPO, V_PAD, V_CHORDS, V_SAMPLE, V_DRONE, V_DRENV, V_ACID, V_ACLINE, V_ACTONE, V_DRUMS, V_KIT, V_DDRIFT, V_DMIX,
+enum { V_TEMPO, V_SONG, V_PAD, V_CHORDS, V_SAMPLE, V_DRONE, V_DRENV, V_ACID, V_ACLINE, V_ACTONE, V_DRUMS, V_KIT, V_DDRIFT, V_DMIX,
        V_SPACE, V_GLOBAL,
-       V_DUST, V_FEEL, NDIAL, V_SEQ = NDIAL, NVIEWS };
-static const char *const VIEW_NAME[NVIEWS] = {"Tempo", "Keys", "Chords", "Sample", "Hook", "Hook env", "Bass", "Bass line",
-                                              "Bass tone", "Drums", "Kit", "Drum drift", "Drum mix", "Space", "Global", "Dust", "Feel", "Sequencer"};
+       V_DUST, V_FEEL, V_TRICKS, NDIAL, V_SEQ = NDIAL, NVIEWS };
+static const char *const VIEW_NAME[NVIEWS] = {"Tempo", "Song", "Keys", "Chords", "Sample", "Hook", "Hook env", "Bass", "Bass line",
+                                              "Bass tone", "Drums", "Kit", "Drum drift", "Drum mix", "Space", "Global", "Dust", "Feel", "Tricks", "Sequencer"};
 /* the knobs of each page: a parameter, or one of these (the sequencer's: the lane's) */
-enum { K_LVL = 200, K_TUNE, K_DEC, K_NONE };
+enum { K_LVL = 200, K_TUNE, K_DEC, K_SG_TYPE, K_SG_PAT, K_SG_LEN, K_NONE };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_TEMPO, P_STYLE, P_EVOLVE, P_MOTION},        /* (Drift is on Chords) */
+    {P_SONG, K_SG_TYPE, K_SG_PAT, K_SG_LEN},       /* the song: on; the slot's section, pattern, bars (OCT- / OCT+: the slot) */
     {P_PAD, P_PADTONE, P_BRIGHT, P_SLOW},          /* the keys: the chops' level, sound, brightness; the record slowed */
     {P_CHORD, P_VOICING, P_DRIFT, P_PROG},         /* the harmony: the chords' kind, and which loop of them */
     {P_CH_PAT, P_CH_REV, P_CH_OCT, P_CH_TREM},     /* the sample: the chops' pattern, backwards, an octave up; the tremolo */
@@ -62,10 +63,12 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_ROOT, P_THEME, P_TUNE, P_MIDI},
     {P_LOFI, P_GLUE, P_WOBBLE, P_LOOSE},           /* the sampler, the tape, the record's wow, the hands */
     {P_PRODUCER, P_SW_HAT, P_LOOSE, P_PUSH},       /* the feel: a producer's habits; the hats' swing, the lag, the push */
+    {P_KK_SKIP, P_SHAKER, P_CH_ALT, P_AC_BARS},    /* tricks: the kick left out, a shaker, the chops' other pitch, the bass's long loop */
     {K_LVL, K_TUNE, K_DEC, P_PATTERN},
 };
 static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Tempo", "Style", "Evolve", "Motion"},
+    {"Song", "Section", "Pattern", "Bars"},
     {"Level", "Sound", "Bright", "Slowed"},
     {"Chord", "Voicing", "Drift", "Loop"},
     {"Chops", "Reverse", "Octave", "Tremolo"},
@@ -82,13 +85,14 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Root", "Theme", "Tune", "MIDI out"},
     {"Sampler", "Glue", "Wobble", "Loose"},
     {"Producer", "Hat swing", "Loose", "Push"},
+    {"Skip one", "Shaker", "Alt pitch", "Bass loop"},
     {"Level", "Tune", "Decay", "Pattern"},
 };
 /* the buttons that lead to pages: each to a group, pressed again the next page in it */
 static const struct {
     uint8_t btn, first, n;
 } GROUP[] = {
-    {B_HOME, V_TEMPO, 1}, {B_ENV, V_PAD, 3}, {B_LFO, V_DRONE, 2}, {B_ARP, V_ACID, 3}, {B_SEQ, V_DRUMS, 4}, {B_GLO, V_GLOBAL, 3},
+    {B_HOME, V_TEMPO, 2}, {B_ENV, V_PAD, 3}, {B_LFO, V_DRONE, 2}, {B_ARP, V_ACID, 3}, {B_SEQ, V_DRUMS, 4}, {B_GLO, V_GLOBAL, 4},
 };
 #define NGROUP (int)(sizeof GROUP / sizeof GROUP[0])
 
@@ -182,6 +186,7 @@ static struct {
     uint8_t lock_mode;                 /* SAVE held in the FX menu: keys tapped lock and unlock */
     uint32_t lock_keys;                /* keys pressed in lock mode: not effects while they're held */
     uint8_t lane;                      /* the sequencer's lane (OCT- / OCT+) */
+    uint8_t slot;                      /* the song page's slot (OCT- / OCT+) */
     uint8_t save_global;               /* SAVE went down on Global: the piece is stored when it comes up */
     uint8_t store_wait;                /* a store while playing: the music fading out to write it (store_tick) */
     uint32_t store_t;
@@ -258,6 +263,12 @@ static int knob_par(int k)                     /* a knob's parameter (the sequen
         return P_LANE_TUNE(ui.lane);
     if (k == K_DEC)
         return P_LANE_DEC(ui.lane);
+    if (k == K_SG_TYPE)
+        return P_SG_TYPE(ui.slot);
+    if (k == K_SG_PAT)
+        return P_SG_PAT(ui.slot);
+    if (k == K_SG_LEN)
+        return P_SG_LEN(ui.slot);
     return k < P_NPARAMS ? k : -1;
 }
 static int knob_get(int k)
@@ -292,11 +303,11 @@ static void knob_set(int k, int v)
     proj.par[p] = (int16_t)v;
     en_set(p, v);
     if (p == P_PRODUCER && v > 0) {              /* a producer: his habits, set on the other pages' knobs */
-        static const int16_t PRO[5][24] = {
+        static const int16_t PRO[5][32] = {
             /* Dilla: straight hats, the snare rushed, the bass well behind, a played sine bass, chords pushed */
-            {P_STYLE, 2, P_SWING, 30, P_SW_HAT, 0, P_LOOSE, 90, P_AC_LATE, 70, P_PUSH, 1, P_AC_WAVE, 2, P_LOFI, 2, P_SLOW, 3, P_CH_REV, 10, P_CH_OCT, 10, -1, 0},
+            {P_STYLE, 2, P_SWING, 30, P_SW_HAT, 0, P_LOOSE, 90, P_AC_LATE, 70, P_PUSH, 1, P_AC_WAVE, 2, P_LOFI, 2, P_SLOW, 3, P_CH_REV, 10, P_CH_OCT, 10, P_KK_SKIP, 1, P_SHAKER, 40, P_AC_BARS, 2, P_CH_ALT, 0, -1, 0},
             /* Premier: stabs re-struck, tight, an MPC60 */
-            {P_STYLE, 0, P_SWING, 36, P_SW_HAT, 36, P_LOOSE, 20, P_AC_LATE, 0, P_PUSH, 0, P_AC_WAVE, 0, P_LOFI, 2, P_SLOW, 4, P_CH_REV, 0, P_CH_OCT, 0, -1, 0},
+            {P_STYLE, 0, P_SWING, 36, P_SW_HAT, 36, P_LOOSE, 20, P_AC_LATE, 0, P_PUSH, 0, P_AC_WAVE, 0, P_LOFI, 2, P_SLOW, 4, P_CH_REV, 0, P_CH_OCT, 0, P_KK_SKIP, 0, P_SHAKER, 0, P_AC_BARS, 0, P_CH_ALT, 3, -1, 0},
             /* Pete Rock: the loop, horns, the bass filtered off the record, an SP-1200, hats straight */
             {P_STYLE, 1, P_SWING, 56, P_SW_HAT, 0, P_LOOSE, 15, P_AC_LATE, 0, P_PUSH, 0, P_AC_WAVE, 1, P_LOFI, 0, P_SLOW, 5, P_DR_INST, 0, P_STABS, 50, -1, 0},
             /* RZA: slowed far, off pitch, a piano, loose */
@@ -609,6 +620,9 @@ static void button(int b)
     case B_OCTDN: case B_OCTUP:
         if (ui.view == V_SEQ) {                  /* the sequencer: the lane */
             ui.lane = (uint8_t)((ui.lane + (b == B_OCTUP ? 1 : EN_NLANE - 1)) % EN_NLANE);
+            ui.touched = -1;
+        } else if (ui.view == V_SONG) {          /* the song: the slot */
+            ui.slot = (uint8_t)((ui.slot + (b == B_OCTUP ? 1 : EN_NSLOT - 1)) % EN_NSLOT);
             ui.touched = -1;
         } else {                                 /* the page's voice's octave, or the song's */
             int p = oct_par(ui.view);
@@ -1489,7 +1503,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
     int n = 0;
 #define L(t) (l[n++] = (t))
     switch (b) {
-    case B_HOME: L("TEMPO"); L("TEMPO, EVOLVE, MOTION, DRIFT"); L("+ SELECT: TEMPO"); break;
+    case B_HOME: L("TEMPO; AGAIN: THE SONG"); L("(OCT- OCT+: ITS SLOT)"); L("+ SELECT: TEMPO"); break;
     case B_ENV: L("KEYS; AGAIN: CHORDS,"); L("THEN THE SAMPLE"); L("SEL + ENV ON A VOICE'S"); L("PAGE: PLAY IT BY HAND"); break;
     case B_ARP: L("THE BASS; AGAIN: ITS"); L("LINE, THEN ITS TONE"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
     case B_LFO: L("THE HOOK AND THE STABS;"); L("AGAIN: ITS ENVELOPE"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
@@ -1503,7 +1517,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
         cpu[j++] = '%', cpu[j++] = ' ', cpu[j++] = ' ', cpu[j++] = 'X', cpu[j++] = 'R', cpu[j++] = 'U', cpu[j++] = 'N', cpu[j++] = 'S',
         cpu[j++] = ' ';
         itoa_u(x > 9999u ? 9999u : x, cpu + j);
-        L("GLOBAL; AGAIN: DUST, FEEL");
+        L("GLOBAL, DUST, FEEL, TRICKS");
         L("ROOT, THEME, TUNE, MIDI OUT");
         L("+ SEL: REMOTE (BROWSER)");
         L(cpu);
@@ -1564,6 +1578,50 @@ static void draw_fx(void)
 #include "runner.c"
 static int runner_on(void) { return kr.on; }
 
+/* the song: its eight slots, two rows of four. A slot shows its section, its pattern and its bars; the one the
+ * knobs edit is framed (OCT- / OCT+ move the frame), the one playing is filled, with how far through it is. */
+static void draw_song(void)
+{
+    static const uint8_t BARS[4] = {1, 2, 4, 8};
+    int i, total = 0;
+    char t[24];
+    for (i = 0; i < EN_NSLOT; i++)
+        if (proj.par[P_SG_TYPE(i)])
+            total += BARS[proj.par[P_SG_LEN(i)] & 3];
+    cv_text(6, 1, &FONT_XS, proj.par[P_SONG] ? "SONG ON" : "SONG OFF", proj.par[P_SONG] ? K_ACC : K_DIM);
+    itoa_u((uint32_t)total, t);
+    cv_text(232 - text_w(&FONT_XS, t) - text_w(&FONT_XS, " BARS"), 1, &FONT_XS, t, K_TEXT);
+    cv_text(232 - text_w(&FONT_XS, " BARS"), 1, &FONT_XS, " BARS", K_DIM);
+    for (i = 0; i < EN_NSLOT; i++) {
+        const int32_t x = 6 + (i & 3) * 58, y = 18 + (i >> 2) * 60;
+        const int type = proj.par[P_SG_TYPE(i)], len = BARS[proj.par[P_SG_LEN(i)] & 3];
+        const int play = proj.par[P_SONG] && en_playing && en_song_slot == i && type;
+        char name[8], u[12] = "P";
+        en_param_text(P_SG_TYPE(i), type, name);
+        cv_rect(x, y, 54, 52, play ? K_PANEL : K_BG);
+        cv_rect(x, y, 54, 1, i == ui.slot ? K_ACC : K_LINE);
+        cv_rect(x, y + 51, 54, 1, i == ui.slot ? K_ACC : K_LINE);
+        cv_rect(x, y, 1, 52, i == ui.slot ? K_ACC : K_LINE);
+        cv_rect(x + 53, y, 1, 52, i == ui.slot ? K_ACC : K_LINE);
+        t[0] = (char)('1' + i);
+        t[1] = 0;
+        cv_text(x + 4, y + 3, &FONT_XS, t, K_DIM);
+        if (!type) {
+            cv_text(x + 22, y + 20, &FONT_XS, "-", K_DIM);
+            continue;
+        }
+        cv_text(x + 4, y + 16, &FONT_XS, name, play ? K_ACC : K_TEXT);
+        itoa_u((uint32_t)proj.par[P_SG_PAT(i)] + 1u, u + 1);
+        cv_text(x + 4, y + 30, &FONT_XS, u, K_DIM);
+        itoa_u((uint32_t)len, t);
+        cv_text(x + 50 - text_w(&FONT_XS, t) - text_w(&FONT_XS, "B"), y + 30, &FONT_XS, t, K_TEXT);
+        cv_text(x + 50 - text_w(&FONT_XS, "B"), y + 30, &FONT_XS, "B", K_DIM);
+        cv_rect(x + 4, y + 44, 46, 3, K_LINE);
+        if (play)
+            cv_rect(x + 4, y + 44, 46 * (en_song_bar + 1) / len, 3, K_ACC);
+    }
+}
+
 static void draw_main(void)
 {
     uint32_t h = hash(2166136261u, pool_abs() | (uint32_t)proj.par[P_ROOT] << 12 | (uint32_t)en_frozen << 16 | proj.piece << 24 |
@@ -1597,6 +1655,18 @@ static void draw_main(void)
         h = hash(h, en_pats[ui.view == V_SEQ ? seq_pat() : en_pat_now][i] | (uint32_t)q16(en_drum_glow[i]) << 16);
     h = hash(h, en_drum_pos | (uint32_t)en_pat_now << 8 | (uint32_t)en_pat_next << 12 | (uint32_t)en_pulse_rest << 16 |
                     (uint32_t)ui.view << 20);
+    if (ui.view == V_SONG) {
+        for (i = 0; i < 3 * EN_NSLOT; i++)
+            h = hash(h, (uint32_t)proj.par[P_SG + i]);
+        h = hash(h, ui.slot | (uint32_t)en_song_slot << 8 | (uint32_t)en_song_bar << 12 | (uint32_t)proj.par[P_SONG] << 20);
+        if (h == ui.sig[1])
+            return;
+        ui.sig[1] = h;
+        cv_begin(240, MAIN_H, K_BG);
+        draw_song();
+        cv_blit(0, MAIN_Y);
+        return;
+    }
     if (ui.view == V_SEQ) {
         h = hash(h, ui.lane | (uint32_t)proj.par[P_PATTERN] << 16);
         if (h == ui.sig[1])

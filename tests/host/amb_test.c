@@ -507,6 +507,35 @@ int main(void)
         en_play(1);
     }
 
+    /* the song: its slots in turn, each for its bars, each with its drum pattern; an empty slot is passed over */
+    {
+        int q, seen = 0, last = -1, patok = 1;
+        en_init();
+        for (i = 0; i < P_NPARAMS; i++)
+            en_set(i, en_param_info(i)->def);
+        en_set(P_SG_TYPE(1), 0);                 /* slot 2 emptied */
+        en_set(P_SG_LEN(0), 0);                  /* the intro: one bar */
+        en_set(P_SG_LEN(2), 1);                  /* the hook: two */
+        en_set(P_SONG, 1);
+        en_play(1);
+        bad = 0;
+        for (q = 0; q < 6 * 16; q++) {           /* six bars at 90, a sixteenth at a time */
+            run(60.0f / 90.0f / 4.0f);
+            if (en_song_slot != last) {
+                last = en_song_slot;
+                seen |= 1 << last;
+            }
+            if (q > 2 && en_pat_now != en_param_info(P_SG_PAT(en_song_slot))->def && en_pat_next != en_pat_now)
+                patok = 0;
+        }
+        CHECK(!bad, "the song: NaN");
+        CHECK((seen & 0x0F) == 0x0D, "the song's slots in six bars: %x (1, 3, 4; not 2)", seen);
+        CHECK(patok, "a slot's pattern");
+        en_set(P_SONG, 0);
+        en_init();
+        en_play(1);
+    }
+
     /* stop: the tails die away */
     for (i = 0; i < P_NPARAMS; i++)
         en_set(i, en_param_info(i)->def);

@@ -113,6 +113,13 @@ enum {
     P_SW_HAT,                                             /* the hats' own swing (the kick's and snare's: P_SWING) */
     P_PUSH,                                               /* the bar's second chord a sixteenth early */
     P_AC_LATE,                                            /* the bass behind the beat, up to half a step */
+    P_KK_SKIP,                                            /* every second bar starts without its kick */
+    P_SHAKER,                                             /* a low shaker behind the hats' off-beats */
+    P_CH_ALT,                                             /* every fourth bar's chops at another pitch (0: no; -5, -4, -3, +1) */
+    P_AC_BARS,                                            /* the bass's phrase: 1 bar, or 3 or 7 (its last bar another way) */
+    P_SONG,                                               /* the song: the arrangement is the eight slots below (0: Motion's own) */
+    P_SG, P_SG_LAST = P_SG + 3 * 8 - 1,                   /* a slot: its section (0 none, Intro, Verse, Hook, Break, Drop,
+                                                           * Outro), its drum pattern, its length (1, 2, 4, 8 bars) */
     P_NPARAMS
 };
 #define P_LANE_LVL(l) (P_LANE + 3 * (l))
@@ -191,6 +198,11 @@ extern volatile uint8_t en_held;              /* keys held playing the voices (e
 extern volatile uint8_t en_drum_pos;           /* the step playing (0..15) */
 extern volatile float en_drum_glow[EN_NDRUM];
 extern volatile uint8_t en_pat_now, en_pat_next;
+#define EN_NSLOT 8
+#define P_SG_TYPE(i) (P_SG + 3 * (i))
+#define P_SG_PAT(i) (P_SG + 3 * (i) + 1)
+#define P_SG_LEN(i) (P_SG + 3 * (i) + 2)
+extern volatile uint8_t en_song_slot, en_song_bar;   /* the slot playing, the bar of it */
 extern volatile int8_t en_dd_left;             /* drum drift: bars to the change (1: the fill bar), -1 none */
 extern volatile uint32_t en_dd_changes, en_dd_mutations;   /* changes made and mutations since start */      /* the pattern playing; the one waiting for the bar */
 extern volatile uint16_t en_pats[EN_NPAT][EN_NLANE];   /* the patterns: bit s, a hit on step s (the UI edits) */
