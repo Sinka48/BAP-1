@@ -2337,50 +2337,65 @@ static void draw_splash(void)
     cv_blit(0, 96);
 }
 
-/* the HYP-1 card: big 5 x 7 pixel letters (7 px a pixel), an orange shadow under the purple */
-static const uint8_t BIG_GLYPH[5][7] = {
-    {0x1E, 0x11, 0x11, 0x1E, 0x11, 0x11, 0x1E},  /* B */
-    {0x0E, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11},  /* A */
-    {0x1E, 0x11, 0x11, 0x1E, 0x10, 0x10, 0x10},  /* P */
-    {0x00, 0x00, 0x00, 0x0E, 0x00, 0x00, 0x00},  /* - */
-    {0x04, 0x0C, 0x04, 0x04, 0x04, 0x04, 0x0E},  /* 1 */
-};
-#define SPLASH_STEP_Y 184
+/* BAP-1's boot card, the pad machine's: the name large (the largest face drawn at twice its size), a dark plate
+ * under it, who made it, and sixteen pads that light one by one, the first of each row red */
+#define SPLASH_PAD_X 68
+#define SPLASH_PAD_Y 120
+static void splash_pad(uint32_t i, uint16_t c)
+{
+    lcd_fill(SPLASH_PAD_X + (i & 3u) * 27u, SPLASH_PAD_Y + (i >> 2) * 19u, 24, 16, c);
+}
 static void draw_hyp(void)
 {
-    int g, r, c, pass;
+    static const char NAME[] = "BAP-1";
+    int32_t w, x, y, x0;
+    uint32_t i;
     lcd_fill(0, 0, 240, 240, K_BG);
-    cv_begin(240, 144, K_BG);
-    for (pass = 0; pass < 2; pass++)             /* the shadow, then the letters */
-        for (g = 0; g < 5; g++)
-            for (r = 0; r < 7; r++)
-                for (c = 0; c < 5; c++)
-                    if (BIG_GLYPH[g][r] >> (4 - c) & 1u)
-                        cv_rect(18 + (g * 6 + c) * 7 + (pass ? 0 : 3), 10 + r * 7 + (pass ? 0 : 3), 7, 7,
-                                pass ? K_PAD : K_ACC);
-    text_c(120, 76, &FONT_S, "BOOM BAP  //  DUSTY BEATS", K_TEXT);
-    text_c(120, 96, &FONT_XS, "MADE BY S1NKA", K_ACC);
-    text_c(120, 110, &FONT_XS, EN_VERSION[0] == 'D' ? "FOR THE M-VAVE FM-1" : "FOR THE FM-1  //  " EN_VERSION, K_DIM);
-    text_c(120, 124, &FONT_XS, "A FORK OF HYP-1 BY REDTAILWORKS", K_DIM);
-    cv_blit(0, 30);
-    for (c = 0; c < 16; c++)
-        lcd_fill(8 + c * 14, SPLASH_STEP_Y, 11, 11, K_PANEL);
+    cv_begin(240, 72, K_BG);                     /* the name, drawn once at the top left and doubled in place */
+    w = cv_text(0, 0, &FONT_L, NAME, K_TEXT);
+    if (w > 120)
+        w = 120;
+    x0 = 120 - w;
+    for (y = 35; y >= 0; y--)                    /* (from the far corner back, so nothing is read after it is written) */
+        for (x = 119; x >= 0; x--) {
+            const uint16_t v = x < w ? cv_px[(uint32_t)y * 240u + (uint32_t)x] : swap16(K_BG);
+            const int32_t dx = x0 + 2 * x;
+            int32_t j, k;
+            for (j = 0; j < 2; j++)
+                for (k = 0; k < 2; k++)
+                    if (dx + k >= 0 && dx + k < 240)
+                        cv_px[(uint32_t)(2 * y + j) * 240u + (uint32_t)(dx + k)] = v;
+        }
+    for (y = 0; y < 72; y++)                     /* what is left of the small one, beside it */
+        for (x = 0; x < x0; x++)
+            cv_px[(uint32_t)y * 240u + (uint32_t)x] = swap16(K_BG);
+    cv_blit(0, 6);
+    cv_begin(240, 40, K_BG);                     /* the plate, and who */
+    cv_round(40, 0, 160, 20, 4, K_TEXT);
+    text_c(120, 1, &FONT_B, "BOOM BAP MACHINE", PADS ? K_CREAM : K_BG);
+    text_c(120, 24, &FONT_XS, "MADE BY S1NKA", K_ACC);
+    cv_blit(0, 78);
+    for (i = 0; i < 16; i++)
+        splash_pad(i, K_PANEL);
+    cv_begin(240, 32, K_BG);                     /* the foot: what it is for, what it is a fork of */
+    cv_rect(8, 0, 224, 2, K_TEXT);
+    text_c(120, 3, &FONT_XS, EN_VERSION[0] == 'D' ? "FOR THE M-VAVE FM-1" : "FOR THE FM-1  //  " EN_VERSION, K_DIM);
+    text_c(120, 16, &FONT_XS, "A FORK OF HYP-1 BY REDTAILWORKS", K_DIM);
+    cv_blit(0, 206);
 }
 
-static void splash_tick(void)                    /* the HYP-1 card's steps, filling in to the music */
+static void splash_tick(void)                    /* the card's pads, lighting in to the music */
 {
-    uint32_t t = plat_ms() - ui.boot_t, t1 = ui_splash_ms * 17u / 32u, n, k = 0, i;
+    uint32_t t = plat_ms() - ui.boot_t, t1 = ui_splash_ms * 5u / 32u, n, k = 0, i;
     if (ui.splash == 1) {
-        if (t < t1)
-            return;
         ui.splash = 2;
         draw_hyp();
     }
-    n = (t - t1) * 17u / (ui_splash_ms - t1 + 1u);
+    n = t < t1 ? 0u : (t - t1) * 17u / (ui_splash_ms - t1 + 1u);
     if (n > 16u)
         n = 16u;
     for (; ui.splash_step < n; ui.splash_step++)
-        lcd_fill(8 + ui.splash_step * 14, SPLASH_STEP_Y, 11, 11, ui.splash_step % 4u ? K_PAD : K_ACC);
+        splash_pad(ui.splash_step, ui.splash_step % 4u ? K_PAD : K_ACC);
     for (i = 0; i < n; i++)
         k |= 1u << WHITE_KEY[i];
     plat_glow(1);
