@@ -34,9 +34,9 @@
 #define EN_NSTYLE 3                    /* the old styles (before 1.0.27): a stored piece's is turned into sounds
                                         * and a kit (en_style_sounds); they were kits 0..4 */
 #define EN_NSOUND 16                   /* the sounds each of pad, drone and acid can play */
-#define EN_NKEYS 5                     /* the sounds in use: the keys', the hook's, the bass's (of EN_NSOUND places) */
-#define EN_NHOOK 4
-#define EN_NBASS 3
+#define EN_NKEYS 12                    /* the sounds in use: the keys', the hook's, the bass's (of EN_NSOUND places) */
+#define EN_NHOOK 12
+#define EN_NBASS 10
 #define EN_NSAMPLER 4                  /* the samplers the mix can go through (the last: none) */
 #define EN_NKIT 8                      /* the sounds each drum (kick, snare + clap, hats, perc) can play */
 enum { EN_V_PAD, EN_V_DRONE, EN_V_ACID };   /* the voices the keys can play (en_note) */

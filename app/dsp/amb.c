@@ -216,12 +216,12 @@ static const char *const TRIG_NAME[6] = {"Chord", "1 bar", "2 bars", "4 bars", "
 static const char *const THEME_NAME[EN_NTHEME] = {"Pads", "Synth", "Acid", "Ice", "Ember", "Phosphor"};
 /* the voice bank: what each voice can play (the sounds themselves: PAD_SOUND, DRONE_SOUND, ACID_SOUND, and
  * the kits: the old styles' drums) */
-const char *const EN_PAD_SOUND[EN_NSOUND] = {"E-Piano", "Piano", "Guitar", "Strings", "Marimba", "E-Piano", "E-Piano", "E-Piano",
-                                             "E-Piano", "E-Piano", "E-Piano", "E-Piano", "E-Piano", "E-Piano", "E-Piano", "E-Piano"};
-const char *const EN_DRONE_SOUND[EN_NSOUND] = {"Horn", "Flute", "Trombone", "Pizz", "Horn", "Horn", "Horn", "Horn",
-                                               "Horn", "Horn", "Horn", "Horn", "Horn", "Horn", "Horn", "Horn"};
-const char *const EN_ACID_SOUND[EN_NSOUND] = {"Upright", "Filtered", "Sine", "Upright", "Upright", "Upright", "Upright", "Upright",
-                                              "Upright", "Upright", "Upright", "Upright", "Upright", "Upright", "Upright", "Upright"};
+const char *const EN_PAD_SOUND[EN_NSOUND] = {"E-Piano", "Piano", "Guitar", "Strings", "Marimba", "Harp", "Bells", "Organ",
+                                             "Rhodes", "Vibes", "Glass", "Pad", "E-Piano", "E-Piano", "E-Piano", "E-Piano"};
+const char *const EN_DRONE_SOUND[EN_NSOUND] = {"Horn", "Flute", "Trombone", "Pizz", "Clarinet", "Violin", "F Horn", "Sax",
+                                               "Vibes", "Organ", "Whistle", "Lead", "Horn", "Horn", "Horn", "Horn"};
+const char *const EN_ACID_SOUND[EN_NSOUND] = {"Upright", "Filtered", "Sine", "Tuba", "Sub", "Saw", "Square", "FM",
+                                              "Round", "Organ", "Upright", "Upright", "Upright", "Upright", "Upright", "Upright"};
 const char *const EN_KIT_NAME[EN_NKIT] = {"Dusty", "Knock", "Jazz", "Crunch", "Break", "Rim", "Boom", "808"};
 
 /* the envelopes' times, from their knobs (0..100), in seconds */
@@ -797,7 +797,15 @@ static const struct { uint8_t osc, stabs; float fc, g; uint8_t ins; } PAD_SOUND[
     {PO_SMP, 1, 3.0f, 1.9f, INS_PIANO},         /* Piano: an upright */
     {PO_SMP, 1, 2.8f, 2.0f, INS_GUITAR},        /* Guitar: an electric's chords */
     {PO_SMP, 1, 3.2f, 1.9f, INS_STRINGS},       /* Strings: a cello section, a bar of a soundtrack */
-    {PO_SMP, 1, 3.4f, 1.8f, INS_MARIMBA},       /* Marimba: wood, short */ KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP, KEYS_EP,
+    {PO_SMP, 1, 3.4f, 1.8f, INS_MARIMBA},       /* Marimba: wood, short */
+    {PO_SMP, 1, 3.4f, 2.0f, INS_HARP},          /* Harp: plucked, a soundtrack's */
+    {PO_SMP, 1, 3.6f, 2.4f, INS_BELLS},         /* Bells: a glockenspiel far under its own pitch: a music box, a vibraphone's cousin */
+    {PO_SMP, 1, 2.8f, 2.0f, INS_ORGAN},         /* Organ: a small pipe organ's quiet stop */
+    {PO_RHODES, 1, 2.6f, 1.6f, INS_WURLI},      /* Rhodes: FM, played live (the synthesized ones are not sampled to a record) */
+    {PO_VIBES, 1, 3.0f, 1.5f, INS_WURLI},       /* Vibes: a struck bar and its motor */
+    {PO_GLASS, 1, 3.0f, 1.8f, INS_WURLI},       /* Glass: an FM bell */
+    {PO_WARM, 1, 2.4f, 1.7f, INS_WURLI},        /* Pad: soft triangles */
+    KEYS_EP, KEYS_EP, KEYS_EP,
     KEYS_EP,                                    /* (the places past EN_NKEYS are not used) */
 };
 enum { DO_SAWS, DO_REESE, DO_PULSE, DO_FM, DO_ORGAN, DO_SINE, DO_SQUARE, DO_HOOVER, DO_FIFTHS, DO_METAL, DO_SYNC, DO_FLUTE,
@@ -808,20 +816,36 @@ static const drone_snd_t DRONE_SOUND[EN_NSOUND] = {
     HOOK_HORN,                                  /* Horn: a trumpet's short notes: a horn line off a record */
     {DO_SMP, 1.0f, 0.0f, 0.9f, 1.0f, 1.5f, INS_FLUTE},   /* Flute: one note of one, played slower for the rest (and breathier for it) */
     {DO_SMP, 1.0f, 0.0f, 1.3f, 1.0f, 1.4f, INS_TROMBONE},   /* Trombone: short, low, brassy */
-    {DO_SMP, 1.0f, 0.0f, 0.9f, 1.0f, 1.6f, INS_PIZZ},       /* Pizz: a violin plucked */ HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN, HOOK_HORN,
-    HOOK_HORN, HOOK_HORN, HOOK_HORN,            /* (the places past EN_NHOOK are not used) */
+    {DO_SMP, 1.0f, 0.0f, 0.9f, 1.0f, 1.6f, INS_PIZZ},       /* Pizz: a violin plucked */
+    {DO_SMP, 1.0f, 0.0f, 1.1f, 1.0f, 1.5f, INS_CLARINET},   /* Clarinet: short and woody */
+    {DO_SMP, 1.0f, 0.0f, 1.0f, 1.0f, 1.5f, INS_VIOLIN},     /* Violin: one bowed note */
+    {DO_SMP, 1.0f, 0.0f, 1.2f, 1.0f, 1.4f, INS_FHORN},      /* F Horn: a French horn's short notes */
+    {DO_SAX, 1.0f, 0.0f, 1.2f, 1.0f, 1.3f, INS_HORN},       /* Sax: a reed, synthesized */
+    {DO_VIBES, 1.0f, 0.0f, 1.0f, 1.0f, 1.5f, INS_HORN},     /* Vibes */
+    {DO_ORGAN, 1.0f, 0.0f, 1.1f, 1.0f, 1.5f, INS_HORN},     /* Organ: drawbars */
+    {DO_SINE, 1.0f, 0.0f, 1.0f, 1.0f, 1.5f, INS_HORN},      /* Whistle: a sine, the G-funk lead */
+    {DO_SQUARE, 1.0f, 0.0f, 1.1f, 0.7f, 1.2f, INS_HORN},    /* Lead: a square */
+    HOOK_HORN, HOOK_HORN, HOOK_HORN,
+    HOOK_HORN,                                  /* (the places past EN_NHOOK are not used) */
 };
 /* the acid's: the oscillator, its drive and level */
 enum { AO_SAW, AO_SQUARE, AO_SYNC, AO_PLUCK, AO_PWM, AO_CHIP, AO_SUB, AO_TRANCE, AO_BLEEP, AO_FIFTH, AO_BELL, AO_ORGAN,
        AO_LASER, AO_FOLD, AO_SOFT, AO_UPRIGHT, AO_FILT, AO_SMP };
-typedef struct { uint8_t osc; float drive, g; } acid_snd_t;
-#define BASS_UP {AO_SMP, 1.5f, 0.76f}
+typedef struct { uint8_t osc; float drive, g; uint8_t ins; } acid_snd_t;
+#define BASS_UP {AO_SMP, 1.5f, 0.76f, INS_BASS}
 static const acid_snd_t ACID_SOUND[EN_NSOUND] = {
     BASS_UP,                                    /* Upright: a plucked double bass */
-    {AO_FILT, 1.8f, 0.95f},                     /* Filtered: the keys' own notes, slowed down to the bass's and everything
+    {AO_FILT, 1.8f, 0.95f, INS_BASS},                     /* Filtered: the keys' own notes, slowed down to the bass's and everything
                                                  * above it filtered off, then turned up: how the bass of a beat was made */
-    {AO_BLEEP, 1.2f, 0.52f},                    /* Sine: the test tone an Akai sampler woke up with */
-    BASS_UP, BASS_UP, BASS_UP, BASS_UP, BASS_UP, BASS_UP, BASS_UP, BASS_UP, BASS_UP, BASS_UP, BASS_UP, BASS_UP,
+    {AO_BLEEP, 1.2f, 0.52f, INS_BASS},          /* Sine: the test tone an Akai sampler woke up with */
+    {AO_SMP, 1.5f, 0.80f, INS_TUBA},            /* Tuba: a brass band's bass, short */
+    {AO_SUB, 1.3f, 0.77f, INS_BASS},            /* Sub: a saw and a square an octave under it */
+    {AO_SAW, 1.4f, 0.80f, INS_BASS},            /* Saw: a synthesizer's bass, as on a funk record */
+    {AO_SQUARE, 1.3f, 0.70f, INS_BASS},         /* Square: hollow */
+    {AO_PLUCK, 1.3f, 0.70f, INS_BASS},          /* FM: a plucked FM bass */
+    {AO_SOFT, 1.2f, 0.75f, INS_BASS},           /* Round: a triangle */
+    {AO_ORGAN, 1.2f, 0.70f, INS_BASS},          /* Organ: the pedals */
+    BASS_UP, BASS_UP, BASS_UP, BASS_UP, BASS_UP,
     BASS_UP,                                    /* (the places past EN_NBASS are not used) */
 };
 
@@ -832,7 +856,8 @@ static int pad_osc(void) { return PAD_SOUND[pad_snd()].osc; }
  * struck off it in slices, as a phrase off an LP in a sampler. */
 static uint8_t rec_dirty = 1;                   /* it is to be recorded again */
 static float rec_detune;                        /* this loop's record a little off pitch (WOBBLE), as a varispeeded sample is */
-static int rec_have(void) { return pad_stabs() && par[P_SLOW] > 0; }   /* there is one */
+static int pad_osc(void);
+static int rec_have(void) { return pad_stabs() && pad_osc() == PO_SMP && par[P_SLOW] > 0; }   /* there is one */
 static int rec_on(void) { return rec_have() && !par[P_PAD_MAN]; }      /* and the algorithm strikes it (by hand: the keys do) */
 static uint8_t chop_pat[2];                     /* the chops' pattern, each bar of two */
 static uint8_t stabs_were;                      /* the pad was stabbing (to start the breaths again after) */
@@ -1334,7 +1359,8 @@ static void acid_strike(float note)             /* the bass's note struck: the u
         acid.smp.z = 0;
         return;
     }
-    smp_strike(&acid.smp, osc == AO_SMP ? INS_BASS : PAD_SOUND[pad_snd()].ins, osc == AO_SMP ? note : 0.0f);
+    smp_strike(&acid.smp, osc == AO_SMP ? ACID_SOUND[(unsigned)par[P_AC_WAVE] < EN_NSOUND ? par[P_AC_WAVE] : 0].ins : PAD_SOUND[pad_snd()].ins,
+               osc == AO_SMP ? note : 0.0f);
     acid.sk = acid.smp.z->rate * EN_SR / mtof((float)acid.smp.z->root);
 }
 

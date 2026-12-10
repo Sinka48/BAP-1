@@ -23,6 +23,13 @@ INSTS = [
     ("MARIMBA", 14700, [("marimba_lo", 65, 0.4, 0.0), ("marimba_hi", 72, 0.35, 0.0)]),
     ("TROMBONE", 14700, [("trombone_lo", 58, 0.38, 1.4), ("trombone_hi", 62, 0.36, 1.4)]),
     ("PIZZ", 14700, [("pizz", 69, 0.4, 0.0)]),
+    ("HARP", 14700, [("harp_g3", 55, 0.5, 0.0), ("harp_f4", 65, 0.45, 0.0)]),
+    ("BELLS", 22050, [("bells_g6", 91, 0.3, 0.0)]),            # a glockenspiel: played two octaves and more under itself
+    ("ORGAN", 11025, [("organ_gb3", 54, 0.45, 1.2), ("organ_gb4", 66, 0.45, 1.2)]),
+    ("CLARINET", 14700, [("clarinet_f5", 77, 0.4, 1.2)]),
+    ("VIOLIN", 14700, [("violin_a4", 69, 0.45, 1.2)]),
+    ("FHORN", 14700, [("fhorn_d5", 74, 0.4, 1.4)]),
+    ("TUBA", 11025, [("tuba_bb2", 46, 0.5, 1.4)]),
 ]
 
 def load(name):

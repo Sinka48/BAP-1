@@ -19,8 +19,8 @@ tap LFO
 press SEL
 turn ALGO -1
 release SEL
-expect par84 3
-turn K2 -3
+expect par84 11
+turn K2 -11
 expect par84 0
 wait 1500
 shot sound_drone.png
