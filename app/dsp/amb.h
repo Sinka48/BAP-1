@@ -132,7 +132,7 @@ enum {
     P_MIDI_IN,                                            /* global: what notes from MIDI in play: 0 the scale (as ever), 1 the
                                                            * keys, 2 the bass, 3 the hook, 4 the drums */
     P_CHANCE, P_CHANCE_LAST = P_CHANCE + 4 - 1,           /* how often a written hit plays: kick, snare and clap, hats, perc */
-    P_SCENE, P_SCENE_LAST = P_SCENE + 4 - 1,              /* four mute scenes: bit 0 keys, 1 bass, 2 hook, 3 kick, 4 snare, 5 hats */
+    P_SCENE, P_SCENE_LAST = P_SCENE + 4 - 1,              /* four mute scenes: bit 0 kick, 1 hats, 2 snare, 3 hook, 4 bass, 5 keys */
     P_SGM, P_SGM_LAST = P_SGM + 8 - 1,                    /* a song slot's mutes (the scenes' bits) */
     P_UCH, P_UCH_LAST = P_UCH + 2 - 1,                    /* the chords written by hand (Loop: User): each a degree 0..6 */
     P_HS, P_HS_LAST = P_HS + 8 - 1,                       /* the hook written by hand (Lick: User): as the bass's steps */
@@ -223,6 +223,10 @@ extern volatile uint8_t en_pat_now, en_pat_next;
 #define EN_BS_ACC(par, s) ((par)[P_BS + (s) / 2] >> (7 * ((s) & 1) + 5) & 3)
 #define EN_CS(par, s) ((par)[P_CS + (s) / 3] >> (4 * ((s) % 3)) & 15)
 void en_field_text(int kind, int v, char *b);   /* a field's value as text: 0 section, 1 pattern, 2 bars, 3 note, 4 mark, 5 slice */
+#define EN_HS_NOTE(par, s) ((par)[P_HS + (s) / 2] >> (7 * ((s) & 1)) & 31)      /* the hook's step: 0 a rest, 1..12 a note of the pentatonic */
+#define EN_HS_LEN(par, s) ((par)[P_HS + (s) / 2] >> (7 * ((s) & 1) + 5) & 3)    /* its length: 1, 2, 4, 6 steps */
+#define EN_HK_USER 13
+#define EN_PROG_USER 15
 #define EN_AC_USER 17
 #define EN_CH_USER 9
 extern volatile int8_t en_acid_off[16], en_acid_oct[16];   /* the bass line as it is: a step's degree and octave */
