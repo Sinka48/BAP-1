@@ -75,6 +75,16 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     [P_AC_LATE] = {"Late", 0, 100, 0},      [P_SONG] = {"Song", 0, 1, 0},
     [P_KK_SKIP] = {"Skip one", 0, 1, 0},    [P_SHAKER] = {"Shaker", 0, 100, 0},    [P_CH_ALT] = {"Alt pitch", 0, 4, 0},
     [P_AC_BARS] = {"Bass loop", 0, 2, 0},   [P_FX_TGT] = {"FX on", 0, 4, 0},
+    [P_SIDE] = {"Sidechain", 0, 100, 0},    [P_ASWING] = {"Auto swing", 0, 1, 0},  [P_MIDI_IN] = {"MIDI in", 0, 4, 0},
+    [P_CHANCE] = {"Kick", 0, 100, 100},     [P_CHANCE + 1] = {"Snare", 0, 100, 100}, [P_CHANCE + 2] = {"Hats", 0, 100, 100},
+    [P_CHANCE + 3] = {"Perc", 0, 100, 100},
+    [P_SCENE] = {"Scene", 0, 63, 0},        [P_SCENE + 1] = {"Scene", 0, 63, 0},   [P_SCENE + 2] = {"Scene", 0, 63, 0},
+    [P_SCENE + 3] = {"Scene", 0, 63, 0},
+#define SGM(i) [P_SGM + (i)] = {"Mutes", 0, 63, 0}
+    SGM(0), SGM(1), SGM(2), SGM(3), SGM(4), SGM(5), SGM(6), SGM(7),
+    [P_UCH] = {"Chord 1", 0, 6, 0},         [P_UCH + 1] = {"Chord 2", 0, 6, 3},
+#define HS(i) [P_HS + (i)] = {"Steps", 0, 16383, 0}
+    HS(0), HS(1), HS(2), HS(3), HS(4), HS(5), HS(6), HS(7),
 #define BS(i) [P_BS + (i)] = {"Steps", 0, 16383, 0}
     BS(0), BS(1), BS(2), BS(3), BS(4), BS(5), BS(6), BS(7),
 #define CS(i) [P_CS + (i)] = {"Chops", 0, 4095, 0}
@@ -84,11 +94,12 @@ static const en_param_t PARAMS[P_NPARAMS] = {
                                                  * to start from: in, verse, hook, verse, hook, break, hook, out */
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
-int en_par_global(int p) { return p == P_TUNE || p == P_MIDI || p == P_THEME; }
+int en_par_global(int p) { return p == P_TUNE || p == P_MIDI || p == P_THEME || p == P_MIDI_IN; }
 
 /* the pieces' factory drum patterns: six for each piece (tools/gen_pats.py writes them) */
 #include "pats.h"
 volatile uint16_t en_pats[EN_NPAT][EN_NLANE];
+volatile uint16_t en_soft[EN_NPAT][EN_NLANE];
 
 /* the pieces: each the defaults above with a few changed (a parameter, its value; -1 ends), its own
  * kit's sound (the lanes) among them. Numbered on the screen; the names are for reading here. */

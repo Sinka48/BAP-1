@@ -30,6 +30,7 @@ typedef struct {
     int16_t par[P_NPARAMS];
     uint16_t pool;
     uint16_t pats[EN_NPAT][EN_NLANE];    /* its six drum patterns */
+    uint16_t soft[EN_NPAT][EN_NLANE];    /* and which of their hits are soft ones */
 } slot_t;
 
 typedef struct {

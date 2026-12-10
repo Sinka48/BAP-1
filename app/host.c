@@ -49,6 +49,10 @@ int app_expect(const char *what, int *got)
         for (g = 0, i = 0; i < NPIECES; i++)
             g |= project_saved(i) << i;
     }
+    else if (!strcmp(what, "bankbytes")) {
+        extern uint32_t project_bank_bytes(void);
+        g = (int)project_bank_bytes();
+    }
     else if (!strcmp(what, "parsbad")) {          /* settings out of range: the playing piece's and every slot's */
         int p, i;
         g = 0;

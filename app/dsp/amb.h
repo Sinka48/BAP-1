@@ -127,6 +127,15 @@ enum {
                                                            * 0 the sound left to run, 9 a cut */
     P_FX_TGT,                                             /* what the FX menu's effects are on: 0 the whole mix, 1 the drums,
                                                            * 2 the keys, 3 the bass, 4 the hook */
+    P_SIDE,                                               /* sidechain: the kick ducks the keys, the bass and the hook */
+    P_ASWING,                                             /* the swing follows the tempo (more when slow, less when fast) */
+    P_MIDI_IN,                                            /* global: what notes from MIDI in play: 0 the scale (as ever), 1 the
+                                                           * keys, 2 the bass, 3 the hook, 4 the drums */
+    P_CHANCE, P_CHANCE_LAST = P_CHANCE + 4 - 1,           /* how often a written hit plays: kick, snare and clap, hats, perc */
+    P_SCENE, P_SCENE_LAST = P_SCENE + 4 - 1,              /* four mute scenes: bit 0 keys, 1 bass, 2 hook, 3 kick, 4 snare, 5 hats */
+    P_SGM, P_SGM_LAST = P_SGM + 8 - 1,                    /* a song slot's mutes (the scenes' bits) */
+    P_UCH, P_UCH_LAST = P_UCH + 2 - 1,                    /* the chords written by hand (Loop: User): each a degree 0..6 */
+    P_HS, P_HS_LAST = P_HS + 8 - 1,                       /* the hook written by hand (Lick: User): as the bass's steps */
     P_NPARAMS
 };
 #define P_LANE_LVL(l) (P_LANE + 3 * (l))
@@ -224,6 +233,7 @@ extern volatile uint16_t en_hook_gate;         /* the hook's lick: its steps tha
 extern volatile uint8_t en_song_slot, en_song_bar;   /* the slot playing, the bar of it */
 extern volatile int8_t en_dd_left;             /* drum drift: bars to the change (1: the fill bar), -1 none */
 extern volatile uint32_t en_dd_changes, en_dd_mutations;   /* changes made and mutations since start */      /* the pattern playing; the one waiting for the bar */
+extern volatile uint16_t en_soft[EN_NPAT][EN_NLANE];   /* bit s: the hit on step s is a soft one (a ghost note) */
 extern volatile uint16_t en_pats[EN_NPAT][EN_NLANE];   /* the patterns: bit s, a hit on step s (the UI edits) */
 extern volatile uint32_t en_bars;              /* sixteenths played since start (for tests) */
 extern volatile float en_arc;                  /* the arc, -1 sparse .. +1 full (times Motion) */

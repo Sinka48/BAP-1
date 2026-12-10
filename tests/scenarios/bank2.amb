@@ -1,6 +1,9 @@
 # pieces 11 to 20 are kept in their own flash object: one stored there comes back after a power cycle,
 # and one stored among the first ten is untouched by it
 wait 300
+# a bank of ten pieces fits its flash object (3840 bytes), with room
+expect bankbytes >2000
+expect bankbytes <3700
 turn PRESET -3
 expect piece 17
 expect par5 68
