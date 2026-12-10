@@ -82,6 +82,8 @@ int app_expect(const char *what, int *got)
         g = en_pat_now;
     else if (!strcmp(what, "patnext"))            /* the one waiting for the bar */
         g = en_pat_next;
+    else if (!strcmp(what, "songslot"))           /* the song's slot playing */
+        g = en_song_slot;
     else if (!strncmp(what, "soft", 4))           /* softL: lane L's soft hits in the pattern chosen (bits) */
         g = en_soft[proj.par[P_PATTERN]][(what[4] - '0') % EN_NLANE];
     else if (!strncmp(what, "lane", 4))           /* laneL: lane L's steps in the pattern chosen (bits) */

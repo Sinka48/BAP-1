@@ -330,7 +330,9 @@ Press **HOME** twice. A song is eight slots played round and round.
 
 | Do | How |
 |---|---|
-| Song on or off | Knob 1 |
+| Song on or off | Knob 1. It is one switch for the whole song, not for a slot. Turned on, the song starts from the slot on screen |
+| Jump to a slot | Choose it with OCT- / OCT+ and tap EDIT: the song goes there on the next bar |
+| Leave a slot out | Its Section to "-" |
 | Choose the slot | OCT- / OCT+ |
 | The slot's section | Knob 2 |
 | The slot's drum pattern | Knob 3, 1 to 6 |

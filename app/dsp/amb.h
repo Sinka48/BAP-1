@@ -239,6 +239,7 @@ extern volatile uint16_t en_hook_gate;         /* the hook's lick: its steps tha
 extern volatile uint8_t en_song_slot, en_song_bar;   /* the slot playing, the bar of it */
 extern volatile int8_t en_dd_left;             /* drum drift: bars to the change (1: the fill bar), -1 none */
 extern volatile uint32_t en_dd_changes, en_dd_mutations;   /* changes made and mutations since start */      /* the pattern playing; the one waiting for the bar */
+extern volatile uint8_t en_song_from;         /* the slot the song starts from when Song is turned on (the UI's: the one on screen) */
 extern volatile uint16_t en_soft[EN_NPAT][EN_NLANE];   /* bit s: the hit on step s is a soft one (a ghost note) */
 extern volatile uint16_t en_pats[EN_NPAT][EN_NLANE];   /* the patterns: bit s, a hit on step s (the UI edits) */
 extern volatile uint32_t en_bars;              /* sixteenths played since start (for tests) */

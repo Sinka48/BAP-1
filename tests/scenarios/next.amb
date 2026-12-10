@@ -60,3 +60,19 @@ tap REC
 release HOME
 expect tempo >100
 expect tempo <135
+# the song turned on from the Song page starts at the slot on screen (OCT+ twice: the third), not at its first;
+# EDIT there sends it to the slot on screen on the next bar
+tap HOME
+tap HOME
+expect view 1
+tap OCT+
+tap OCT+
+turn K1 1
+expect par127 1
+wait 3000
+expect songslot 2
+tap OCT+
+tap OCT+
+tap EDIT
+wait 4000
+expect songslot 4

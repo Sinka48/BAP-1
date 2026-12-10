@@ -100,6 +100,7 @@ int en_par_global(int p) { return p == P_TUNE || p == P_MIDI || p == P_THEME || 
 #include "pats.h"
 volatile uint16_t en_pats[EN_NPAT][EN_NLANE];
 volatile uint16_t en_soft[EN_NPAT][EN_NLANE];
+volatile uint8_t en_song_from;
 
 /* the pieces: each the defaults above with a few changed (a parameter, its value; -1 ends), its own
  * kit's sound (the lanes) among them. Numbered on the screen; the names are for reading here. */
@@ -2289,7 +2290,7 @@ static int song_bar_line(uint32_t b)            /* SONG: the arrangement as writ
     static const uint8_t BARS[4] = {1, 2, 4, 8};
     int i, next;
     if (b == 0u) {
-        sg_slot = EN_NSLOT - 1;
+        sg_slot = (en_song_from + EN_NSLOT - 1) % EN_NSLOT;   /* (the slot before the one to start from) */
         sg_bar = sg_len;
     } else {
         sg_bar++;

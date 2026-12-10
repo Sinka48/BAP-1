@@ -381,6 +381,8 @@ static void knob_set(int k, int v)
         if (knob_field(k, &fp, &sh, &mask, &fh, &kind))
             v = (proj.par[p] & ~(mask << sh)) | v << sh;
     }
+    if (p == P_SONG)                             /* the song turned on: from the slot on screen, not always its first */
+        en_song_from = ui.view == V_SONG ? ui.slot : 0;
     proj.par[p] = (int16_t)v;
     en_set(p, v);
     if (p == P_PRODUCER && v > 0) {              /* a producer: his habits, set on the other pages' knobs */
@@ -952,6 +954,12 @@ static void button(int b)
         say("FX", ui.fx_menu ? "HOLD A KEY" : ui.fx_lock ? "LOCKED ONES STAY ON" : "OFF");
         break;
     case B_EDIT:
+        if (ui.view == V_SONG && proj.par[P_SONG]) {   /* the song page: the song goes to the slot on screen, on the bar */
+            en_song_from = ui.slot;
+            en_set(P_SONG, 1);
+            say("SONG", en_playing ? "THIS SLOT, NEXT BAR" : "FROM THIS SLOT");
+            break;
+        }
         en_next();
         say("NEXT CHORD", en_playing ? "ON THE BAR" : 0);
         break;
