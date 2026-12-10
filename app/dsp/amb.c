@@ -228,12 +228,12 @@ static const char *const THEME_NAME[EN_NTHEME] = {"Pads", "Synth", "Acid", "Ice"
 /* the voice bank: what each voice can play (the sounds themselves: PAD_SOUND, DRONE_SOUND, ACID_SOUND, and
  * the kits: the old styles' drums) */
 const char *const EN_PAD_SOUND[EN_NSOUND] = {"E-Piano", "Piano", "Guitar", "Strings", "Marimba", "Harp", "Bells", "Organ",
-                                             "Rhodes", "Vibes", "Glass", "Pad", "E-Piano", "E-Piano", "E-Piano", "E-Piano"};
+                                             "Rhodes", "Vibes", "Glass", "Pad", "Xylo", "E-Piano", "E-Piano", "E-Piano"};
 const char *const EN_DRONE_SOUND[EN_NSOUND] = {"Horn", "Flute", "Trombone", "Pizz", "Clarinet", "Violin", "F Horn", "Sax",
-                                               "Vibes", "Organ", "Whistle", "Lead", "Horn", "Horn", "Horn", "Horn"};
+                                               "Vibes", "Organ", "Whistle", "Lead", "Oboe", "Horn", "Horn", "Horn"};
 const char *const EN_ACID_SOUND[EN_NSOUND] = {"Upright", "Filtered", "Sine", "Tuba", "Sub", "Saw", "Square", "FM",
-                                              "Round", "Organ", "Upright", "Upright", "Upright", "Upright", "Upright", "Upright"};
-const char *const EN_KIT_NAME[EN_NKIT] = {"Dusty", "Knock", "Jazz", "Crunch", "Break", "Rim", "Boom", "808"};
+                                              "Round", "Organ", "Bassoon", "Upright", "Upright", "Upright", "Upright", "Upright"};
+const char *const EN_KIT_NAME[EN_NKIT] = {"Dusty", "Knock", "Jazz", "Crunch", "Break", "Rim", "Boom", "808", "Congas"};
 
 /* the envelopes' times, from their knobs (0..100), in seconds */
 static float pe_atk_s(int v) { return 0.05f * fm_exp2f((float)v * 0.0764f); }        /* 0.05 .. 10 s */
@@ -746,6 +746,10 @@ static const kit_t KITS[EN_NKIT] = {
     {2.2f, 0.0007f, 0.3f, 1.6f, 0.08f, 0.5f, 0.0f,
      238.0f, 476.0f, 1.0f, 0.9f, 1.1f, 380.0f, 1.6f,
      1.15f, 0.5f, 0.8f, 1.8f, 540.0f, 1.48f, 1.2f, 0.6f, 0.0f, 0.0f, 0.15f, 0.4f},
+    /* Congas: hands on skins: a low conga for the kick, a high one's slap for the snare, a tambourine, claves */
+    {2.6f, 0.001f, 0.16f, 0.5f, 0.08f, 1.0f, 0.0f,
+     180.0f, 300.0f, 1.25f, 0.5f, 1.1f, 400.0f, 1.2f,
+     1.2f, 1.0f, 0.9f, 1.3f, 300.0f, 1.0f, 0.6f, 0.3f, 0.0f, 0.0f, 0.3f, 0.35f},
 };
 /* The kits' samples (drums.h: real drums, hit once each, CC0): which hit each drum plays (-1: none, the drum is
  * made from sines and noise as above, as the 808's is and every kit's clap) and how fast (under 1: pitched down,
@@ -762,6 +766,7 @@ static const ksmp_t KSMP[EN_NKIT] = {
     {DRS_KICK, DRS_STICK, DRS_HAT_TIGHT, DRS_HAT_HALF, -1, 0.94f, 1.0f, 1.0f, 1.0f, 0.4f, 0.0f},             /* Rim */
     {DRS_KICK_OPEN, DRS_SNARE, DRS_HAT, DRS_HAT_OPEN, DRS_TOM, 0.8f, 0.84f, 0.9f, 0.75f, 0.9f, 0.6f},        /* Boom */
     {-1, -1, -1, -1, -1, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f},                                                /* 808: the machine */
+    {DRS_TUMBA, DRS_QUINTO, DRS_TAMB, DRS_TAMB_SHAKE, DRS_CLAVES, 0.8f, 1.0f, 1.0f, 1.0f, 0.6f, 0.0f},        /* Congas */
 };
 static const kit_t *KK = &KITS[0], *KS = &KITS[0], *KH = &KITS[0], *KP = &KITS[0];
 
@@ -832,7 +837,8 @@ static const struct { uint8_t osc, stabs; float fc, g; uint8_t ins; } PAD_SOUND[
     {PO_VIBES, 1, 3.0f, 1.5f, INS_WURLI},       /* Vibes: a struck bar and its motor */
     {PO_GLASS, 1, 3.0f, 1.8f, INS_WURLI},       /* Glass: an FM bell */
     {PO_WARM, 1, 2.4f, 1.7f, INS_WURLI},        /* Pad: soft triangles */
-    KEYS_EP, KEYS_EP, KEYS_EP,
+    {PO_SMP, 1, 3.6f, 2.8f, INS_XYLO},          /* Xylo: a xylophone, dry and bright */
+    KEYS_EP, KEYS_EP,
     KEYS_EP,                                    /* (the places past EN_NKEYS are not used) */
 };
 enum { DO_SAWS, DO_REESE, DO_PULSE, DO_FM, DO_ORGAN, DO_SINE, DO_SQUARE, DO_HOOVER, DO_FIFTHS, DO_METAL, DO_SYNC, DO_FLUTE,
@@ -852,7 +858,8 @@ static const drone_snd_t DRONE_SOUND[EN_NSOUND] = {
     {DO_ORGAN, 1.0f, 0.0f, 1.1f, 1.0f, 1.5f, INS_HORN},     /* Organ: drawbars */
     {DO_SINE, 1.0f, 0.0f, 1.0f, 1.0f, 1.5f, INS_HORN},      /* Whistle: a sine, the G-funk lead */
     {DO_SQUARE, 1.0f, 0.0f, 1.1f, 0.7f, 1.2f, INS_HORN},    /* Lead: a square */
-    HOOK_HORN, HOOK_HORN, HOOK_HORN,
+    {DO_SMP, 1.0f, 0.0f, 1.1f, 1.0f, 1.5f, INS_OBOE},       /* Oboe: short, nasal, a soundtrack's */
+    HOOK_HORN, HOOK_HORN,
     HOOK_HORN,                                  /* (the places past EN_NHOOK are not used) */
 };
 /* the acid's: the oscillator, its drive and level */
@@ -872,7 +879,8 @@ static const acid_snd_t ACID_SOUND[EN_NSOUND] = {
     {AO_PLUCK, 1.3f, 0.70f, INS_BASS},          /* FM: a plucked FM bass */
     {AO_SOFT, 1.2f, 0.75f, INS_BASS},           /* Round: a triangle */
     {AO_ORGAN, 1.2f, 0.70f, INS_BASS},          /* Organ: the pedals */
-    BASS_UP, BASS_UP, BASS_UP, BASS_UP, BASS_UP,
+    {AO_SMP, 1.5f, 0.85f, INS_BASSOON},         /* Bassoon: a reed's short low notes */
+    BASS_UP, BASS_UP, BASS_UP, BASS_UP,
     BASS_UP,                                    /* (the places past EN_NBASS are not used) */
 };
 
@@ -3173,8 +3181,12 @@ static void note_cmd(int voice, int key, int on)
         static const uint8_t WH[12] = {0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6};
         if (on)
             chop_fire((WH[key % 12] + 7 * (key / 12)) & 7, 1.0f);
-        else if (!nheld[voice])
-            chop_cut();
+        else {
+            pad_play(key, 0);                   /* (a note struck before the record was there, on a synthesized
+                                                 * sound: let go of too, or it would ring for ever) */
+            if (!nheld[voice])
+                chop_cut();
+        }
     } else if (voice == EN_V_PAD) {
         pad_play(key, on);
     } else if (voice == EN_V_DRONE) {
@@ -3275,6 +3287,7 @@ void en_init(void)
         pad[i].note = pad[i].target = (float)(50 + 7 * i);
         pad[i].pan = PAD_PAN[i];
         pad[i].amp = 0.0f;
+        pad[i].play = 0;
         pad[i].ph[0] = 0.0f;
         pad[i].ph[1] = 0.37f;
         pad[i].vib = 0.3f * (float)i;

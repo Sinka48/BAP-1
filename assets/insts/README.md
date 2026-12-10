@@ -12,7 +12,7 @@ beat's are from a record). `tools/gen_insts.py` trims and fades each, brings it 
 | `guitar_*` | Electric guitar | Black And Green Guitars by Karoryfer Samples, <https://github.com/sfzinstruments/karoryfer.black-and-green-guitars> | CC0 1.0 |
 | `bass_*` | Upright bass, plucked | Meatbass by Karoryfer Samples, <https://github.com/sfzinstruments/karoryfer.meatbass> | CC0 1.0 |
 | `strings_*`, `marimba_*`, `trombone_*`, `pizz` | Cello section (sustained), marimba, tenor trombone (staccato), violin pizzicato | VSCO 2 Community Edition, Versilian Studios | CC0 1.0 |
-| `harp_*`, `bells_*`, `organ_*`, `clarinet_*`, `violin_*`, `fhorn_*`, `tuba_*` | Harp, glockenspiel, pipe organ (quiet stop), clarinet (staccato), solo violin (arco), French horn (staccato), tuba (staccato) | VSCO 2 Community Edition, Versilian Studios | CC0 1.0 |
+| `harp_*`, `bells_*`, `organ_*`, `clarinet_*`, `violin_*`, `fhorn_*`, `tuba_*`, `xylo_*`, `oboe_*`, `bassoon_*` | Harp, glockenspiel, pipe organ (quiet stop), clarinet (staccato), solo violin (arco), French horn (staccato), tuba (staccato), xylophone, oboe (staccato), bassoon (staccato) | VSCO 2 Community Edition, Versilian Studios | CC0 1.0 |
 
 The Wurlitzer's notes are used under Creative Commons Attribution 3.0 Unported
 (<https://creativecommons.org/licenses/by/3.0/>): they are cut, resampled and re-encoded here. Anything that

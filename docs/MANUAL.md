@@ -43,10 +43,10 @@ BAP-1 plays by itself from power-on. You steer it, or take over any part of it.
 
 | Part | What it is |
 |---|---|
-| Keys | A two-chord loop is played once into memory like a phrase sampled off a record (8-bit, pitched up), slowed back down and struck in 8 slices. Sampled sounds: E-Piano, Piano, Guitar, Strings, Marimba, Harp, Bells, Organ. Synthesized sounds, played live and not chopped: Rhodes, Vibes, Glass, Pad. |
-| Bass | A 16-step line under the chords. Sounds: Upright, Filtered (the low end of the record itself), Sine, Tuba, Sub, Saw, Square, FM, Round, Organ. |
-| Hook | A horn line and stabs that answer the keys. Sounds: Horn, Flute, Trombone, Pizz, Clarinet, Violin, F Horn, Sax, Vibes, Organ, Whistle, Lead. |
-| Drums | A sampled kit of six drums (kick, snare, clap, closed hat, open hat, perc), 8 kits, six patterns per piece. |
+| Keys | A two-chord loop is played once into memory like a phrase sampled off a record (8-bit, pitched up), slowed back down and struck in 8 slices. Sampled sounds: E-Piano, Piano, Guitar, Strings, Marimba, Harp, Bells, Organ, Xylo. Synthesized sounds, played live and not chopped: Rhodes, Vibes, Glass, Pad. |
+| Bass | A 16-step line under the chords. Sounds: Upright, Filtered (the low end of the record itself), Sine, Tuba, Sub, Saw, Square, FM, Round, Organ, Bassoon. |
+| Hook | A horn line and stabs that answer the keys. Sounds: Horn, Flute, Trombone, Pizz, Clarinet, Violin, F Horn, Sax, Vibes, Organ, Whistle, Lead, Oboe. |
+| Drums | A sampled kit of six drums (kick, snare, clap, closed hat, open hat, perc), 9 kits, six patterns per piece. |
 | Mix | A sampler model (SP-1200, S950, MPC60, Clean), tape glue, record wobble, echo and reverb. |
 
 Every part has three levels of control:
@@ -99,7 +99,7 @@ Holding **REC** while switching the FM-1 on enters update mode. If an install is
 | ARP | Bass, again: Bass line, again: Bass tone | Hold: bass sequencer |
 | SEQ | Drums, again: Kit, Drum drift, Drum mix, Chance | Hold: drum sequencer. Tap inside it: back to Drums. SEL + SEQ: pad mode |
 | GLO | Global, again: Dust, Feel, Tricks, Mix | SEL + GLO: remote (the panel plays the browser emulator) |
-| EDIT | The next chord, on the next bar | SEL + EDIT: a hidden game. Held in the drum sequencer + a step: a soft hit |
+| EDIT | The next chord, on the next bar | Held in the drum sequencer + a step: a soft hit |
 | FX | FX menu on and off | |
 | SAVE | Breakdown, again: build and drop | Hold: drop. On Global: store the piece, hold: factory reset. In FX, held: lock mode |
 | SEL | Shift (held) | See section 5 |
@@ -143,7 +143,6 @@ or to the next stage (SAVE). Everything else is a hold or a combo.
 | SEL + OCT- (drum sequencer) | Clear this drum's lane |
 | SEL + OCT+ (drum sequencer) | Put back the piece's factory lane |
 | SEL + GLO | Remote: the FM-1's panel plays the browser emulator over USB and the FM-1 goes quiet. Again: back |
-| SEL + EDIT | A hidden game |
 | HOME + tap REC | Tap tempo |
 | SEL + SEQ | Pad mode on and off |
 | SEL + black key 1 to 4 (outside the drum sequencer) | Mute scene 1 to 4 on, again off |
@@ -215,7 +214,7 @@ User (your own, section 9). **Bass tone.** *Sub*: a sine under the bass. *Slide*
 the bass behind the beat, up to half a step. *Accent*: how hard marked steps hit.
 
 **Drums.** *Drive*: saturation. *Swing*: the kick's and snare's swing. *Pattern*: 1 to 6. **Kit.** Each drum
-can come from a different kit: Dusty, Knock, Jazz, Crunch, Break, Rim, Boom, 808. **Drum drift.** The patterns
+can come from a different kit: Dusty, Knock, Jazz, Crunch, Break, Rim, Boom, 808, Congas (hand percussion: congas, a tambourine, claves). **Drum drift.** The patterns
 change by themselves: *Change* (Off, Next, Random), *Every* (with the chord, or 4 to 64 bars), *Pool* (which
 patterns it may use), *Mutate* (Off, Shift, Morph). Drum drift is off while Song is on. **Drum mix.** *Punch*:
 the drum group's compressor. *Kick sub*: a sine under the kick. *Clap*: a clap layered on the snare. *Hat fills*:

@@ -23,6 +23,12 @@ HITS = [
     ("HAT_OPEN", [("hat_open", 1.0)], 0.45, 0.0),
     ("HAT_HALF", [("hat_half", 1.0)], 0.25, 0.0),
     ("TOM", [("tom", 1.0)], 0.35, 1.3),
+    # hand percussion (VSCO 2 Community Edition, CC0): the Congas kit
+    ("TUMBA", [("tumba", 1.0)], 0.25, 1.2),
+    ("QUINTO", [("quinto", 1.0)], 0.18, 1.2),
+    ("TAMB", [("tamb", 1.0)], 0.09, 0.0),
+    ("TAMB_SHAKE", [("tamb_shake", 1.0)], 0.2, 0.0),
+    ("CLAVES", [("claves", 1.0)], 0.08, 0.0),
 ]
 
 def load(name):

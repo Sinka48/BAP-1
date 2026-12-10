@@ -13,11 +13,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "assets", "insts", "src")
 # instrument: its rate, then its notes: file, MIDI note it sounds, seconds kept, drive
 INSTS = [
-    ("WURLI", 14700, [("wurli_e3", 52, 1.0, 1.3), ("wurli_db4", 61, 0.95, 1.3), ("wurli_g4", 67, 0.75, 1.2), ("wurli_db5", 73, 0.6, 1.2)]),
-    ("PIANO", 14700, [("piano_f3", 53, 0.75, 1.2), ("piano_db4", 61, 0.7, 1.2), ("piano_a4", 69, 0.6, 1.2)]),
+    ("WURLI", 14700, [("wurli_e3", 52, 1.0, 1.3), ("wurli_db4", 61, 0.95, 1.3), ("wurli_db5", 73, 0.6, 1.2)]),
+    ("PIANO", 14700, [("piano_f3", 53, 0.75, 1.2), ("piano_a4", 69, 0.6, 1.2)]),
     ("GUITAR", 14700, [("guitar_d3", 50, 0.6, 1.2), ("guitar_a3", 57, 0.55, 1.2), ("guitar_d4", 62, 0.5, 1.2)]),
-    ("HORN", 22050, [("trumpet_f4", 65, 0.42, 1.5), ("trumpet_d5", 74, 0.4, 1.5)]),
-    ("FLUTE", 22050, [("flute_a5", 81, 0.6, 0.0)]),
+    ("HORN", 14700, [("trumpet_f4", 65, 0.42, 1.5), ("trumpet_d5", 74, 0.4, 1.5)]),
+    ("FLUTE", 14700, [("flute_a5", 81, 0.6, 0.0)]),
     ("BASS", 11025, [("bass_a1", 33, 0.7, 1.4), ("bass_eb2", 39, 0.6, 1.4)]),
     ("STRINGS", 14700, [("strings_lo", 60, 0.75, 1.2), ("strings_hi", 67, 0.7, 1.2)]),
     ("MARIMBA", 14700, [("marimba_lo", 65, 0.4, 0.0), ("marimba_hi", 72, 0.35, 0.0)]),
@@ -30,6 +30,9 @@ INSTS = [
     ("VIOLIN", 14700, [("violin_a4", 69, 0.45, 1.2)]),
     ("FHORN", 14700, [("fhorn_d5", 74, 0.4, 1.4)]),
     ("TUBA", 11025, [("tuba_bb2", 46, 0.5, 1.4)]),
+    ("XYLO", 14700, [("xylo_g5", 79, 0.3, 0.0)]),
+    ("OBOE", 14700, [("oboe_f5", 77, 0.38, 1.2)]),
+    ("BASSOON", 11025, [("bassoon_c3", 48, 0.5, 1.3)]),
 ]
 
 def load(name):

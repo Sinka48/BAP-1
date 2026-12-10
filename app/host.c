@@ -23,20 +23,8 @@ int app_expect(const char *what, int *got)
         g = en_dd_left;
     else if (!strcmp(what, "pattern_synced"))
         g = proj.par[P_PATTERN] == en_pat_next;
-    else if (!strcmp(what, "runner"))              /* the secret game (SEL + EDIT): on, lane, rows, gates, ... */
-        g = kr.on;
-    else if (!strcmp(what, "kr_lane"))
-        g = kr.lane;
-    else if (!strcmp(what, "kr_rows"))
-        g = (int)kr.rows_born;
-    else if (!strcmp(what, "kr_gates"))
-        g = (int)kr.gates;
-    else if (!strcmp(what, "kr_crashes"))
-        g = (int)kr.crashes;
-    else if (!strcmp(what, "kr_layer"))
-        g = kr.layer;
-    else if (!strcmp(what, "kr_over"))
-        g = kr.over;
+    else if (!strcmp(what, "runner"))              /* (the game is not in BAP-1) */
+        g = 0;
     else if (!strcmp(what, "piece"))
         g = proj.piece;
     else if (!strcmp(what, "pool"))               /* the scale, relative to the root (hex ok) */

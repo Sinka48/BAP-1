@@ -69,7 +69,7 @@ start twice comes up in a safe mode the installer can reach.
 | Area | What |
 |---|---|
 | Pieces | 20 starting pieces (01 to 20), each with its own tempo, key, sounds, feel and six drum patterns; each can be saved over and reset |
-| Drums | Real sampled kit (8 kits), per-part swing, fixed "Dilla" shifts per part, group compression, kick sub, clap layer |
+| Drums | Real sampled kit (9 kits), per-part swing, fixed "Dilla" shifts per part, group compression, kick sub, clap layer |
 | Sample | The keys loop is played once into RAM (8-bit, pitched up), then slowed and struck in 8 slices; reverse, octave and alternate-pitch chops |
 | Instruments | Keys: Wurlitzer, piano, guitar, strings, marimba. Hook: trumpet, flute, trombone, pizzicato. Bass: upright, filtered from the sample, sine |
 | Feel | Producer presets (Dilla, Premier, Pete Rock, RZA, Madlib) that set swing, lag, bass and sampler |

@@ -1219,7 +1219,6 @@ static void rm_tick(void)
 
 static int runner_on(void);
 static void runner_input(uint32_t btn, uint32_t keys);
-static void runner_start(void);
 
 static void input(void)
 {
@@ -1289,13 +1288,6 @@ static void input(void)
                 return;
             }
 #endif
-            if (i == B_EDIT && (btn >> B_SEL & 1u)) {   /* shift: the secret */
-                ui.btn_used |= m | 1u << B_SEL;
-                ui.btn = btn;
-                ui.keys = keys;
-                runner_start();
-                return;
-            }
             if (i == B_ENV && (btn >> B_SEL & 1u)) {
                 /* shift: the voice whose page is on screen off the algorithm (silent but for the keys on its
                  * pages), or back on it */
@@ -2059,8 +2051,9 @@ static void draw_fx(void)
     }
 }
 
-#include "runner.c"
-static int runner_on(void) { return kr.on; }
+/* (HYP-1's hidden game is not in BAP-1: its room went to instruments) */
+static int runner_on(void) { return 0; }
+static void runner_input(uint32_t btn, uint32_t keys) { (void)btn; (void)keys; }
 
 /* the song: its eight slots, two rows of four. A slot shows its section, its pattern and its bars; the one the
  * knobs edit is framed (OCT- / OCT+ move the frame), the one playing is filled, with how far through it is. */
@@ -2785,18 +2778,6 @@ void ui_frame(void)
     }
     input();
     autosave();
-    if (kr.on) {                                 /* the secret: the whole screen, twenty frames a second */
-        runner_update();
-        if (ui.frame % 3u == 0u) {
-            runner_draw(0);
-            cv_blit(0, 0);
-            runner_draw(1);
-            cv_blit(0, 120);
-        }
-        runner_leds();
-        ui.frame++;
-        return;
-    }
     draw_header();
     draw_main();
     draw_knobs();
