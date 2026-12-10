@@ -94,6 +94,8 @@ int app_expect(const char *what, int *got)
         g = en_pat_now;
     else if (!strcmp(what, "patnext"))            /* the one waiting for the bar */
         g = en_pat_next;
+    else if (!strncmp(what, "soft", 4))           /* softL: lane L's soft hits in the pattern chosen (bits) */
+        g = en_soft[proj.par[P_PATTERN]][(what[4] - '0') % EN_NLANE];
     else if (!strncmp(what, "lane", 4))           /* laneL: lane L's steps in the pattern chosen (bits) */
         g = (int)en_pats[proj.par[P_PATTERN]][atoi(what + 4) % EN_NLANE];
     else if (!strncmp(what, "pats", 4))           /* patsP_L: pattern P's lane L (bits) */

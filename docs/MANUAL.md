@@ -29,6 +29,11 @@ HYP-1's own manual is kept at [HYP-1_MANUAL.md](HYP-1_MANUAL.md).
 17. [MIDI](#17-midi)
 18. [Troubleshooting](#18-troubleshooting)
 19. [Credits](#19-credits)
+20. [Pad mode and recording](#20-pad-mode-and-recording)
+21. [Hook sequencer](#21-hook-sequencer)
+22. [Scenes and song mutes](#22-scenes-and-song-mutes)
+23. [Soft hits, chance, undo, copy and paste](#23-soft-hits-chance-undo-copy-and-paste)
+24. [Your own chords, tap tempo, sidechain, MIDI in](#24-your-own-chords-tap-tempo-sidechain-midi-in)
 
 ---
 
@@ -38,9 +43,9 @@ BAP-1 plays by itself from power-on. You steer it, or take over any part of it.
 
 | Part | What it is |
 |---|---|
-| Keys | A two-chord loop is played once into memory like a phrase sampled off a record (8-bit, pitched up), slowed back down and struck in 8 slices. Sounds: E-Piano, Piano, Guitar, Strings, Marimba. |
-| Bass | A 16-step line under the chords. Sounds: Upright, Filtered (the low end of the record itself), Sine. |
-| Hook | A horn line and stabs that answer the keys. Sounds: Horn, Flute, Trombone, Pizz. |
+| Keys | A two-chord loop is played once into memory like a phrase sampled off a record (8-bit, pitched up), slowed back down and struck in 8 slices. Sampled sounds: E-Piano, Piano, Guitar, Strings, Marimba, Harp, Bells, Organ. Synthesized sounds, played live and not chopped: Rhodes, Vibes, Glass, Pad. |
+| Bass | A 16-step line under the chords. Sounds: Upright, Filtered (the low end of the record itself), Sine, Tuba, Sub, Saw, Square, FM, Round, Organ. |
+| Hook | A horn line and stabs that answer the keys. Sounds: Horn, Flute, Trombone, Pizz, Clarinet, Violin, F Horn, Sax, Vibes, Organ, Whistle, Lead. |
 | Drums | A sampled kit of six drums (kick, snare, clap, closed hat, open hat, perc), 8 kits, six patterns per piece. |
 | Mix | A sampler model (SP-1200, S950, MPC60, Clean), tape glue, record wobble, echo and reverb. |
 
@@ -48,7 +53,7 @@ Every part has three levels of control:
 
 1. **Auto.** The firmware writes the part.
 2. **Pattern.** You pick one of the ready patterns with a knob (bass line, hook lick, chops, chord loop, drum pattern).
-3. **By hand.** You write the steps yourself in a sequencer (drums, bass, chops) or play the part on the keys.
+3. **By hand.** You write the steps yourself in a sequencer (drums, bass, chops, hook), play the part on the keys, or strike drums and slices in pad mode and record them.
 
 ---
 
@@ -88,18 +93,18 @@ Holding **REC** while switching the FM-1 on enters update mode. If an install is
 | PRESETS | The piece, 01 to 20, at once | With SEL held while playing: the piece changes on the next bar |
 | ALGORITHM | The mode of the scale | With SEL held: the sound of the part on screen (on drum pages: the whole kit) |
 | KNOB 1 to 4 | The four values of the page | A quick long turn accelerates, a few clicks stay exact |
-| HOME | Tempo, again: Song | Hold + SELECT: tempo |
+| HOME | Tempo, again: Song, again: Scenes | Hold + SELECT: tempo. Hold + tap REC: tap tempo |
 | ENV | Keys, again: Chords, again: Sample | Hold: chop sequencer. SEL + ENV: play the part by hand |
-| LFO | Hook, again: Hook env | |
+| LFO | Hook, again: Hook env | Hold: hook sequencer |
 | ARP | Bass, again: Bass line, again: Bass tone | Hold: bass sequencer |
-| SEQ | Drums, again: Kit, Drum drift, Drum mix | Hold: drum sequencer. Tap inside it: back to Drums |
-| GLO | Global, again: Dust, Feel, Tricks | SEL + GLO: remote (the panel plays the browser emulator) |
-| EDIT | The next chord, on the next bar | SEL + EDIT: a hidden game |
+| SEQ | Drums, again: Kit, Drum drift, Drum mix, Chance | Hold: drum sequencer. Tap inside it: back to Drums. SEL + SEQ: pad mode |
+| GLO | Global, again: Dust, Feel, Tricks, Mix | SEL + GLO: remote (the panel plays the browser emulator) |
+| EDIT | The next chord, on the next bar | SEL + EDIT: a hidden game. Held in the drum sequencer + a step: a soft hit |
 | FX | FX menu on and off | |
 | SAVE | Breakdown, again: build and drop | Hold: drop. On Global: store the piece, hold: factory reset. In FX, held: lock mode |
 | SEL | Shift (held) | See section 5 |
 | PLAY | Play and stop | |
-| REC | Freeze on and off | Held at power-on: update mode |
+| REC | Freeze on and off | In pad mode: record on and off. Held at power-on: update mode |
 | OCT- / OCT+ | Octave of the part on screen, else of the whole song (-3 to +3) | Drum sequencer: the drum. Song page: the slot. FX menu: the FX target |
 | Keys | Add or remove that note from the scale (the root stays, at least 3 notes) | Sequencers: steps. FX menu: effects. By hand: notes |
 
@@ -117,11 +122,12 @@ or to the next stage (SAVE). Everything else is a hold or a combo.
 | SEQ | 0.4 s | Drum sequencer opens |
 | ARP | 0.4 s | Bass sequencer opens |
 | ENV | 0.4 s | Chop sequencer opens |
+| LFO | 0.4 s | Hook sequencer opens |
 | SAVE | 0.5 s | Drop on the next bar (from the groove: a breakdown) |
 | SAVE on Global | 1.5 s | The piece goes back to its factory settings and out of the store |
 | SAVE in the FX menu | while held | Lock mode: tapped keys lock their effect on or off |
 | SEL alone | 0.4 s | A hint of what shift does on this page |
-| HOME, LFO, GLO, EDIT, REC, OCT-, OCT+ alone | 0.9 s | A help card for that button. A key, a knob or another button closes it |
+| HOME, GLO, EDIT, REC, OCT-, OCT+ alone | 0.9 s | A help card for that button. A key, a knob or another button closes it |
 | REC at power-on | | Update mode |
 
 ### Combos
@@ -138,6 +144,13 @@ or to the next stage (SAVE). Everything else is a hold or a combo.
 | SEL + OCT+ (drum sequencer) | Put back the piece's factory lane |
 | SEL + GLO | Remote: the FM-1's panel plays the browser emulator over USB and the FM-1 goes quiet. Again: back |
 | SEL + EDIT | A hidden game |
+| HOME + tap REC | Tap tempo |
+| SEL + SEQ | Pad mode on and off |
+| SEL + black key 1 to 4 (outside the drum sequencer) | Mute scene 1 to 4 on, again off |
+| EDIT + step key (drum sequencer) | A soft hit (a ghost note), again a full one |
+| SEL + REC (any sequencer) | Undo, again redo |
+| SEL + FX (any sequencer) | Copy the pattern or the line |
+| SEL + SAVE (any sequencer) | Paste it |
 | FX on, SAVE + key | Lock that effect on (or off) |
 | FX on, hold keys then press SAVE | Those effects lock |
 | FX on, OCT- / OCT+ | FX target: All, Drums, Keys, Bass, Hook |
@@ -152,6 +165,7 @@ SELECT walks them in this order. The button column shows the faster way.
 |---|---|---|---|---|---|
 | Tempo | HOME | Tempo (60 to 190) | Style (Chop, Soul, Loose) | Evolve | Motion |
 | Song | HOME x2 | Song (Off, On) | Section | Pattern | Bars |
+| Scenes | HOME x3 | Scene 1 | Scene 2 | Scene 3 | Scene 4 |
 | Keys | ENV | Level | Sound | Bright | Slowed |
 | Chords | ENV x2 | Chord | Voicing | Drift | Loop |
 | Sample | ENV x3 | Chops | Reverse | Octave | Tremolo |
@@ -164,14 +178,17 @@ SELECT walks them in this order. The button column shows the faster way.
 | Kit | SEQ x2 | Kick | Snare | Hats | Perc |
 | Drum drift | SEQ x3 | Change | Every | Pool | Mutate |
 | Drum mix | SEQ x4 | Punch | Kick sub | Clap | Hat fills |
+| Chance | SEQ x5 | Kick | Snare | Hats | Perc |
 | Space | SELECT only | Echo | Echo time | Reverb | Size |
 | Global | GLO | Root | Theme | Tune | MIDI out |
 | Dust | GLO x2 | Sampler | Glue | Wobble | Loose |
 | Feel | GLO x3 | Producer | Hat swing | Loose | Push |
 | Tricks | GLO x4 | Skip one | Shaker | Alt pitch | Bass loop |
+| Mix | GLO x5 | Sidechain | Auto swing | MIDI in | |
 | Drum sequencer | hold SEQ | Level | Tune | Decay | Pattern |
 | Bass sequencer | hold ARP | Note | Mark | Length | Pattern |
 | Chop sequencer | hold ENV | Slice | Chops | Reverse | Octave |
+| Hook sequencer | hold LFO | Note | Length | Decay | Lick |
 
 ### What the knobs do
 
@@ -184,13 +201,13 @@ hand. At 0 everything plays all the time.
 (1 to 7). More means grainier and darker. Off: no record, the keys are played live.
 
 **Chords.** *Chord*: Auto, Triads, 7ths, 9ths, Sus, Dub, Fourths. *Voicing*: Close or Open. *Drift*: how long a
-chord loop lasts before the harmony moves on (20 s to 5 min). *Loop*: Auto, or one of 14 written two-chord loops.
+chord loop lasts before the harmony moves on (20 s to 5 min). *Loop*: Auto, one of 14 written two-chord loops, or User (your own two chords, section 24).
 
 **Sample.** *Chops*: Auto, one of 8 ready chop patterns, or User (your own, section 10). *Reverse*: how often a
 chop plays backwards. *Octave*: how often one jumps an octave up. *Tremolo*: the electric piano's stereo tremolo.
 
-**Hook.** *Stabs*: level of the horn stabs (0: none). *Cutoff*: the hook's filter. **Hook env.** *Lick*: Auto or
-one of 12 written licks. *Answer*: the lick is answered by another instrument.
+**Hook.** *Stabs*: level of the horn stabs (0: none). *Cutoff*: the hook's filter. **Hook env.** *Lick*: Auto,
+one of 12 written licks, or User (your own, section 21). *Answer*: the lick is answered by another instrument.
 
 **Bass.** *Cutoff* and *Decay* shape the note. **Bass line.** *Density*: how many steps play. *Length*: the
 line's length, 1 to 16 steps. *Range*: how many octaves it uses. *Pattern*: Auto, one of 16 written lines, or
@@ -230,16 +247,16 @@ There are 20 pieces. Each holds every setting, the scale, and six drum patterns.
 | 08 | F minor, 84 | Soft drums, a sine bass, loose |
 | 09 | F# minor, 87 | A long boom, a guitar, an upright |
 | 10 | Eb major, 80 | A rim for a snare, a flute, barely there |
-| 11 | C# pentatonic minor, 100 | Marimba, plucked strings, rims, dry |
+| 11 | C# pentatonic minor, 100 | Bells, plucked strings, rims, dry |
 | 12 | Ab major, 72 | Strings, a flute, a slowed record, a big hall |
 | 13 | F Dorian, 104 | Piano stabs pitched down, a trombone, SP-1200 |
 | 14 | D Lydian, 86 | Everything late but the hats, a sine bass, a shaker |
-| 15 | C Phrygian, 78 | A detuned piano off a warped record, a long boom |
-| 16 | G Mixolydian, 92 | An 808, a sliding sine bass, strings, echo |
-| 17 | E pentatonic major, 98 | A drummer's break with ghost notes, a guitar, horns |
-| 18 | Bb minor, 68 | Marimba in octaves and a flute, far off |
-| 19 | F# pentatonic minor, 110 | Backwards piano chops, hat rolls, hard |
-| 20 | Eb Dorian, 82 | A hard triplet shuffle, strings on tape, a trombone |
+| 15 | C Phrygian, 78 | A detuned piano off a warped record, a violin, a long boom |
+| 16 | G Mixolydian, 92 | An 808, a sliding saw bass, strings, a whistle lead |
+| 17 | E pentatonic major, 98 | A drummer's break with ghost notes, a guitar, a French horn |
+| 18 | Bb minor, 68 | A harp in octaves and a flute, far off |
+| 19 | F# pentatonic minor, 110 | Backwards piano chops, an FM bass, hat rolls, hard |
+| 20 | Eb Dorian, 82 | A hard triplet shuffle, strings on tape, a clarinet |
 
 | Action | How |
 |---|---|
@@ -439,12 +456,12 @@ On any other page the keys still edit the scale.
 
 ## 17. MIDI
 
-Inherited from HYP-1, not changed by BAP-1.
+MIDI out is inherited from HYP-1. MIDI in has BAP-1's play modes.
 
 | Direction | What |
 |---|---|
 | Out (USB) | Keys on channel 1, hook on 3, bass on 4, drums on 10 (General MIDI notes), clock with start and stop |
-| In (USB and the TRS jack) | Channel 1 notes add or remove their note from the scale. Clock and start / stop drive the tempo |
+| In (USB and the TRS jack) | Set by Mix > MIDI in. Scale: channel 1 notes add or remove their note from the scale. Keys, Bass, Hook: the notes play that part. Drums: General MIDI drum notes strike the kit. Clock and start / stop drive the tempo |
 
 The FM-1 also appears as a USB audio input on a computer, so the music can be recorded over USB.
 
@@ -470,3 +487,81 @@ The FM-1 also appears as a USB audio input on a computer, so the music can be re
 BAP-1 by s1nka ([s1nka.com](https://s1nka.com)). A fork of [HYP-1](https://github.com/RustyPawz/fm1-HYP1) by RedtailWorks (RustyPawz), itself
 a fork of [AMB-1](https://github.com/charlesvestal/fm1-amb) by Charles Vestal, built on fm1-base and
 felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments). GPL-3.0-only.
+
+---
+
+## 20. Pad mode and recording
+
+**SEL + SEQ** turns pad mode on. The header says PADS. On every page the keys are now pads:
+
+| Keys | Pad |
+|---|---|
+| White 1 to 6 | Kick, snare, clap, hat, open hat, perc |
+| White 9 to 16 | Slices 1 to 8 of the sampled loop (needs a sampled keys sound and Slowed on) |
+
+| Do | How |
+|---|---|
+| Record what you play | In pad mode tap **REC** (it blinks, the header says PADS REC), with the music playing |
+| Where it lands | At the step playing. A drum goes into the pattern playing, a slice into your chop pattern (Chops becomes User) |
+| Take it back | SEL + REC in any sequencer (undo) |
+| Leave pad mode | SEL + SEQ again |
+
+In pad mode REC is record, not freeze. Recording is quantized to sixteenths.
+
+---
+
+## 21. Hook sequencer
+
+Hold **LFO**. Sixteen steps, played in both bars of the hook. The first edit copies the lick playing and sets
+Lick to **User**.
+
+| Do | How |
+|---|---|
+| Pick a step | Tap its white key |
+| Turn the picked step off or on | Tap the same key again (on: the tonic) |
+| The note | Knob 1: "-" a rest, 1 to 12, steps of the key's pentatonic scale. 3 is the tonic, 8 its octave |
+| How long it sounds | Knob 2: 1, 2, 4 or 6 steps |
+| Back to a ready lick | Knob 4, Lick |
+
+---
+
+## 22. Scenes and song mutes
+
+A scene is a set of mutes you switch on with one key. There are four, stored with the piece.
+
+| Do | How |
+|---|---|
+| Open the page | HOME three times |
+| Choose which scene to write | OCT- / OCT+ |
+| Put a part in or out of its mutes | White keys 1 to 6: kick, hats, snare, hook, bass, keys |
+| Switch a scene on or off | Its black key (1 to 4) on the Scenes page, or **SEL + black key 1 to 4** from any page but the drum sequencer |
+
+The knobs show each scene as six letters: K kick, H hats, S snare, M melody (the hook), B bass, C chords (the
+keys). One scene is on at a time. The header says SCENE while one is.
+
+**Song mutes.** On the Song page, white keys 1 to 6 mute the same six parts for the slot chosen (OCT- / OCT+),
+so a verse can drop the hats or a hook can lose the bass. Effects per section are not there yet.
+
+---
+
+## 23. Soft hits, chance, undo, copy and paste
+
+| Feature | How |
+|---|---|
+| Soft hit (ghost note) | Drum sequencer: hold EDIT and tap a step. It shows at half height. Again: a full hit |
+| Chance | SEQ five times: how often the written hits of the kick, the snare and clap, the hats, the perc play (100%: always) |
+| Undo | SEL + REC in any sequencer: back to before your last run of edits. Again: redo |
+| Copy | SEL + FX: the drum pattern, or the line (bass, chops, hook) |
+| Paste | SEL + SAVE: into the pattern chosen, or over the line. A drum pattern only pastes into the drum sequencer, a bass line into the bass sequencer, and so on |
+
+---
+
+## 24. Your own chords, tap tempo, sidechain, MIDI in
+
+| Feature | How |
+|---|---|
+| Your own two chords | Chords page, Loop to **User**. White keys 1 to 7 choose the first chord (I to VII of the scale), white keys 9 to 15 the second. They change on the next bar |
+| Tap tempo | Hold HOME and tap REC in time |
+| Sidechain | GLO five times (Mix), knob 1: the kick ducks the keys, the bass and the hook |
+| Auto swing | Mix, knob 2: more swing under 92 BPM, less over it |
+| MIDI in | Mix, knob 3: what incoming notes do (section 17). It belongs to the player, not the piece |

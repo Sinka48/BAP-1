@@ -1,0 +1,62 @@
+# the hook written by hand (LFO held), soft hits (EDIT + a step), undo (SEL + REC), mute scenes, pad mode,
+# tap tempo (HOME + REC)
+wait 300
+expect piece 0
+# LFO held: the hook's steps; a key on the step picked turns it on, and the lick is the player's
+press LFO
+wait 600
+release LFO
+expect view 25
+tapkey 0
+wait 100
+expect par106 13
+# the drum sequencer: EDIT + a step is a soft hit; SEL + REC takes it back
+press SEQ
+wait 600
+release SEQ
+expect view 22
+expect soft0 0
+press EDIT
+tapkey 2
+release EDIT
+wait 100
+expect soft0 0x0002
+press SEL
+tap REC
+release SEL
+wait 100
+expect soft0 0
+# Scenes (HOME three times): white 1 puts the kick in scene 1's mutes, black 1 turns the scene on
+tap HOME
+tap HOME
+tap HOME
+expect view 2
+tapkey 0
+expect par158 1
+expect fxmask 0
+tapkey 1
+wait 100
+expect fxmask 0x100
+tapkey 1
+wait 100
+expect fxmask 0
+# pad mode: the keys strike pads, the scale stays
+expect pool 0x6AD
+press SEL
+tap SEQ
+release SEL
+tapkey 0
+tapkey 14
+wait 100
+expect pool 0x6AD
+press SEL
+tap SEQ
+release SEL
+# tap tempo
+press HOME
+tap REC
+wait 420
+tap REC
+release HOME
+expect tempo >100
+expect tempo <135

@@ -39,7 +39,7 @@
 #define EN_NBASS 10
 #define EN_NSAMPLER 4                  /* the samplers the mix can go through (the last: none) */
 #define EN_NKIT 8                      /* the sounds each drum (kick, snare + clap, hats, perc) can play */
-enum { EN_V_PAD, EN_V_DRONE, EN_V_ACID };   /* the voices the keys can play (en_note) */
+enum { EN_V_PAD, EN_V_DRONE, EN_V_ACID, EN_V_DRUMS, EN_V_CHOPS };   /* the voices the keys can play (en_note) */
 
 /* modes: pools relative to the root (bit i: root + i semitones) */
 enum { MODE_IONIAN, MODE_DORIAN, MODE_PHRYGIAN, MODE_LYDIAN, MODE_MIXOLYDIAN, MODE_AEOLIAN, MODE_PENT_MAJ,
@@ -189,6 +189,8 @@ enum {
 #define EN_NTRACK 6
 extern const char *const EN_FX_NAME[EN_NFX];   /* short names, for the screen */
 void en_fx(uint32_t mask);
+int en_hook_note(int st);                     /* the hook's step as it plays: 0 a rest, 1..12 (EN_HS_NOTE) */
+int en_hook_len(int st);                      /* and its length's code (EN_HS_LEN) */
 /* MIDI clock in (as FoMni): ticks drive the 1/16 grid (6 a step) while they keep coming */
 enum { EN_CLK_TICK, EN_CLK_START, EN_CLK_CONTINUE, EN_CLK_STOP };
 void en_clock(int msg);

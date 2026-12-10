@@ -4,7 +4,7 @@ wait 6000
 press ARP
 wait 500
 release ARP
-expect view 20
+expect view 23
 expect par105 0
 shot bass_auto.png
 # another pattern: still the algorithm's, and the page follows it
@@ -25,7 +25,7 @@ shot bass_user.png
 press ENV
 wait 500
 release ENV
-expect view 21
+expect view 24
 expect par107 0
 tapkey 4
 turn K1 3

@@ -16,40 +16,40 @@ expect peak_db_min -30
 # the buttons' pages: ENV the keys (again: the chords), LFO the hook and the stabs (and its envelope),
 # ARP the bass (and its line), SEQ the drums, GLO global (and Dust)
 tap ENV
-expect view 2
+expect view 3
 shot keys.png
 tap ENV
-expect view 3
+expect view 4
 shot chords.png
 tap ENV
-expect view 4
-tap LFO
 expect view 5
-shot hook.png
 tap LFO
 expect view 6
+shot hook.png
+tap LFO
+expect view 7
 shot hook_env.png
 tap ARP
-expect view 7
+expect view 8
 shot bass.png
 tap ARP
-expect view 8
+expect view 9
 shot bass_line.png
 tap SEQ
-expect view 10
+expect view 11
 shot drums.png
 tap GLO
-expect view 15
+expect view 17
 shot global.png
 tap GLO
-expect view 16
+expect view 18
 shot dust.png
 # SELECT: the pages in order
 turn SELECT -2 100
-expect view 14
+expect view 16
 shot space.png
 turn SELECT -8 100
-expect view 6
+expect view 8
 turn SELECT -9 100
 expect view 0
 tap HOME

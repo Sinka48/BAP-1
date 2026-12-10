@@ -16,7 +16,7 @@ name: firmware
 # their firmware is in the run's artifacts, to try on an FM-1 before it goes to main.
 on:
   push:
-    branches: [main, master, fm1-base-move, acd1]
+    branches: [main, master, next]
   workflow_dispatch:
 permissions:
   contents: write         # the release step (a commit marked [release]) attaches the package

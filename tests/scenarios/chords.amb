@@ -4,7 +4,7 @@ wait 800
 expect chordiv 0x489
 tap ENV
 tap ENV
-expect view 3
+expect view 4
 expect par92 0
 expect par93 0
 # ninths: 1 3 7 9 (the fifth out)

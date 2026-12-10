@@ -37,16 +37,17 @@
 #include "fastmath.h"
 
 /* --------------------------------------------------------------- pages --- */
-enum { V_TEMPO, V_SONG, V_PAD, V_CHORDS, V_SAMPLE, V_DRONE, V_DRENV, V_ACID, V_ACLINE, V_ACTONE, V_DRUMS, V_KIT, V_DDRIFT, V_DMIX,
-       V_SPACE, V_GLOBAL,
-       V_DUST, V_FEEL, V_TRICKS, NDIAL, V_SEQ = NDIAL, V_BSEQ, V_CSEQ, NVIEWS };
-static const char *const VIEW_NAME[NVIEWS] = {"Tempo", "Song", "Keys", "Chords", "Sample", "Hook", "Hook env", "Bass", "Bass line",
-                                              "Bass tone", "Drums", "Kit", "Drum drift", "Drum mix", "Space", "Global", "Dust", "Feel", "Tricks", "Sequencer", "Bass seq", "Chop seq"};
+enum { V_TEMPO, V_SONG, V_SCENE, V_PAD, V_CHORDS, V_SAMPLE, V_DRONE, V_DRENV, V_ACID, V_ACLINE, V_ACTONE, V_DRUMS, V_KIT, V_DDRIFT,
+       V_DMIX, V_CHANCE, V_SPACE, V_GLOBAL,
+       V_DUST, V_FEEL, V_TRICKS, V_EXTRA, NDIAL, V_SEQ = NDIAL, V_BSEQ, V_CSEQ, V_HSEQ, NVIEWS };
+static const char *const VIEW_NAME[NVIEWS] = {"Tempo", "Song", "Scenes", "Keys", "Chords", "Sample", "Hook", "Hook env", "Bass", "Bass line",
+                                              "Bass tone", "Drums", "Kit", "Drum drift", "Drum mix", "Chance", "Space", "Global", "Dust", "Feel", "Tricks", "Mix", "Sequencer", "Bass seq", "Chop seq", "Hook seq"};
 /* the knobs of each page: a parameter, or one of these (the sequencer's: the lane's) */
-enum { K_LVL = 200, K_TUNE, K_DEC, K_SG_TYPE, K_SG_PAT, K_SG_LEN, K_BS_NOTE, K_BS_ACC, K_CS, K_NONE };
+enum { K_LVL = 200, K_TUNE, K_DEC, K_SG_TYPE, K_SG_PAT, K_SG_LEN, K_BS_NOTE, K_BS_ACC, K_CS, K_HS_NOTE, K_HS_LEN, K_NONE };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_TEMPO, P_STYLE, P_EVOLVE, P_MOTION},        /* (Drift is on Chords) */
     {P_SONG, K_SG_TYPE, K_SG_PAT, K_SG_LEN},       /* the song: on; the slot's section, pattern, bars (OCT- / OCT+: the slot) */
+    {P_SCENE, P_SCENE + 1, P_SCENE + 2, P_SCENE + 3},   /* the four mute scenes */
     {P_PAD, P_PADTONE, P_BRIGHT, P_SLOW},          /* the keys: the chops' level, sound, brightness; the record slowed */
     {P_CHORD, P_VOICING, P_DRIFT, P_PROG},         /* the harmony: the chords' kind, and which loop of them */
     {P_CH_PAT, P_CH_REV, P_CH_OCT, P_CH_TREM},     /* the sample: the chops' pattern, backwards, an octave up; the tremolo */
@@ -59,18 +60,22 @@ static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_KIT_KICK, P_KIT_SNARE, P_KIT_HAT, P_KIT_PERC},
     {P_DD_CHANGE, P_DD_EVERY, P_DD_POOL, P_DD_MUTATE},
     {P_DB_PUNCH, P_KK_SUB, P_SN_CLAP, P_HAT_FILL},
+    {P_CHANCE, P_CHANCE + 1, P_CHANCE + 2, P_CHANCE + 3},   /* how often each drum's written hits play */
     {P_ECHO, P_ETIME, P_REVERB, P_SIZE},
     {P_ROOT, P_THEME, P_TUNE, P_MIDI},
     {P_LOFI, P_GLUE, P_WOBBLE, P_LOOSE},           /* the sampler, the tape, the record's wow, the hands */
     {P_PRODUCER, P_SW_HAT, P_LOOSE, P_PUSH},       /* the feel: a producer's habits; the hats' swing, the lag, the push */
     {P_KK_SKIP, P_SHAKER, P_CH_ALT, P_AC_BARS},    /* tricks: the kick left out, a shaker, the chops' other pitch, the bass's long loop */
+    {P_SIDE, P_ASWING, P_MIDI_IN, K_NONE},         /* the mix's extras: the sidechain, the swing with the tempo, what MIDI in plays */
     {K_LVL, K_TUNE, K_DEC, P_PATTERN},
     {K_BS_NOTE, K_BS_ACC, P_AC_LEN, P_AC_PAT},     /* the bass by hand: the step's note and mark; the line's length; Pattern (User) */
     {K_CS, P_CH_PAT, P_CH_REV, P_CH_OCT},          /* the chops by hand: the step's slice; Chops (User) */
+    {K_HS_NOTE, K_HS_LEN, P_DE_DEC, P_HK_PAT},     /* the hook by hand: the step's note and length; Lick (User) */
 };
 static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Tempo", "Style", "Evolve", "Motion"},
     {"Song", "Section", "Pattern", "Bars"},
+    {"Scene 1", "Scene 2", "Scene 3", "Scene 4"},
     {"Level", "Sound", "Bright", "Slowed"},
     {"Chord", "Voicing", "Drift", "Loop"},
     {"Chops", "Reverse", "Octave", "Tremolo"},
@@ -83,20 +88,23 @@ static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"Kick", "Snare", "Hats", "Perc"},
     {"Change", "Every", "Pool", "Mutate"},
     {"Punch", "Kick sub", "Clap", "Hat fills"},
+    {"Kick", "Snare", "Hats", "Perc"},
     {"Echo", "Echo time", "Reverb", "Size"},
     {"Root", "Theme", "Tune", "MIDI out"},
     {"Sampler", "Glue", "Wobble", "Loose"},
     {"Producer", "Hat swing", "Loose", "Push"},
     {"Skip one", "Shaker", "Alt pitch", "Bass loop"},
+    {"Sidechain", "Auto swing", "MIDI in", ""},
     {"Level", "Tune", "Decay", "Pattern"},
     {"Note", "Mark", "Length", "Pattern"},
     {"Slice", "Chops", "Reverse", "Octave"},
+    {"Note", "Length", "Decay", "Lick"},
 };
 /* the buttons that lead to pages: each to a group, pressed again the next page in it */
 static const struct {
     uint8_t btn, first, n;
 } GROUP[] = {
-    {B_HOME, V_TEMPO, 2}, {B_ENV, V_PAD, 3}, {B_LFO, V_DRONE, 2}, {B_ARP, V_ACID, 3}, {B_SEQ, V_DRUMS, 4}, {B_GLO, V_GLOBAL, 4},
+    {B_HOME, V_TEMPO, 3}, {B_ENV, V_PAD, 3}, {B_LFO, V_DRONE, 2}, {B_ARP, V_ACID, 3}, {B_SEQ, V_DRUMS, 5}, {B_GLO, V_GLOBAL, 5},
 };
 #define NGROUP (int)(sizeof GROUP / sizeof GROUP[0])
 
@@ -200,7 +208,12 @@ static struct {
     uint8_t lane;                      /* the sequencer's lane (OCT- / OCT+) */
     uint8_t slot;                      /* the song page's slot (OCT- / OCT+) */
     uint8_t step;                      /* the bass's or the chops' step being written (its white key) */
-    uint8_t line_held;                 /* ARP or ENV held long enough: its sequencer opened this hold */
+    uint8_t line_held;                 /* ARP, ENV or LFO held long enough: its sequencer opened this hold */
+    uint8_t scene, scene_on;           /* the Scenes page's scene (OCT- / OCT+); the scene on (1..4), 0 none */
+    uint8_t pads, rec;                 /* pad mode (SEL + SEQ): the keys strike drums and slices; REC: what is struck is written */
+    uint8_t key_pad[NKEYS];            /* a key held as a pad: 1 + its slice (0: not one) */
+    uint32_t tap_t;                    /* tap tempo (HOME held, REC tapped): the last tap */
+    uint32_t undo_t;                   /* the last edit a sequencer's undo remembers a state before */
     uint8_t save_global;               /* SAVE went down on Global: the piece is stored when it comes up */
     uint8_t store_wait;                /* a store while playing: the music fading out to write it (store_tick) */
     uint32_t store_t;
@@ -272,6 +285,9 @@ static const char *mode_name(void)
 static int line_note(int s);
 static int line_mark(int s);
 static int line_chop(int s);
+static int line_hook(int s);
+static int line_hlen(int s);
+static void undo_mark(void);
 static int knob_field(int k, int *p, int *sh, int *mask, int *hi, int *kind)   /* a knob on a packed field (amb.h) */
 {
     switch (k) {
@@ -281,6 +297,8 @@ static int knob_field(int k, int *p, int *sh, int *mask, int *hi, int *kind)   /
     case K_BS_NOTE: *p = P_BS + ui.step / 2, *sh = 7 * (ui.step & 1), *mask = 31, *hi = 21, *kind = 3; return 1;
     case K_BS_ACC: *p = P_BS + ui.step / 2, *sh = 7 * (ui.step & 1) + 5, *mask = 3, *hi = 3, *kind = 4; return 1;
     case K_CS: *p = P_CS + ui.step / 3, *sh = 4 * (ui.step % 3), *mask = 15, *hi = 9, *kind = 5; return 1;
+    case K_HS_NOTE: *p = P_HS + ui.step / 2, *sh = 7 * (ui.step & 1), *mask = 31, *hi = 12, *kind = 6; return 1;
+    case K_HS_LEN: *p = P_HS + ui.step / 2, *sh = 7 * (ui.step & 1) + 5, *mask = 3, *hi = 3, *kind = 7; return 1;
     }
     return 0;
 }
@@ -306,6 +324,10 @@ static int knob_get(int k)
         return line_mark(ui.step);
     if (k == K_CS)
         return line_chop(ui.step);
+    if (k == K_HS_NOTE)
+        return line_hook(ui.step);
+    if (k == K_HS_LEN)
+        return line_hlen(ui.step);
     if (knob_field(k, &p, &sh, &mask, &hi, &kind))
         return proj.par[p] >> sh & mask;
     p = knob_par(k);
@@ -344,6 +366,10 @@ static void knob_set(int k, int v)
         line_adopt(V_BSEQ);
     else if (k == K_CS)
         line_adopt(V_CSEQ);
+    else if (k == K_HS_NOTE || k == K_HS_LEN)
+        line_adopt(V_HSEQ);
+    if (k >= K_BS_NOTE && k <= K_HS_LEN)
+        undo_mark();
     if (p < 0)
         return;
     knob_range(k, &lo, &hi);
@@ -508,8 +534,21 @@ static int seq_pat(void) { return proj.par[P_PATTERN]; }   /* the pattern the se
 static void step_toggle(int s)                  /* a hit on or off: the lane's step s (its white key) */
 {
     volatile uint16_t *p = &en_pats[seq_pat()][ui.lane];
+    undo_mark();
     *p = (uint16_t)(*p ^ (1u << s));
+    en_soft[seq_pat()][ui.lane] = (uint16_t)(en_soft[seq_pat()][ui.lane] & ~(1u << s));
     edited();
+}
+static void step_soft(int s)                    /* EDIT held, a step's key: a soft hit there (a ghost note), or a full one again */
+{
+    volatile uint16_t *p = &en_pats[seq_pat()][ui.lane], *q = &en_soft[seq_pat()][ui.lane];
+    undo_mark();
+    if (!(*p >> s & 1u))
+        *p = (uint16_t)(*p | 1u << s), *q = (uint16_t)(*q | 1u << s);
+    else
+        *q = (uint16_t)(*q ^ (1u << s));
+    edited();
+    say(*q >> s & 1u ? "SOFT HIT" : "FULL HIT", 0);
 }
 
 /* ------------------------------------------------------------- shift --- */
@@ -522,6 +561,8 @@ static void pat_name(int i, char *t)            /* "PATTERN 3" */
     *t = 0;
 }
 
+static void say_mutes(const char *a, int m);
+static void undo_mark(void);
 static void shift_key(int key)                  /* a key pressed with SEL held */
 {
     char t[16];
@@ -533,8 +574,18 @@ static void shift_key(int key)                  /* a key pressed with SEL held *
             say(t, en_playing && en_pat_now != i ? "NEXT BAR" : 0);
             return;
         }
-    if (ui.view != V_SEQ)
+    if (ui.view != V_SEQ) {
+        for (i = 0; i < 4; i++)
+            if (BLACK_KEY[i] == key) {           /* black 1-4: that mute scene on, or off again */
+                static const char *const N[4] = {"SCENE 1", "SCENE 2", "SCENE 3", "SCENE 4"};
+                ui.scene_on = (uint8_t)(ui.scene_on == i + 1 ? 0 : i + 1);
+                if (ui.scene_on)
+                    say_mutes(N[i], proj.par[P_SCENE + i]);
+                else
+                    say(N[i], "OFF");
+            }
         return;
+    }
     for (i = 0; i < EN_NPAT; i++)
         if (BLACK_KEY[i] == key) {               /* the sequencer, black 1-6: the pattern copied there */
             int from = seq_pat(), l;
@@ -542,8 +593,9 @@ static void shift_key(int key)                  /* a key pressed with SEL held *
                 say("THAT'S THIS", "PATTERN");
                 return;
             }
+            undo_mark();
             for (l = 0; l < EN_NLANE; l++)
-                en_pats[i][l] = en_pats[from][l];
+                en_pats[i][l] = en_pats[from][l], en_soft[i][l] = en_soft[from][l];
             edited();
             pat_name(i, t);
             say("COPIED TO", t);
@@ -577,7 +629,7 @@ static void set_view(int v)
 
 static int dial_of(int v)                       /* a sequencer's own page among the dials */
 {
-    return v == V_SEQ ? V_DRUMS : v == V_BSEQ ? V_ACLINE : v == V_CSEQ ? V_SAMPLE : v;
+    return v == V_SEQ ? V_DRUMS : v == V_BSEQ ? V_ACLINE : v == V_CSEQ ? V_SAMPLE : v == V_HSEQ ? V_DRENV : v;
 }
 
 static void par_put(int p, int v)               /* a parameter set, off any knob */
@@ -612,6 +664,15 @@ static void line_adopt(int v)                   /* what is playing becomes the s
             en_set(P_CS + s, proj.par[P_CS + s]);
         par_put(P_CH_PAT, EN_CH_USER);
         edited();
+    } else if (v == V_HSEQ && proj.par[P_HK_PAT] != EN_HK_USER) {
+        for (s = 0; s < 16; s++) {
+            const int p = P_HS + s / 2, sh = 7 * (s & 1);
+            proj.par[p] = (int16_t)((proj.par[p] & ~(127 << sh)) | (en_hook_note(s) | en_hook_len(s) << 5) << sh);
+        }
+        for (s = 0; s < 8; s++)
+            en_set(P_HS + s, proj.par[P_HS + s]);
+        par_put(P_HK_PAT, EN_HK_USER);
+        edited();
     }
 }
 
@@ -632,6 +693,165 @@ static int line_mark(int s)
     return proj.par[P_AC_PAT] == EN_AC_USER ? EN_BS_ACC(proj.par, s) : (int)(en_acid_acc >> s & 1u) | (int)(en_acid_slide >> s & 1u) << 1;
 }
 static int line_chop(int s) { return proj.par[P_CH_PAT] == EN_CH_USER ? EN_CS(proj.par, s) : en_chop_step(s); }
+static int line_hook(int s) { return proj.par[P_HK_PAT] == EN_HK_USER ? EN_HS_NOTE(proj.par, s) : en_hook_note(s); }
+static int line_hlen(int s) { return proj.par[P_HK_PAT] == EN_HK_USER ? EN_HS_LEN(proj.par, s) : en_hook_len(s); }
+static int is_seq(int v) { return v == V_SEQ || v == V_BSEQ || v == V_CSEQ || v == V_HSEQ; }
+
+/* a sequencer's undo and its clipboard (SEL + REC: back to before the last edits; SEL + FX: the pattern or
+ * the line copied; SEL + SAVE: it written here). One state back: the drums' patterns and soft hits, the
+ * three lines and which of them are the player's. */
+typedef struct {
+    uint16_t pats[EN_NPAT][EN_NLANE], soft[EN_NPAT][EN_NLANE];
+    int16_t bs[8], cs[6], hs[8], which[3];
+    uint8_t have;
+} seq_state_t;
+static seq_state_t undo_st;
+static struct { uint16_t pat[EN_NLANE], soft[EN_NLANE]; int16_t line[8]; uint8_t kind; } clip;   /* kind: 0 none, else 1 + the page */
+static void seq_get(seq_state_t *u)
+{
+    int p, l;
+    for (p = 0; p < EN_NPAT; p++)
+        for (l = 0; l < EN_NLANE; l++)
+            u->pats[p][l] = en_pats[p][l], u->soft[p][l] = en_soft[p][l];
+    for (p = 0; p < 8; p++)
+        u->bs[p] = proj.par[P_BS + p], u->hs[p] = proj.par[P_HS + p];
+    for (p = 0; p < 6; p++)
+        u->cs[p] = proj.par[P_CS + p];
+    u->which[0] = proj.par[P_AC_PAT], u->which[1] = proj.par[P_CH_PAT], u->which[2] = proj.par[P_HK_PAT];
+    u->have = 1;
+}
+static void seq_put(const seq_state_t *u)
+{
+    int p, l;
+    for (p = 0; p < EN_NPAT; p++)
+        for (l = 0; l < EN_NLANE; l++)
+            en_pats[p][l] = u->pats[p][l], en_soft[p][l] = u->soft[p][l];
+    for (p = 0; p < 8; p++)
+        par_put(P_BS + p, u->bs[p]), par_put(P_HS + p, u->hs[p]);
+    for (p = 0; p < 6; p++)
+        par_put(P_CS + p, u->cs[p]);
+    par_put(P_AC_PAT, u->which[0]), par_put(P_CH_PAT, u->which[1]), par_put(P_HK_PAT, u->which[2]);
+    edited();
+}
+static void undo_mark(void)                     /* before an edit: the state to go back to (a run of edits is one) */
+{
+    if (!undo_st.have || plat_ms() - ui.undo_t > 1500u)
+        seq_get(&undo_st);
+    ui.undo_t = plat_ms();
+}
+static void seq_clip(int b)                     /* SEL + REC, FX or SAVE in a sequencer */
+{
+    int i;
+    if (b == B_REC) {
+        if (!undo_st.have) {
+            say("UNDO", "NOTHING YET");
+            return;
+        }
+        {
+            static seq_state_t now;
+            seq_get(&now);
+            seq_put(&undo_st);
+            undo_st = now;                       /* (and again: forward) */
+        }
+        ui.undo_t = 0;
+        say("UNDO", "AGAIN: REDO");
+    } else if (b == B_FX) {
+        clip.kind = (uint8_t)(1 + ui.view);
+        if (ui.view == V_SEQ)
+            for (i = 0; i < EN_NLANE; i++)
+                clip.pat[i] = en_pats[seq_pat()][i], clip.soft[i] = en_soft[seq_pat()][i];
+        else {
+            const int from = ui.view == V_BSEQ ? V_BSEQ : ui.view == V_CSEQ ? V_CSEQ : V_HSEQ;
+            line_adopt(from);                    /* (what is heard, as steps) */
+            for (i = 0; i < 8; i++)
+                clip.line[i] = proj.par[(from == V_BSEQ ? P_BS : from == V_CSEQ ? P_CS : P_HS) + (from == V_CSEQ && i > 5 ? 5 : i)];
+        }
+        say("COPIED", ui.view == V_SEQ ? "THE PATTERN" : "THE LINE");
+    } else {
+        if (clip.kind != 1 + ui.view) {
+            say("PASTE", clip.kind ? "NOT THIS KIND" : "NOTHING COPIED");
+            return;
+        }
+        undo_mark();
+        if (ui.view == V_SEQ) {
+            for (i = 0; i < EN_NLANE; i++)
+                en_pats[seq_pat()][i] = clip.pat[i], en_soft[seq_pat()][i] = clip.soft[i];
+        } else {
+            const int base = ui.view == V_BSEQ ? P_BS : ui.view == V_CSEQ ? P_CS : P_HS, n = ui.view == V_CSEQ ? 6 : 8;
+            line_adopt(ui.view);
+            for (i = 0; i < n; i++)
+                par_put(base + i, clip.line[i]);
+        }
+        edited();
+        say("PASTED", 0);
+    }
+}
+
+/* the mutes of a scene or a song slot, said: KICK HATS ... */
+static void say_mutes(const char *a, int m)
+{
+    char t[12];
+    en_param_text(P_SCENE, m, t);
+    say(a, t);
+}
+static void cs_put(int st, int v)               /* a chop's step written */
+{
+    const int p = P_CS + st / 3, sh = 4 * (st % 3);
+    par_put(p, (proj.par[p] & ~(15 << sh)) | v << sh);
+}
+/* PAD MODE (SEL + SEQ): white keys 1 to 6 strike the kick, the snare, the clap, the hat, the open hat and the
+ * perc; white keys 9 to 16 the record's eight slices. With REC on (REC, in pad mode) and the music playing,
+ * what is struck is written at the step playing: a drum into the pattern playing, a slice into the chops. */
+static void pad_key(int key, int on)
+{
+    int s, w = -1;
+    for (s = 0; s < 16; s++)
+        if (WHITE_KEY[s] == key)
+            w = s;
+    if (w < 0 || (w >= EN_NLANE && w < 8))
+        return;
+    if (!on) {
+        if (ui.key_pad[key] > 1)
+            en_note(EN_V_CHOPS, ui.key_pad[key] - 2, 0);
+        ui.key_pad[key] = 0;
+        return;
+    }
+    if (w < EN_NLANE) {
+        en_note(EN_V_DRUMS, w, 1);
+        ui.key_pad[key] = 1;
+        if (ui.rec && en_playing) {
+            undo_mark();
+            en_pats[en_pat_now][w] = (uint16_t)(en_pats[en_pat_now][w] | 1u << (en_drum_pos & 15));
+            en_soft[en_pat_now][w] = (uint16_t)(en_soft[en_pat_now][w] & ~(1u << (en_drum_pos & 15)));
+            edited();
+        }
+    } else {
+        en_note(EN_V_CHOPS, w - 8, 1);
+        ui.key_pad[key] = (uint8_t)(2 + w - 8);
+        if (ui.rec && en_playing) {
+            undo_mark();
+            line_adopt(V_CSEQ);
+            cs_put(en_drum_pos & 15, 1 + w - 8);
+            edited();
+        }
+    }
+}
+static void tap_tempo(void)
+{
+    const uint32_t now = plat_ms(), dt = now - ui.tap_t;
+    char t[8];
+    ui.tap_t = now;
+    if (dt < 250u || dt > 1500u) {
+        say("TAP", "AGAIN");
+        return;
+    }
+    {
+        const int bpm = (int)((60000u + dt / 2u) / dt), was = proj.par[P_TEMPO];
+        knob_set(P_TEMPO, dt > 0 && fm_fabsf((float)(bpm - was)) < 12.0f ? (was + bpm + 1) / 2 : bpm);   /* near: eased toward */
+    }
+    itoa_u((uint32_t)proj.par[P_TEMPO], t);
+    say("TAP TEMPO", t);
+}
 
 static void line_open(int v)
 {
@@ -644,6 +864,8 @@ static void line_key(int s)                     /* a white key in one of them */
         ui.step = (uint8_t)s;
     } else if (ui.view == V_BSEQ) {
         knob_set(K_BS_NOTE, knob_get(K_BS_NOTE) ? 0 : 8);   /* off, or on at the chord's root */
+    } else if (ui.view == V_HSEQ) {
+        knob_set(K_HS_NOTE, knob_get(K_HS_NOTE) ? 0 : 3);   /* off, or on at the tonic */
     } else {
         knob_set(K_CS, knob_get(K_CS) ? 0 : 1 + (s >> 1));   /* runs on, or the slice that belongs there */
     }
@@ -757,6 +979,10 @@ static void button(int b)
         } else if (ui.view == V_SEQ) {                  /* the sequencer: the lane */
             ui.lane = (uint8_t)((ui.lane + (b == B_OCTUP ? 1 : EN_NLANE - 1)) % EN_NLANE);
             ui.touched = -1;
+        } else if (ui.view == V_SCENE) {         /* the scenes: which one the keys write */
+            static const char *const N[4] = {"SCENE 1", "SCENE 2", "SCENE 3", "SCENE 4"};
+            ui.scene = (uint8_t)((ui.scene + (b == B_OCTUP ? 1 : 3)) % 4);
+            say_mutes(N[ui.scene], proj.par[P_SCENE + ui.scene]);
         } else if (ui.view == V_SONG) {          /* the song: the slot */
             ui.slot = (uint8_t)((ui.slot + (b == B_OCTUP ? 1 : EN_NSLOT - 1)) % EN_NSLOT);
             ui.touched = -1;
@@ -796,8 +1022,19 @@ static void midi_in(void)
         uint32_t st = (pkt >> 8) & 0xFFu, n = (pkt >> 16) & 0x7Fu, v = pkt >> 24;
         if (st == 0xF8u || st == 0xFAu || st == 0xFBu || st == 0xFCu)
             en_clock(st == 0xF8u ? EN_CLK_TICK : st == 0xFAu ? EN_CLK_START : st == 0xFBu ? EN_CLK_CONTINUE : EN_CLK_STOP);
-        else if (st == 0x90u && v)
-            toggle_note((int)(n % 12u));
+        else if ((st & 0xF0u) == 0x90u || (st & 0xF0u) == 0x80u) {
+            const int on = (st & 0xF0u) == 0x90u && v, mode = proj.par[P_MIDI_IN];
+            if (mode == 0) {                     /* the scale, as ever (channel 1) */
+                if (on && st == 0x90u)
+                    toggle_note((int)(n % 12u));
+            } else if (mode <= 3) {              /* a voice played: the keys, the bass, the hook */
+                static const uint8_t V[3] = {EN_V_PAD, EN_V_ACID, EN_V_DRONE};
+                en_note(V[mode - 1], (int)n, on);
+            } else if (on) {                     /* the drums, by their General MIDI notes */
+                const int l = n == 36u || n == 35u ? 0 : n == 38u || n == 40u ? 1 : n == 39u ? 2 : n == 42u || n == 44u ? 3 : n == 46u ? 4 : 5;
+                en_note(EN_V_DRUMS, l, 1);
+            }
+        }
     }
 }
 
@@ -1025,6 +1262,27 @@ static void input(void)
             }
             if (i == B_SEQ)
                 ui.seq_held = 0;
+            if ((btn >> B_SEL & 1u) && is_seq(ui.view) && (i == B_FX || i == B_SAVE || i == B_REC)) {
+                seq_clip((int)i);              /* shift, in a sequencer: copy, paste, undo */
+                ui.btn_used |= m | 1u << B_SEL;
+                ui.save_held = 1;
+                continue;
+            }
+            if (i == B_SEQ && (btn >> B_SEL & 1u)) {   /* shift: pad mode */
+                uint32_t k;
+                ui.pads = (uint8_t)!ui.pads;
+                ui.rec = 0;
+                for (k = 0; k < NKEYS; k++)
+                    if (ui.key_pad[k])
+                        pad_key((int)k, 0);
+                say("PADS", ui.pads ? "KEYS 1-6 DRUMS, 9-16 CHOPS" : "OFF");
+                ui.btn_used |= m | 1u << B_SEL;
+                ui.seq_held = 1;
+            }
+            if (i == B_REC && (btn >> B_HOME & 1u)) {   /* HOME held: REC taps the tempo */
+                tap_tempo();
+                ui.btn_used |= m | 1u << B_HOME;
+            }
 #if !defined EN_WEB && !defined PLAT_WEB
             if (i == B_GLO && (btn >> B_SEL & 1u)) {   /* shift: remote, the panel plays the browser */
                 rm_enter();
@@ -1075,6 +1333,9 @@ static void input(void)
             ui.save_global = 0;                /* Global: SAVE let go, the piece stored (unless held to factory) */
             if (!ui.factory_done)
                 piece_store();
+        } else if (!(ui.btn_used & m) && i == B_REC && ui.pads) {
+            ui.rec = (uint8_t)!ui.rec;         /* pad mode: REC is record (not freeze) */
+            say("RECORD", ui.rec ? (en_playing ? "PLAY THE PADS" : "PRESS PLAY") : "OFF");
         } else if (!(ui.btn_used & m) && i != B_PLAY) {
             if (i == B_SEQ && ui.view == V_SEQ)
                 set_view(V_DRUMS);             /* SEQ tapped in the sequencer: back to Drums */
@@ -1114,6 +1375,8 @@ static void input(void)
         if (!ui.fx_menu)
             ui.lock_mode = 0;                  /* FX closed: the locks play on (FX again, a key: that one off) */
         m = ui.fx_lock;
+        if (ui.scene_on)                       /* a mute scene on */
+            m |= (uint32_t)(proj.par[P_SCENE + ui.scene_on - 1] & 63) << FX_MUTE0;
         if (ui.fx_menu) {
             for (i = 0; i < NKEYS; i++)
                 if ((keys & ~ui.shift_keys & ~ui.lock_keys) >> i & 1u)
@@ -1127,12 +1390,36 @@ static void input(void)
     if (!ui.fx_menu)
         for (i = 0; i < NKEYS; i++)
             if ((ch & keys & ~ui.shift_keys) >> i & 1u) {
-                if (ui.view == V_SEQ) {          /* the sequencer: a white key is a step */
-                    int s;
-                    for (s = 0; s < 16; s++)
-                        if (WHITE_KEY[s] == i)
-                            step_toggle(s);
-                } else if (ui.view == V_BSEQ || ui.view == V_CSEQ) {
+                int w = -1, bk = -1, s;
+                for (s = 0; s < 16; s++)
+                    if (WHITE_KEY[s] == i)
+                        w = s;
+                for (s = 0; s < 11; s++)
+                    if (BLACK_KEY[s] == i)
+                        bk = s;
+                if (ui.pads) {                   /* pad mode: the keys are pads, on any page */
+                    pad_key((int)i, 1);
+                } else if (ui.view == V_SCENE && (w >= 0 && w < 6)) {   /* the scenes: a part in or out of this one's mutes */
+                    static const char *const N[4] = {"SCENE 1", "SCENE 2", "SCENE 3", "SCENE 4"};
+                    knob_set(P_SCENE + ui.scene, proj.par[P_SCENE + ui.scene] ^ 1 << w);
+                    say_mutes(N[ui.scene], proj.par[P_SCENE + ui.scene]);
+                } else if (ui.view == V_SCENE && bk >= 0 && bk < 4) {
+                    shift_key((int)i);           /* (its black key: on or off, as with SEL anywhere) */
+                } else if (ui.view == V_SCENE) {
+                } else if (ui.view == V_SONG && w >= 0 && w < 6) {      /* the song: the slot's mutes */
+                    knob_set(P_SGM + ui.slot, proj.par[P_SGM + ui.slot] ^ 1 << w);
+                    say_mutes("SLOT MUTES", proj.par[P_SGM + ui.slot]);
+                } else if (ui.view == V_CHORDS && proj.par[P_PROG] == EN_PROG_USER && w >= 0 && w != 7 && w != 15) {
+                    static const char *const D[7] = {"I", "II", "III", "IV", "V", "VI", "VII"};   /* Loop: User: the two chords */
+                    knob_set(P_UCH + (w > 7), w & 7);
+                    say(w > 7 ? "CHORD 2" : "CHORD 1", D[w & 7]);
+                } else if (ui.view == V_SEQ) {   /* the sequencer: a white key is a step */
+                    if (w >= 0 && (btn >> B_EDIT & 1u)) {
+                        step_soft(w);
+                        ui.btn_used |= 1u << B_EDIT;
+                    } else if (w >= 0)
+                        step_toggle(w);
+                } else if (ui.view == V_BSEQ || ui.view == V_CSEQ || ui.view == V_HSEQ) {
                     int s;
                     for (s = 0; s < 16; s++)
                         if (WHITE_KEY[s] == i)
@@ -1144,6 +1431,9 @@ static void input(void)
                     toggle_note((int)((5u + i) % 12u));   /* key 0 is F3 */
                 }
             }
+    for (i = 0; i < NKEYS; i++)
+        if (ui.key_pad[i] && !(keys >> i & 1u))
+            pad_key((int)i, 0);
     for (i = 0; i < NKEYS; i++)                  /* let go: its note off, wherever it went */
         if (ui.key_voice[i] && !(keys >> i & 1u)) {
             en_note(ui.key_voice[i] - 1, 53 + (int)i, 0);
@@ -1152,9 +1442,9 @@ static void input(void)
     if (btn || keys || ch)
         ui.act_t = plat_ms();
     midi_in();
-    for (i = 0; i < 2; i++) {                    /* ARP held: the bass's steps; ENV held: the chops' */
-        const uint32_t hb = i ? B_ENV : B_ARP;
-        const int hv = i ? V_CSEQ : V_BSEQ;
+    for (i = 0; i < 3; i++) {                    /* ARP held: the bass's steps; ENV held: the chops'; LFO held: the hook's */
+        const uint32_t hb = i == 0 ? B_ARP : i == 1 ? B_ENV : B_LFO;
+        const int hv = i == 0 ? V_BSEQ : i == 1 ? V_CSEQ : V_HSEQ;
         if ((btn >> hb & 1u) && !(btn >> B_SEL & 1u) && !(ui.line_held >> i & 1u) && ui.view != hv && plat_ms() - ui.down_t[hb] >= SEQ_HOLD) {
             ui.line_held |= (uint8_t)(1u << i);
             ui.btn_used |= 1u << hb;
@@ -1434,7 +1724,8 @@ static void draw_header(void)
                            en_playing | (uint32_t)en_sec << 2 | (uint32_t)en_sec_req << 9 | (uint32_t)msg << 5 |
                                (uint32_t)en_ext << 6 | (uint32_t)proj.par[P_MODE] << 12 | (uint32_t)project_pending() << 16 |
                                (uint32_t)(proj.edited >> proj.piece & 1u) << 17),
-                      (uint32_t)proj.par[P_TEMPO] | (uint32_t)ui.theme << 8 | (uint32_t)(ui.fx_lock != 0) << 12);
+                      (uint32_t)proj.par[P_TEMPO] | (uint32_t)ui.theme << 8 | (uint32_t)(ui.fx_lock != 0) << 12 |
+                          (uint32_t)ui.pads << 13 | (uint32_t)ui.rec << 14 | (uint32_t)ui.scene_on << 15);
     if (msg)
         h = hash(hash(h, (uint32_t)ui.msg[0][0] << 8 | ui.msg[0][1]), ui.msg_until);
     if (en_playing)
@@ -1450,7 +1741,7 @@ static void draw_header(void)
             cv_text(x + 6, 8, &FONT_XS, ui.msg[1], K_ACC);
         } else {
             int32_t x;
-            cv_text(12, 8, &FONT_XS, "BAP-1", K_CREAM);
+            cv_text(12, 8, &FONT_XS, ui.pads ? (ui.rec ? "PADS REC" : "PADS") : ui.scene_on ? "SCENE" : "BAP-1", ui.rec ? K_ACC : K_CREAM);
             if (en_sec != EN_SEC_GROOVE)
                 caps(t, en_sec == EN_SEC_BREAK ? "BREAK" : "BUILD", sizeof t);
             else {
@@ -1669,7 +1960,9 @@ static void draw_seq(void)
             int on = (int)(bits >> s & 1u), cur = en_playing && s == pos && en_pat_now == pat;
             if (cur)
                 cv_rect(x - 1, y, 12, 18, sel ? K_LINE : K_PANEL);
-            if (on)
+            if (on && (en_soft[pat][l] >> s & 1u))   /* a soft hit: half the height */
+                cv_rect(x + 1, y + 9, 9, 6, sel ? (cur ? K_ACC : K_PULSE) : mix(K_PULSE_T, K_PULSE, 9));
+            else if (on)
                 cv_rect(x + 1, y + 3, 9, 12, sel ? (cur ? K_ACC : K_PULSE) : mix(K_PULSE_T, K_PULSE, 9));
             else
                 cv_rect(x + 4, y + 8, 3, 3, (s & 3) == 0 ? K_DIM : K_LINE);
@@ -1818,12 +2111,13 @@ static void draw_song(void)
  * runs on, x where it is cut. The step the knobs write is framed; the playhead is a tinted column. */
 static void draw_line(void)
 {
-    const int bass = ui.view == V_BSEQ, len = bass ? proj.par[P_AC_LEN] : 16, pos = bass ? en_acid_pos : en_drum_pos;
+    const int bass = ui.view == V_BSEQ, hook = ui.view == V_HSEQ, len = bass ? proj.par[P_AC_LEN] : 16, pos = bass ? en_acid_pos : en_drum_pos;
+    const char *const nm = bass ? "BASS: STEP " : hook ? "HOOK: STEP " : "CHOPS: STEP ";
     int s;
     char t[8];
-    cv_text(6, 1, &FONT_XS, bass ? "BASS: STEP" : "CHOPS: STEP", K_ACC);
+    cv_text(6, 1, &FONT_XS, nm, K_ACC);
     itoa_u((uint32_t)ui.step + 1u, t);
-    cv_text(6 + text_w(&FONT_XS, bass ? "BASS: STEP " : "CHOPS: STEP "), 1, &FONT_XS, t, K_TEXT);
+    cv_text(6 + text_w(&FONT_XS, nm), 1, &FONT_XS, t, K_TEXT);
     cv_text(232 - text_w(&FONT_XS, "KEY: PICK, AGAIN: ON/OFF"), 1, &FONT_XS, "KEY: PICK, AGAIN: ON/OFF", K_DIM);
     for (s = 0; s < 16; s++) {
         const int32_t x = 4 + s * 14 + (s >> 2) * 3;
@@ -1840,6 +2134,14 @@ static void draw_line(void)
                     cv_rect(x + 4, y - 5, 4, 3, K_TEXT);
                 if (f & 2)
                     cv_rect(x, y + 7, 12, 1, K_TEXT);
+            }
+        } else if (hook) {
+            const int v = line_hook(s), n = 1 + line_hlen(s) + (line_hlen(s) > 1) + (line_hlen(s) > 2);   /* 1, 2, 4, 6 */
+            cv_rect(x, 136, 12, 1, K_DIM);
+            if (v > 0) {
+                const int32_t y = 126 - (v - 1) * 9;
+                cv_rect(x, y, 12, 7, sel ? K_ACC : K_BASS);
+                cv_rect(x + 12, y + 3, (n - 1) * 14 > 226 - x ? 226 - x : (n - 1) * 14, 2, sel ? K_ACC : K_BASS);
             }
         } else {
             const int v = line_chop(s);
@@ -1862,7 +2164,7 @@ static void draw_line(void)
  * ink), cream with an ink rim where the bar is now; under them, the four parts' levels. */
 static void draw_pads(void)
 {
-    static const int8_t HERO[NDIAL] = {-1, 0, 1, -1, 0, 1, 0, 1, 3, 0, 3, 0, 0, 0, 2, 0, 0, 0, 0};   /* a page's main knob (-1: the chord) */
+    static const int8_t HERO[NDIAL] = {-1, 0, 0, 1, -1, 0, 1, 0, 1, 3, 0, 3, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0};   /* a page's main knob (-1: the chord) */
     const int v = ui.view < NDIAL ? ui.view : 0, touch = plat_ms() < ui.touch_until && ui.touched >= 0 && ui.touched < 4;
     const int vc = voice_of(v), hero = touch ? ui.touched : HERO[v];
     const int pos = vc == EN_V_ACID ? en_acid_pos : en_drum_pos;
@@ -1989,12 +2291,14 @@ static void draw_main(void)
         return;
     }
     for (i = 0; i < EN_NLANE; i++)
-        h = hash(h, en_pats[ui.view == V_SEQ ? seq_pat() : en_pat_now][i] | (uint32_t)q16(en_drum_glow[i]) << 16);
+        h = hash(hash(h, en_pats[ui.view == V_SEQ ? seq_pat() : en_pat_now][i] | (uint32_t)q16(en_drum_glow[i]) << 16),
+                 en_soft[ui.view == V_SEQ ? seq_pat() : en_pat_now][i]);
     h = hash(h, en_drum_pos | (uint32_t)en_pat_now << 8 | (uint32_t)en_pat_next << 12 | (uint32_t)en_pulse_rest << 16 |
                     (uint32_t)ui.view << 20);
-    if (ui.view == V_BSEQ || ui.view == V_CSEQ) {
+    if (ui.view == V_BSEQ || ui.view == V_CSEQ || ui.view == V_HSEQ) {
         for (i = 0; i < 16; i++)
-            h = hash(h, (uint32_t)line_note((int)i) | (uint32_t)line_mark((int)i) << 8 | (uint32_t)line_chop((int)i) << 12);
+            h = hash(h, (uint32_t)line_note((int)i) | (uint32_t)line_mark((int)i) << 8 | (uint32_t)line_chop((int)i) << 12 |
+                        (uint32_t)line_hook((int)i) << 16 | (uint32_t)line_hlen((int)i) << 21);
         h = hash(h, ui.step | (uint32_t)en_acid_pos << 8 | (uint32_t)en_drum_pos << 12 | (uint32_t)proj.par[P_AC_LEN] << 16 |
                         (uint32_t)en_playing << 24);
         if (h == ui.sig[1])
@@ -2093,8 +2397,8 @@ static void draw_knobs(void)
         char t[24];
         int k;
         int32_t xd = 237 - NDIAL * 5, xt;
-        if (ui.view == V_BSEQ || ui.view == V_CSEQ) {
-            caps(t, ui.view == V_BSEQ ? "BASS SEQ" : "CHOP SEQ", sizeof t);
+        if (ui.view == V_BSEQ || ui.view == V_CSEQ || ui.view == V_HSEQ) {
+            caps(t, ui.view == V_BSEQ ? "BASS SEQ" : ui.view == V_HSEQ ? "HOOK SEQ" : "CHOP SEQ", sizeof t);
         } else if (ui.view == V_SEQ) {
             char u[24] = "SEQ: ";
             caps(u + 5, EN_LANE_NAME[ui.lane], (int)sizeof u - 5);
@@ -2237,10 +2541,28 @@ static void leds(void)
         for (i = 0; i < NKEYS; i++)
             if (ui.fx_mask >> KEY_FX[i] & 1u)
                 k |= 1u << i;
-    } else if (ui.view == V_BSEQ || ui.view == V_CSEQ) {   /* the bass's or the chops' steps on the white keys, the playhead */
+    } else if (ui.pads) {                        /* pad mode: the pads; the drums flash as they are struck or played */
+        for (i = 0; i < 16; i++)
+            if (i < EN_NLANE || i >= 8)
+                k |= 1u << WHITE_KEY[i];
+        if (ui.rec && (ui.frame / 8u) & 1u)
+            b |= 1u << B_REC;
+    } else if (ui.view == V_SCENE) {             /* the scene's mutes on white 1-6; the scene on, its black key */
+        for (i = 0; i < 6; i++)
+            if (proj.par[P_SCENE + ui.scene] >> i & 1)
+                k |= 1u << WHITE_KEY[i];
+        if (ui.scene_on)
+            k |= 1u << BLACK_KEY[ui.scene_on - 1];
+    } else if (ui.view == V_SONG) {              /* the slot's mutes */
+        for (i = 0; i < 6; i++)
+            if (proj.par[P_SGM + ui.slot] >> i & 1)
+                k |= 1u << WHITE_KEY[i];
+    } else if (ui.view == V_CHORDS && proj.par[P_PROG] == EN_PROG_USER) {   /* the two chords written */
+        k |= 1u << WHITE_KEY[proj.par[P_UCH] % 7] | 1u << WHITE_KEY[8 + proj.par[P_UCH + 1] % 7];
+    } else if (ui.view == V_BSEQ || ui.view == V_CSEQ || ui.view == V_HSEQ) {   /* a line's steps on the white keys, the playhead */
         const int pos = ui.view == V_BSEQ ? en_acid_pos : en_drum_pos;
         for (i = 0; i < 16; i++) {
-            const int on = ui.view == V_BSEQ ? line_note((int)i) > 0 : (line_chop((int)i) > 0 && line_chop((int)i) < 9);
+            const int on = ui.view == V_BSEQ ? line_note((int)i) > 0 : ui.view == V_HSEQ ? line_hook((int)i) > 0 : (line_chop((int)i) > 0 && line_chop((int)i) < 9);
             if ((uint32_t)on ^ (uint32_t)(en_playing && (int)i == pos))
                 k |= 1u << WHITE_KEY[i];
         }

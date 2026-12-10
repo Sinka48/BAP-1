@@ -20,7 +20,11 @@ the FX menu, and all the holds and two-button shortcuts.
 
 | Shortcut | What |
 |---|---|
-| Hold SEQ / ARP / ENV | Drum / bass / chop step sequencer |
+| Hold SEQ / ARP / ENV / LFO | Drum / bass / chop / hook step sequencer |
+| SEL + SEQ, then REC | Pad mode: play drums and slices on the keys, and record them |
+| SEL + black key 1 to 4 | Mute scene on and off |
+| SEL + REC / FX / SAVE (in a sequencer) | Undo / copy / paste |
+| HOME + tap REC | Tap tempo |
 | HOME + SELECT | Tempo from any page |
 | SEL + ALGORITHM | Next sound of the part on screen (drum pages: the kit) |
 | SEL + PRESETS | Change piece on the next bar |
